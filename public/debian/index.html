@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>debian kurulumları · cep rehberi</title>
+<meta name="description" content="Debian 13 ve 12 için adım adım kurulumlar: web sunucusu, veritabanı, programlama dili ve yardımcı paketler. apt, sudo ve servis komutları Türkçe.">
+<link rel="canonical" href="https://note.atabasch.com/debian/">
+<meta property="og:title" content="debian kurulumları · cep rehberi">
+<meta property="og:description" content="Debian 13 ve 12 için adım adım kurulumlar: web sunucusu, veritabanı, programlama dili ve yardımcı paketler. apt, sudo ve servis komutları Türkçe.">
+<meta property="og:url" content="https://note.atabasch.com/debian/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.surum{font-size:15px;color:var(--mut)}
+</style>
+</head>
+<body data-konu="debian">
+
+<header>
+  <div class="bar">
+    <a class="brand" href="#top">debian kurulumları · cep rehberi</a>
+    <div class="srch">
+      <input id="q" type="search" placeholder="Komut ara: apt, sudo, servis…" aria-label="Komutlarda ara" autocomplete="off">
+      <span id="msg" aria-live="polite"></span>
+    </div>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div>
+    <div>
+      <h1>debian kurulumları · cep rehberi</h1>
+      <p>Sunucuya nginx, veritabanı, PHP ya da Docker mı kuracaksın? Her kurulum ayrı sayfada, adım adım.</p>
+      <p class="surum">Debian 13 (trixie) ve Debian 12 (bookworm) için yazıldı. Son kontrol: 2026-12-16.</p>
+    </div>
+    <svg viewBox="0 0 800 340" role="img" aria-label="Terminal penceresinde sudo apt install komutu, yanında Debian 13 ve Debian 12 etiketleri">
+      <rect width="800" height="340" fill="#efeee9"/>
+      <rect x="60" y="50" width="460" height="240" rx="10" fill="#111"/>
+      <rect x="60" y="50" width="460" height="40" rx="10" fill="#333"/>
+      <g fill="#d8d8d4"><circle cx="90" cy="70" r="7"/><circle cx="114" cy="70" r="7"/><circle cx="138" cy="70" r="7"/></g>
+      <g font-family="JetBrains Mono,monospace" font-size="22" font-weight="600">
+        <text x="85" y="140" fill="#ffe600">$ sudo apt update</text>
+        <text x="85" y="185" fill="#ffe600">$ sudo apt install nginx</text>
+        <text x="85" y="230" fill="#d8d8d4">Kuruldu.</text>
+      </g>
+      <g stroke="#111" stroke-width="4">
+        <rect x="560" y="90" width="190" height="70" rx="8" fill="#ffe600"/>
+        <rect x="560" y="190" width="190" height="70" rx="8" fill="#fff"/>
+      </g>
+      <g font-family="JetBrains Mono,monospace" font-size="22" font-weight="600" fill="#111">
+        <text x="580" y="122">Debian 13</text><text x="580" y="148" font-size="17">trixie</text>
+        <text x="580" y="222">Debian 12</text><text x="580" y="248" font-size="17">bookworm</text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<div class="wrap">
+<nav class="kat" aria-label="Debian kurulumları"></nav>
+
+<main>
+
+<section id="surum">
+  <h2>Hangi sürümdeyim?</h2>
+  <p class="lead">Sayfalardaki komutların çoğu iki sürümde aynıdır. Farklı olan yerde iki satır vardır ve başında sürüm yazar.</p>
+  <p class="r"><code>cat /etc/os-release</code><span>Sürümü ve kod adını gösterir: <code>VERSION_CODENAME=trixie</code> ise Debian 13, <code>bookworm</code> ise Debian 12.</span></p>
+  <p class="r"><code>cat /etc/debian_version</code><span>Ara sürüm numarasını gösterir (örnek: 13.2 ya da 12.12).</span></p>
+</section>
+
+<section id="hazirlik">
+  <h2>Başlamadan önce</h2>
+  <p class="lead">Her kurulumdan önce paket listesini yenile. Komutlar <code>sudo</code> ile yazıldı.</p>
+  <p class="r"><code>sudo apt update</code><span>Paket listesini depolardan yeniler. Kurulumdan önce her zaman ilk bu.</span></p>
+  <p class="r"><code>sudo apt upgrade</code><span>Kurulu paketleri güncel sürüme yükseltir.</span></p>
+  <p class="r"><code>sudo apt install curl ca-certificates</code><span>Resmi depo eklenen kurulumlarda (Docker, MySQL, MongoDB, Node.js) gereken iki araç.</span></p>
+  <h3>"sudo: command not found" ya da "is not in the sudoers file"</h3>
+  <p>Kurulumda root şifresi verildiyse <code>sudo</code> kurulmamış ya da kullanıcın yetkili değil demektir. Root olup bir kez şunları yap:</p>
+  <p class="r"><code>su -</code><span>Root kullanıcısına geçer, root şifresini sorar.</span></p>
+  <p class="r"><code>apt install sudo</code><span>sudo paketini kurar (root iken <code>sudo</code> yazılmaz).</span></p>
+  <p class="r"><code>adduser kullanici sudo</code><span>Kullanıcını sudo grubuna ekler. <code>kullanici</code> yerine kendi adını yaz.</span></p>
+  <p class="r"><code>exit</code><span>Root'tan çıkar. Grup değişikliği için oturumu kapatıp yeniden aç, <code>groups</code> ile <code>sudo</code> görünüyor mu bak.</span></p>
+</section>
+
+<section id="farklar">
+  <h2>Debian 13 ile 12 arasındaki farklar</h2>
+  <p class="lead">İki sürüm aynı komutlarla kurulur, ama Debian'ın kendi deposundan gelen sürümler farklıdır.</p>
+  <table class="stack">
+    <thead><tr><th>Paket</th><th>Debian 13 (trixie)</th><th>Debian 12 (bookworm)</th></tr></thead>
+    <tbody>
+      <tr><td>nginx</td><td>1.26</td><td>1.22</td></tr>
+      <tr><td>Apache</td><td>2.4</td><td>2.4</td></tr>
+      <tr><td>MariaDB</td><td>11.8</td><td>10.11</td></tr>
+      <tr><td>PostgreSQL</td><td>17</td><td>15</td></tr>
+      <tr><td>PHP</td><td>8.4</td><td>8.2</td></tr>
+      <tr><td>Python</td><td>3.13</td><td>3.11</td></tr>
+      <tr><td>Node.js</td><td>20</td><td>18</td></tr>
+      <tr><td>Git</td><td>2.47</td><td>2.39</td></tr>
+      <tr><td>MySQL, MongoDB</td><td>Debian deposunda yok</td><td>Debian deposunda yok</td></tr>
+    </tbody>
+  </table>
+  <p>Daha yeni bir sürüm gerekiyorsa o paketin kendi resmi deposu eklenir. Kurulum sayfaları bunu ayrıca gösterir.</p>
+  <h3>Depo listesi dosyası</h3>
+  <p>Debian 13 yeni kurulumda depoları yeni biçimli bir dosyada tutar. Debian 12'de eski dosya kullanılır. <code>contrib</code> ya da <code>non-free</code> gibi bir bölüm eklemek gerektiğinde (örnek: RAR) bu dosya düzenlenir.</p>
+  <p class="r"><code>cat /etc/apt/sources.list.d/debian.sources</code><span>Debian 13: depo listesi (yeni biçim).</span></p>
+  <p class="r"><code>cat /etc/apt/sources.list</code><span>Debian 12: depo listesi (eski biçim).</span></p>
+  <p class="r"><code>sudo apt modernize-sources</code><span>Debian 13: 12'den yükseltilmiş sistemde eski dosyayı yeni biçime çevirir.</span></p>
+</section>
+
+<section id="paketler">
+  <h2>Kurulum sayfaları</h2>
+  <p class="lead">Sayfalar sırayla ekleniyor. Link olmayanlar yakında.</p>
+  <h3>Web sunucusu</h3>
+  <p>Nginx, Apache</p>
+  <h3>Veritabanı</h3>
+  <p>MySQL, MariaDB, PostgreSQL, MongoDB</p>
+  <h3>Programlama dili</h3>
+  <p>PHP, Python, Node.js</p>
+  <h3>Yardımcı paketler</h3>
+  <p>Docker, Git, RAR</p>
+</section>
+
+<section id="apt">
+  <h2>Sık kullanılan komutlar</h2>
+  <p class="lead">Bütün kurulum sayfalarında geçen paket ve servis komutları. Örneklerde paket adı <code>nginx</code>.</p>
+  <p class="r"><code>apt search nginx</code><span>Adında ya da açıklamasında nginx geçen paketleri listeler.</span></p>
+  <p class="r"><code>apt show nginx</code><span>Paketin sürümünü ve açıklamasını gösterir.</span></p>
+  <p class="r"><code>apt policy nginx</code><span>Kurulu ve kurulabilecek sürümü, hangi depodan geleceğini gösterir.</span></p>
+  <p class="r"><code>sudo apt install nginx</code><span>Paketi kurar.</span></p>
+  <p class="r"><code>sudo apt remove nginx</code><span>Paketi kaldırır, ayar dosyaları kalır.</span></p>
+  <p class="r"><code>sudo apt purge nginx</code><span>Paketi ayar dosyalarıyla birlikte kaldırır.</span></p>
+  <p class="r"><code>sudo apt autoremove</code><span>Artık hiçbir paketin kullanmadığı bağımlılıkları kaldırır.</span></p>
+  <div class="note warn"><p><code>apt purge</code> paketin <code>/etc</code> altındaki ayarlarını siler, geri getirilemez. Veritabanı paketlerinde veri klasörü de silinebilir. Önce yedek al.</p></div>
+  <p class="r"><code>systemctl status nginx</code><span>Servis çalışıyor mu, son log satırları ne? Çıkmak için <code>q</code>.</span></p>
+  <p class="r"><code>sudo systemctl restart nginx</code><span>Servisi yeniden başlatır.</span></p>
+  <p class="r"><code>sudo systemctl enable --now nginx</code><span>Servisi hemen başlatır ve açılışta kendiliğinden başlamasını sağlar.</span></p>
+  <p class="r"><code>sudo journalctl -u nginx -f</code><span>Servisin loglarını canlı izler. Çıkmak için Ctrl+C.</span></p>
+</section>
+
+<section id="kaynaklar">
+  <h2>Kaynaklar</h2>
+  <ul class="links">
+    <li><a href="https://www.debian.org/releases/">Debian sürümleri</a></li>
+    <li><a href="https://packages.debian.org/">Debian paket arama (sürüm numaraları)</a></li>
+    <li><a href="https://wiki.debian.org/sudo">Debian Wiki: sudo</a></li>
+    <li><a href="https://wiki.debian.org/SourcesList">Debian Wiki: depo listesi</a></li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<footer><div>debian kurulumları · cep rehberi. Kişisel kullanım için hazırlandı.</div></footer>
+
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/sayfa.js" defer></script>
+</body>
+</html>

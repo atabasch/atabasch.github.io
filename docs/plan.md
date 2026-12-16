@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**5. Debian bölümü iskeleti.** `public/debian/index.html` ve sol kategorili menü. Önce açık soru: Debian 13 mü, 12 mi?
+**6. Debian, web sunucusu.** `public/debian/nginx.html` ve `public/debian/apache.html`, Debian 13 ve 12 için birlikte.
 
 ## Adımlar
 
@@ -41,10 +41,17 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 - [x] 4. Git ve GitHub sayfası (`public/git.html`)
   - Takım: lider yazar, ardından icerik-dogrulayici kontrol eder. nav.js, index ve sitemap'e eklenir.
   - Kontrol: sayfa içi arama, Kopyala ve menü tarayıcıda denenir.
-- [ ] 5. Debian bölümü iskeleti: `public/debian/index.html` ve sol kategorili menü
-  - Açık soru, bu adımdan önce cevaplanmalı: Debian 13 mü, 12 mi?
-  - Önce yazılacak test: debian sayfalarında sol menü 4 kategoriyle görünüyor, aktif sayfa işaretli, `../assets/` yolları çalışıyor.
-  - Takım: tester, ardından frontend (sol menü nav.js içinde `kategoriler`'den çizilir), ardından lider `public/debian/index.html`'i yazar.
+- [x] 5. Debian bölümü iskeleti: `public/debian/index.html` ve sol kategorili menü
+  - Karar: Debian 13 ve 12 birlikte, her paket tek sayfa (`docs/tasarim.md`).
+  - Önce yazılacak test: debian sayfalarında sol menü 4 kategoriyle görünüyor, aktif sayfa işaretli ve aşağı kaydırınca işaret kaybolmuyor, menüdeki her link 200 dönüyor, `../assets/` yolları çalışıyor, 375 pikselde taşma yok, ana sayfa kartı ve sitemap kaydı var.
+  - Sözleşme:
+    - `nav.js` `KONULAR` dizisine: `{ id: 'debian', ad: 'Debian kurulumları', yol: 'debian/', kategoriler: [...] }`. Kategoriler sırayla: `Web sunucusu` (Nginx, Apache), `Veritabanı` (MySQL, MariaDB, PostgreSQL, MongoDB), `Programlama dili` (PHP, Python, Node.js), `Yardımcı paketler` (Docker, Git, RAR). Sayfa öğesi `{ ad, yol? }`, `yol` köke göre (`debian/nginx.html`). `yol` yoksa sayfa henüz yazılmamıştır.
+    - Debian sayfaları: `<body data-konu="debian">`, `.wrap` içindeki ilk öğe boş bir `<nav class="kat" aria-label="Debian kurulumları"></nav>`. `nav.js` bunu doldurur: önce `Genel bakış` linki (`debian/`), sonra her kategori için `<p class="kat-ad">` ve sayfaları. `yol` olan sayfa `<a>`, olmayan `<span>` olur. Bulunulan sayfanın linki `aria-current="page"` taşır (`index.html` ile klasör adresi aynı sayılır).
+    - `sayfa.js`: bölüm takibi sadece `#` ile başlayan linklere bakar (`.wrap > nav a[href^="#"]`), kategori linklerinin işaretini silmez.
+    - `site.css`: `.kat-ad` (küçük, soluk kategori başlığı), `nav.kat span` (soluk, tıklanmaz). 900 pikselin altında menü yana kayar.
+    - `public/index.html`: `a.kart[data-id="debian"][href="debian/"]`, "Yakında" listesinden Debian çıkar.
+    - `public/sitemap.xml`: `https://note.atabasch.com/debian/`. Canonical da bu adres.
+  - Takım: 1. dalgada tester ve frontend aynı anda (`nav.js`, `site.css`, `sayfa.js`, `index.html`), lider `public/debian/index.html` ve sitemap'i yazar. 2. dalgada icerik-dogrulayici sürüm tablosunu, `ecc:code-reviewer` JS değişikliğini okur.
 - [ ] 6. Debian, web sunucusu: `debian/nginx.html`, `debian/apache.html` (lider yazar, doğrulayıcı kontrol eder)
 - [ ] 7. Debian, veritabanı 1: `debian/mysql.html`, `debian/mariadb.html`
 - [ ] 8. Debian, veritabanı 2: `debian/postgresql.html`, `debian/mongodb.html`
@@ -58,7 +65,7 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
   - Bütün sayfalar 3 genişlikte, açık ve koyu temada incelenir. `sitemap.xml` tam mı diye bakılır.
   - Kullanıcıya Google Search Console'a sitemap ekleme adımları yazılır (bunu kullanıcı yapar).
 
-6–12. adımların her biri için (Debian sayfaları `public/debian/` içine yazılır): sayfa `public/assets/sablon.html`'den başlar; nav.js dizisi (frontend), index kartı (frontend) ve sitemap (lider) güncellenir; icerik-dogrulayici kontrol eder; tarayıcıda sayfa içi arama ve Kopyala denenir.
+6–12. adımların her biri için (Debian sayfaları `public/debian/` içine yazılır): sayfa `public/assets/sablon.html`'den başlar; Debian sayfasında `<body data-konu="debian">` ve `.wrap` içinde boş `<nav class="kat" aria-label="Debian kurulumları"></nav>` bulunur. nav.js içinde o sayfaya `yol` verilir (Debian) ya da konu eklenir (frontend), `public/debian/index.html` listesinde sayfa adı linke çevrilir (lider), index kartı (frontend) ve sitemap (lider) güncellenir; icerik-dogrulayici kontrol eder; tarayıcıda sayfa içi arama ve Kopyala denenir.
 
 ## Yapılanlar
 | Tarih | Adım | Not |
@@ -69,3 +76,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-16 | 2. Ortak menü, stil, şablon | Üst menüdeki site adı linki `index.html`'e gidiyor, ana sayfa 3. adıma kadar 404. Şablon `noindex` taşıyor. |
 | 2026-12-16 | 3. Ana sayfa ve SEO temeli | Ana sayfa, sitemap, robots, 404 hazır. Google Search Console'a sitemap ekleme 13. adımda. |
 | 2026-12-16 | 4. Git ve GitHub sayfası | İçerik doğrulayıcı `git restore` açıklamasındaki hatayı ve eksik uyarı kutularını buldu, düzeltildi. |
+| 2026-12-16 | 5. Debian bölümü iskeleti | Debian 13 ve 12 birlikte yazılıyor (kullanıcı kararı). Sol kategorili menü `nav.js`'ten çiziliyor, yazılmamış sayfalar soluk. İnceleme 3 stil sorunu buldu, düzeltildi. |

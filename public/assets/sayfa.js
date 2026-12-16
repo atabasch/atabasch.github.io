@@ -36,7 +36,7 @@
     document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
   }
 
-  const links = new Map([...document.querySelectorAll('.wrap > nav a')].map(a => [a.hash.slice(1), a]));
+  const links = new Map([...document.querySelectorAll('.wrap > nav a[href^="#"]')].map(a => [a.hash.slice(1), a]));
   const spy = new IntersectionObserver(es => {
     for (const e of es) if (e.isIntersecting) {
       for (const a of links.values()) a.removeAttribute('aria-current');

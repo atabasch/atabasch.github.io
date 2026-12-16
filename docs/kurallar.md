@@ -16,7 +16,7 @@ Bu projede geçerli kararlar. Yeni kural eklerken sonuna kısa nedenini yaz ("�
 - Türkçe, kısa ve düz cümleler kurulur. Bir komut ve yanında tek cümlelik açıklama yazılır. Teknik terim ilk geçtiği yerde parantez içinde açıklanır.
 - Her komut kopyalanıp doğrudan çalıştırılabilir olmalı. `sudo` gerekiyorsa komuta yazılır. Bash ile PowerShell arasında fark varsa ikisi de verilir.
 - Komutlar resmi belgeden alınır ve kaynak linki sayfanın sonuna eklenir — çünkü kurulum komutları sürümle değişir.
-- Kurulum sayfalarının başında bir sürüm satırı bulunur: "Debian 13 için yazıldı. Son kontrol: YYYY-AA-GG."
+- Debian sayfalarının başında bir sürüm satırı bulunur: "Debian 13 (trixie) ve Debian 12 (bookworm) için yazıldı. Son kontrol: YYYY-AA-GG." Komut iki sürümde farklıysa ikisi de verilir ve başına sürüm yazılır — çünkü iki sürüm de kullanılıyor.
 - Veri silen ya da geri alınamayan komutun yanında uyarı kutusu (`.note.warn`) bulunur.
 - Örnek şifre ve adlar açıkça örnek olmalı (`gizli`, `kullanici`, `ornek.com`). Gerçek anahtar ve IP yazılmaz.
 - Görseller sayfanın içine SVG olarak çizilir. Emoji ikon kullanılmaz.

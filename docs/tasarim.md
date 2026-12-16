@@ -49,6 +49,9 @@ note.atabasch.com adresinde, GitHub Pages üzerinde yayınlanan Türkçe bir yar
 | Takım | Lider: ana oturum (Fable). Üyeler (Sonnet): frontend, tester, içerik doğrulayıcı (sadece okur) | Kullanıcı tam takım istedi | Kullanıcı |
 | Sahiplik | Lider: içerik sayfaları (`public/*.html`, `public/debian/`), `public/sitemap.xml`, `public/robots.txt`, `docs/`, `.github/` ve kök ayar dosyaları. Frontend: `public/assets/`, `public/index.html`. Tester: `tests/`. Doğrulayıcı hiçbir dosyaya yazmaz. | İki üye aynı dosyaya yazmasın | Claude'un kararı |
 | Push | Push'u kullanıcı yapar | Yayın kullanıcının kararı | Kullanıcı |
+| Debian sürümü | Sayfalar Debian 13 (trixie) ve Debian 12 (bookworm) için yazılır | 12'yi hâlâ kullananlar var | Kullanıcı |
+| İki sürümün gösterimi | Her paket tek sayfadır. Komut iki sürümde aynıysa bir kez yazılır, farklıysa iki satır ya da iki kutu olur ve başında sürüm yazar ("Debian 13:", "Debian 12:"). | Komutların çoğu aynı; iki ayrı sayfa aynı içeriği tekrarlar ve Google'da birbirine rakip olur | Claude'un kararı |
+| Debian sol menüsü | `nav.js` içindeki `kategoriler` listesinden çizilir. Henüz yazılmamış sayfa menüde soluk yazı olarak görünür, link olmaz. | Menü tek yerden güncellenir, kırık link olmaz | Claude'un kararı |
 
 ## Kısıtlar
 - Sunucu yok, sadece statik dosyalar. Veritabanı ya da form işleme yapılamaz.
@@ -60,5 +63,4 @@ note.atabasch.com adresinde, GitHub Pages üzerinde yayınlanan Türkçe bir yar
 - Ortak menü JS'e bağlı olduğu için JS hata verirse menü kaybolur. Önlem: sayfa içeriği menü olmadan da okunur, ayrıca Playwright testi var.
 
 ## Açık sorular
-- Debian sayfaları hangi sürüm için yazılsın: Debian 13 (trixie) mi, 12 (bookworm) mu? Debian sayfalarından önce cevaplanmalı.
 - Dokploy ve Cloudflare'de senin kullandığın özel bir senaryo var mı? Bu sayfalardan önce cevaplanmalı.
