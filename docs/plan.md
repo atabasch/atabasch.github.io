@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**9. Debian, veritabanı 1.** `public/debian/mysql.html` ve `public/debian/mariadb.html`, Debian 13 ve 12 için birlikte.
+**10. Debian, veritabanı 2.** `public/debian/postgresql.html` ve `public/debian/mongodb.html`, Debian 13 ve 12 için birlikte. Testte `tests/debian-sayfalar.spec.js` listesine iki satır eklenir.
 
 ## Adımlar
 
@@ -75,7 +75,15 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
   - Önce yazılacak test: `/claude/eklentiler.html` 200 döner; üst menüde Claude Code işaretli; canonical doğru, `noindex` yok; yüklenirken yerel 4xx yok; 375 pikselde taşma yok; bölüm menüsündeki her `#` linkin hedefi var; `install` araması süzer; iki sayfa birbirine link verir; sitemap kaydı var.
   - Sözleşme: `<body data-konu="claude">`, canonical `https://note.atabasch.com/claude/eklentiler.html`, hero içinde `p.surum`, `.wrap > nav` içinde `#` linkleri ve rehbere `<a href="./">`. Rehberin `.wrap > nav` menüsünde `<a href="eklentiler.html">`. `/plugin install` satırları `.r` olarak. Sitemap'te `https://note.atabasch.com/claude/eklentiler.html`.
   - Takım: 1. dalgada tester (`tests/claude-eklentiler.spec.js`) ve icerik-dogrulayici aynı anda (sayfa taslağı hazır), lider linkleri ve sitemap'i ekler. `public/assets/` değişmediği için kod incelemesi yok.
-- [ ] 9. Debian, veritabanı 1: `debian/mysql.html`, `debian/mariadb.html`
+- [x] 9. Debian, veritabanı 1: `debian/mysql.html`, `debian/mariadb.html`
+  - Önce yazılacak test: 6. adımdaki sayfa testleri tek dosyada (`tests/debian-sayfalar.spec.js`) bir sayfa listesiyle çalışır, sonraki Debian adımları listeye bir satır ekler. Yeni iki sayfa için aynı kontroller, arama kelimesi `restart`.
+  - Sözleşme:
+    - Sayfalar: 6. adımla aynı yapı (`data-konu="debian"`, boş `nav.kat`, `p.surum`, canonical `https://note.atabasch.com/debian/mysql.html` ve `.../mariadb.html`). `sudo systemctl restart mysql` ve `sudo systemctl restart mariadb` satırları `.r` olarak bulunur.
+    - `nav.js`: MySQL'e `yol: 'debian/mysql.html'`, MariaDB'ye `yol: 'debian/mariadb.html'`.
+    - `public/debian/index.html` `#paketler`: `<a href="mysql.html">` ve `<a href="mariadb.html">`.
+    - `sitemap.xml`: iki adres.
+  - İçerik kararı: Debian deposunda MySQL yok. MySQL sayfası resmi MySQL APT deposunu ve Docker'ı anlatır, MariaDB'nin Debian'daki varsayılan olduğunu söyler. MariaDB sayfası Debian deposunu, Debian 12 için de MariaDB'nin resmi deposunu anlatır.
+  - Takım: 1. dalgada tester ve frontend (`nav.js`) aynı anda, lider iki sayfayı, index listesini ve sitemap'i yazar. 2. dalgada icerik-dogrulayici iki sayfayı, `ecc:code-reviewer` `nav.js` değişikliğini okur.
 - [ ] 10. Debian, veritabanı 2: `debian/postgresql.html`, `debian/mongodb.html`
 - [ ] 11. Debian, programlama dilleri: `debian/php.html`, `debian/python.html`, `debian/nodejs.html`
 - [ ] 12. Debian, yardımcı paketler: `debian/docker.html`, `debian/git.html`, `debian/rar.html`
@@ -102,3 +110,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-16 | 6. Nginx ve Apache sayfaları | İçerik doğrulayıcı nginx.org depo adresinin `https` olması gerektiğini buldu, düzeltildi. Kullanıcı Claude Code için iki yeni adım istedi (7, 8), sonraki adımlar ikişer kaydı. |
 | 2026-12-16 | 7. Claude Code konusu ve rehber | Örnekler kullanıcının seçimi: blog, yapılacaklar listesi, kitap okuma mobil uygulaması. İçerik doğrulayıcı 6 hata buldu (`/model` seçimi kalıcı kaydeder, Accept edits `rm`'yi de sormadan çalıştırır, `/rewind` uyarısı eksikti gibi), düzeltildi. |
 | 2026-12-16 | 8. Plugin ve skill sayfası | Resmi dizin kurulum sıralaması göstermediği için "en çok kullanılan" yerine "resmi marketplace'te en bilinenler" yazıldı. İçerik doğrulayıcı güvenlik bölümünde ve `--prune` açıklamasında hata buldu, düzeltildi. |
+| 2026-12-17 | 9. MySQL ve MariaDB sayfaları | Debian 12/13 deposunda MySQL yok: sayfa MySQL'in kendi deposunu (8.4 ya da 9.7 LTS) ve Docker'ı anlatıyor. İçerik doğrulayıcı `lsb-release` eksiğini ve şifresiz root girişinin anlatılmadığını buldu, düzeltildi. Debian sayfa testleri tek listede toplandı. Push'u artık lider yapıyor (kullanıcı isteği). |

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MariaDB kurulumu, Debian 13 ve 12 · cep rehberi</title>
+<meta name="description" content="Debian 13 ve 12'ye MariaDB kurulumu: güvenlik ayarı, veritabanı ve kullanıcı açma, yedek alma, uzaktan bağlantı ve resmi MariaDB deposu. Türkçe, adım adım.">
+<link rel="canonical" href="https://note.atabasch.com/debian/mariadb.html">
+<meta property="og:title" content="MariaDB kurulumu, Debian 13 ve 12 · cep rehberi">
+<meta property="og:description" content="Debian 13 ve 12'ye MariaDB kurulumu: güvenlik ayarı, veritabanı ve kullanıcı açma, yedek alma, uzaktan bağlantı ve resmi MariaDB deposu. Türkçe, adım adım.">
+<meta property="og:url" content="https://note.atabasch.com/debian/mariadb.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.surum{font-size:15px;color:var(--mut)}
+</style>
+</head>
+<body data-konu="debian">
+
+<header>
+  <div class="bar">
+    <a class="brand" href="#top">mariadb kurulumu · cep rehberi</a>
+    <div class="srch">
+      <input id="q" type="search" placeholder="Komut ara: restart, dump, grant…" aria-label="Komutlarda ara" autocomplete="off">
+      <span id="msg" aria-live="polite"></span>
+    </div>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div>
+    <div>
+      <h1>mariadb kurulumu · cep rehberi</h1>
+      <p>MariaDB, MySQL'den doğmuş açık kaynak bir veritabanıdır. Debian'da MySQL yerine varsayılan olarak bu gelir. WordPress ve Laravel gibi uygulamalar MariaDB ile de çalışır.</p>
+      <p class="surum">Debian 13 (trixie) ve Debian 12 (bookworm) için yazıldı. Son kontrol: 2026-12-17.</p>
+    </div>
+    <svg viewBox="0 0 800 340" role="img" aria-label="Terminalde sudo apt install mariadb-server ve sudo mariadb komutları, yanında Debian 13 için MariaDB 11.8, Debian 12 için MariaDB 10.11 etiketleri">
+      <rect width="800" height="340" fill="#efeee9"/>
+      <rect x="60" y="50" width="460" height="240" rx="10" fill="#111"/>
+      <rect x="60" y="50" width="460" height="40" rx="10" fill="#333"/>
+      <g fill="#d8d8d4"><circle cx="90" cy="70" r="7"/><circle cx="114" cy="70" r="7"/><circle cx="138" cy="70" r="7"/></g>
+      <g font-family="JetBrains Mono,monospace" font-size="21" font-weight="600">
+        <text x="85" y="140" fill="#ffe600">$ sudo apt install mariadb-server</text>
+        <text x="85" y="185" fill="#ffe600">$ sudo mariadb</text>
+        <text x="85" y="230" fill="#d8d8d4">MariaDB [(none)]&gt;</text>
+      </g>
+      <g stroke="#111" stroke-width="4">
+        <rect x="560" y="90" width="190" height="70" rx="8" fill="#ffe600"/>
+        <rect x="560" y="190" width="190" height="70" rx="8" fill="#fff"/>
+      </g>
+      <g font-family="JetBrains Mono,monospace" font-size="22" font-weight="600" fill="#111">
+        <text x="580" y="122">Debian 13</text><text x="580" y="148" font-size="17">MariaDB 11.8</text>
+        <text x="580" y="222">Debian 12</text><text x="580" y="248" font-size="17">MariaDB 10.11</text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<div class="wrap">
+<nav class="kat" aria-label="Debian kurulumları"></nav>
+
+<main>
+
+<section id="kurulum">
+  <h2>Kurulum</h2>
+  <p class="lead">Debian'ın kendi deposundan kurulur. Debian 13'te MariaDB 11.8, Debian 12'de 10.11 gelir, ikisi de uzun destekli (LTS) sürümdür.</p>
+  <p class="r"><code>sudo apt update</code><span>Paket listesini yeniler.</span></p>
+  <p class="r"><code>sudo apt install mariadb-server</code><span>MariaDB sunucusunu ve istemcisini kurar, hemen ve her açılışta kendiliğinden başlatır.</span></p>
+  <p class="r"><code>systemctl status mariadb</code><span><code>active (running)</code> yazıyorsa çalışıyor, çıkmak için <code>q</code>.</span></p>
+  <p class="r"><code>mariadb --version</code><span>Kurulu sürümü yazar.</span></p>
+</section>
+
+<section id="guvenlik">
+  <h2>İlk güvenlik ayarı</h2>
+  <p class="lead">Kurulumdan sonra bir kez çalıştırılır: deneme kullanıcılarını ve deneme veritabanını siler, root'un uzaktan girişini kapatır.</p>
+  <p class="r"><code>sudo mariadb-secure-installation</code><span>Güvenlik sorularını sırayla sorar.</span></p>
+  <ul>
+    <li>"Enter current password for root": boş geç, Enter.</li>
+    <li>"Switch to unix_socket authentication" (sistem kullanıcısıyla giriş) ve "Change the root password": <code>n</code>. Debian'da root zaten şifresiz, sadece <code>sudo</code> ile girer.</li>
+    <li>Kalan dört soru (anonim kullanıcı, root'un uzaktan girişi, test veritabanı, yetkileri yenileme): <code>Y</code>.</li>
+  </ul>
+</section>
+
+<section id="giris">
+  <h2>Giriş ve kullanıcı</h2>
+  <p class="lead">Debian'da MariaDB'nin root kullanıcısı şifre yerine sistem kullanıcısıyla (unix_socket) giriş yapar. Uygulamalar için ayrı kullanıcı açılır.</p>
+  <p class="r"><code>sudo mariadb</code><span>MariaDB'ye root olarak girer, şifre sormaz.</span></p>
+  <p>Girişten sonra aşağıdaki SQL (veritabanı sorgu dili) kutusunu yapıştır. <code>uygulama</code>, <code>kullanici</code> ve <code>gizli</code> yerine kendi adlarını ve güçlü bir şifre yaz:</p>
+  <div class="blk"><div class="bh"><span>Veritabanı ve kullanıcı açma (SQL)</span></div><pre><code>CREATE DATABASE uygulama CHARACTER SET utf8mb4;
+CREATE USER 'kullanici'@'localhost' IDENTIFIED BY 'gizli';
+GRANT ALL PRIVILEGES ON uygulama.* TO 'kullanici'@'localhost';</code></pre></div>
+  <p class="r"><code>mariadb -u kullanici -p uygulama</code><span>Yeni kullanıcıyla girer, şifreyi sorar.</span></p>
+  <h3>Sık kullanılan SQL komutları</h3>
+  <p class="r"><code>SHOW DATABASES;</code><span>Veritabanlarını listeler.</span></p>
+  <p class="r"><code>SELECT user, host FROM mysql.user;</code><span>Kullanıcıları listeler.</span></p>
+  <p class="r"><code>SHOW GRANTS FOR 'kullanici'@'localhost';</code><span>Kullanıcının yetkilerini gösterir.</span></p>
+  <p class="r"><code>ALTER USER 'kullanici'@'localhost' IDENTIFIED BY 'yeni-gizli';</code><span>Kullanıcının şifresini değiştirir.</span></p>
+  <p class="r"><code>DROP DATABASE uygulama;</code><span>Veritabanını içindeki her şeyle siler.</span></p>
+  <div class="note warn"><p><code>DROP DATABASE</code> geri alınamaz, onay da sormaz. Önce yedek al.</p></div>
+  <p class="r"><code>exit</code><span>MariaDB'den çıkar.</span></p>
+</section>
+
+<section id="yedek">
+  <h2>Yedek alma ve geri yükleme</h2>
+  <p class="lead">Yedek, tabloları yeniden kuran SQL komutlarından oluşan bir metin dosyasıdır.</p>
+  <p class="r"><code>sudo mariadb-dump --single-transaction uygulama &gt; uygulama.sql</code><span>Tek veritabanını, çalışırken kilitlemeden yedekler.</span></p>
+  <p class="r"><code>sudo mariadb-dump --single-transaction --all-databases &gt; hepsi.sql</code><span>Bütün veritabanlarını tek dosyaya yedekler.</span></p>
+  <p class="r"><code>sudo mariadb-dump --single-transaction uygulama | gzip &gt; uygulama.sql.gz</code><span>Yedeği sıkıştırarak yazar.</span></p>
+  <p class="r"><code>sudo mariadb uygulama &lt; uygulama.sql</code><span>Yedeği <code>uygulama</code> veritabanına geri yükler (veritabanı önceden açılmış olmalı).</span></p>
+  <div class="note warn"><p>Geri yükleme, yedekte bulunan tabloları önce siler sonra yeniden kurar. Veritabanındaki güncel veriler yedekteki haliyle değişir.</p></div>
+</section>
+
+<section id="uzak">
+  <h2>Uzaktan bağlanmak</h2>
+  <p class="lead">MariaDB varsayılan olarak sadece sunucunun kendisinden bağlantı kabul eder. En güvenli yol portu açmak yerine SSH tüneli (şifreli SSH bağlantısı üzerinden port yönlendirme) kurmaktır.</p>
+  <p class="r"><code>ssh -L 3306:127.0.0.1:3306 kullanici@sunucu</code><span>Kendi bilgisayarında çalıştır: sunucudaki MariaDB, sen bu pencereyi açık tuttukça bilgisayarında <code>127.0.0.1:3306</code> adresinden açılır.</span></p>
+  <p>DBeaver ya da HeidiSQL gibi bir programla <code>127.0.0.1</code>, port <code>3306</code>, MariaDB kullanıcın ve şifrenle bağlan.</p>
+  <h3>Portu gerçekten açmak gerekiyorsa</h3>
+  <p class="r"><code>sudo nano /etc/mysql/mariadb.conf.d/50-server.cnf</code><span>Ayar dosyasını açar, dinlenen adresi belirleyen <code>bind-address = 127.0.0.1</code> satırını <code>bind-address = 0.0.0.0</code> yap.</span></p>
+  <p class="r"><code>sudo systemctl restart mariadb</code><span>Ayarın geçmesi için servisi yeniden başlatır.</span></p>
+  <p>Kullanıcıyı da uzaktan girebilecek şekilde aç (<code>%</code> her adres demektir) ve güvenlik duvarında portu sadece kendi IP adresine aç:</p>
+  <div class="blk"><div class="bh"><span>Uzaktan giren kullanıcı (SQL)</span></div><pre><code>CREATE USER 'kullanici'@'%' IDENTIFIED BY 'gizli';
+GRANT ALL PRIVILEGES ON uygulama.* TO 'kullanici'@'%';</code></pre></div>
+  <p class="r"><code>sudo ufw allow from 203.0.113.10 to any port 3306 proto tcp</code><span>3306 portunu sadece bu IP'ye açar (<code>203.0.113.10</code> örnek, kendi IP'ni yaz).</span></p>
+  <div class="note warn"><p>3306 portunu herkese açmak veritabanını internetteki şifre denemelerine açar. IP sınırı koymadan açma.</p></div>
+</section>
+
+<section id="gunluk">
+  <h2>Servis ve loglar</h2>
+  <p class="lead">Debian'da servisin adı <code>mariadb</code>, loglar sistem günlüğüne yazılır.</p>
+  <p class="r"><code>sudo systemctl restart mariadb</code><span>Servisi yeniden başlatır, ayar değişikliğinden sonra gerekir.</span></p>
+  <p class="r"><code>sudo systemctl stop mariadb</code><span>Servisi durdurur.</span></p>
+  <p class="r"><code>sudo journalctl -u mariadb -f</code><span>Logları canlı izler, çıkmak için Ctrl+C.</span></p>
+  <p class="r"><code>ls /etc/mysql/mariadb.conf.d/</code><span>Ayar dosyalarını listeler (sunucu ayarları <code>50-server.cnf</code> içinde).</span></p>
+</section>
+
+<section id="resmi-depo">
+  <h2>Daha yeni sürüm: resmi MariaDB deposu</h2>
+  <p class="lead">Debian 12'de 10.11 yerine daha yeni bir LTS sürüm gerekiyorsa MariaDB'nin kendi deposu eklenir. Debian 13'teki 11.8 çoğu iş için yeterlidir.</p>
+  <div class="note warn"><p>Sürüm yükseltmeden önce bütün veritabanlarını yedekle: <code>sudo mariadb-dump --single-transaction --all-databases &gt; hepsi.sql</code>. Yükseltme geri alınamaz.</p></div>
+  <p class="r"><code>curl -LsSO https://r.mariadb.com/downloads/mariadb_repo_setup</code><span>Depoyu ekleyen resmi betiği indirir.</span></p>
+  <p class="r"><code>sha256sum mariadb_repo_setup</code><span>Betiğin parmak izini yazar, MariaDB'nin depo sayfasındaki sha256 değeriyle aynı olmalı.</span></p>
+  <p class="r"><code>sudo bash mariadb_repo_setup --mariadb-server-version="mariadb-11.8"</code><span>MariaDB 11.8 LTS deposunu ekler (diğer LTS sürümler: <code>mariadb-11.4</code>, <code>mariadb-12.3</code>).</span></p>
+  <p class="r"><code>sudo apt update &amp;&amp; sudo apt install mariadb-server</code><span>Yeni depodan MariaDB'yi kurar ya da yükseltir.</span></p>
+  <div class="note warn"><p><code>--mariadb-server-version</code> yazılmazsa betik uzun destekli olmayan en son sürümü (rolling, sık değişen sürüm) kurar. Sürümü her zaman açıkça yaz.</p></div>
+  <p class="r"><code>apt policy mariadb-server</code><span>Hangi depodan hangi sürümün kurulacağını gösterir.</span></p>
+</section>
+
+<section id="kaldirma">
+  <h2>Kaldırma</h2>
+  <p class="lead">Paket kaldırılırken veritabanlarının da silinip silinmeyeceği sorulur.</p>
+  <div class="note warn"><p>Veritabanları <code>/var/lib/mysql</code> içinde durur. <code>apt purge</code> sırasında silme sorusuna evet dersen bütün veritabanları geri getirilemez şekilde silinir. Önce yedek al.</p></div>
+  <p class="r"><code>sudo apt purge mariadb-server</code><span>MariaDB sunucusunu ve ayarlarını kaldırır.</span></p>
+  <p class="r"><code>sudo apt autoremove</code><span>Artık kullanılmayan bağımlılıkları kaldırır.</span></p>
+</section>
+
+<section id="kaynaklar">
+  <h2>Kaynaklar</h2>
+  <ul class="links">
+    <li><a href="https://packages.debian.org/search?keywords=mariadb-server">Debian paket arama: mariadb-server</a></li>
+    <li><a href="https://wiki.debian.org/MySql">Debian Wiki: MySQL ve MariaDB</a></li>
+    <li><a href="https://mariadb.com/kb/en/mariadb-package-repository-setup-and-usage/">MariaDB: depo kurulum betiği ve sha256 değeri</a></li>
+    <li><a href="https://mariadb.org/about/#maintenance-policy">MariaDB: sürümlerin destek süreleri</a></li>
+    <li><a href="https://mariadb.com/kb/en/mariadb-secure-installation/">MariaDB: mariadb-secure-installation</a></li>
+    <li><a href="https://mariadb.com/kb/en/mariadb-dump/">MariaDB: mariadb-dump</a></li>
+    <li><a href="https://mariadb.com/kb/en/create-user/">MariaDB: CREATE USER</a></li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<footer><div>mariadb kurulumu · cep rehberi. Kişisel kullanım için hazırlandı.</div></footer>
+
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/sayfa.js" defer></script>
+</body>
+</html>

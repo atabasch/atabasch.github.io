@@ -1,8 +1,10 @@
 const { test, expect } = require('@playwright/test');
 
 const SAYFALAR = [
-  { ad: 'nginx', yol: '/debian/nginx.html' },
-  { ad: 'apache', yol: '/debian/apache.html' },
+  { ad: 'nginx', yol: '/debian/nginx.html', ara: 'reload' },
+  { ad: 'apache', yol: '/debian/apache.html', ara: 'reload' },
+  { ad: 'mysql', yol: '/debian/mysql.html', ara: 'restart' },
+  { ad: 'mariadb', yol: '/debian/mariadb.html', ara: 'restart' },
 ];
 
 for (const s of SAYFALAR) {
@@ -46,10 +48,10 @@ for (const s of SAYFALAR) {
 
     test('sayfa içi arama süzer', async ({ page }) => {
       await page.goto(s.yol);
-      await page.fill('#q', 'reload');
+      await page.fill('#q', s.ara);
       const gorunen = page.locator('.r:not([hidden])');
       expect(await gorunen.count()).toBeGreaterThan(0);
-      for (const t of await gorunen.allTextContents()) expect(t.toLowerCase()).toContain('reload');
+      for (const t of await gorunen.allTextContents()) expect(t.toLowerCase()).toContain(s.ara);
     });
 
     test('/debian/ sayfasında paket linki ve sol menü kaydı var', async ({ page }) => {
