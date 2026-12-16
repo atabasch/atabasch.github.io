@@ -1,6 +1,7 @@
 // Konu eklenince buraya da ekle (kurallar.md). yol: köke göre. kategoriler (klasör konular için): [{ ad, sayfalar: [{ ad, yol }] }]
 const KONULAR = [
   { id: 'docker', ad: 'Docker', yol: 'docker.html' },
+  { id: 'git', ad: 'Git ve GitHub', yol: 'git.html' },
 ];
 
 {

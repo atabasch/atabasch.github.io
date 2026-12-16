@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**4. Git ve GitHub sayfası.** `public/git.html`: kurulum, ilk ayarlar, günlük iş akışı, dallar, uzak repo, geri alma ve GitHub kullanımı.
+**5. Debian bölümü iskeleti.** `public/debian/index.html` ve sol kategorili menü. Önce açık soru: Debian 13 mü, 12 mi?
 
 ## Adımlar
 
@@ -38,7 +38,7 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
     - `public/404.html`: GitHub Pages her derinlikte gösterdiği için ortak dosyalara mutlak yolla bağlanır (`/assets/site.css`), ana sayfaya link verir, `noindex` taşır.
     - Testlerde sitemap adresleri `https://note.atabasch.com` yerine yerel sunucuya çevrilip denenir.
   - Kontrol: ana sayfa tarayıcıda 3 genişlikte incelenir.
-- [ ] 4. Git ve GitHub sayfası (`public/git.html`)
+- [x] 4. Git ve GitHub sayfası (`public/git.html`)
   - Takım: lider yazar, ardından icerik-dogrulayici kontrol eder. nav.js, index ve sitemap'e eklenir.
   - Kontrol: sayfa içi arama, Kopyala ve menü tarayıcıda denenir.
 - [ ] 5. Debian bölümü iskeleti: `public/debian/index.html` ve sol kategorili menü
@@ -68,3 +68,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-16 | 1. public/, test ve yayın iskeleti | Testler yeşil, kanca açık, Actions yayını çalıştı. Alan adı Pages ayarından yeniden girildi. |
 | 2026-12-16 | 2. Ortak menü, stil, şablon | Üst menüdeki site adı linki `index.html`'e gidiyor, ana sayfa 3. adıma kadar 404. Şablon `noindex` taşıyor. |
 | 2026-12-16 | 3. Ana sayfa ve SEO temeli | Ana sayfa, sitemap, robots, 404 hazır. Google Search Console'a sitemap ekleme 13. adımda. |
+| 2026-12-16 | 4. Git ve GitHub sayfası | İçerik doğrulayıcı `git restore` açıklamasındaki hatayı ve eksik uyarı kutularını buldu, düzeltildi. |
