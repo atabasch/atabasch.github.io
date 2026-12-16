@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>docker · cep rehberi</title>
+<meta name="claude:search" content="Türkçe Docker cep rehberi: kurulum, image, container, Dockerfile, Docker Compose, projeyi güncelleme, silme ve arama komutları kısa açıklamalarla. Solda bölüm menüsü, üstte komut arama kutusu, her komutun yanında Kopyala düğmesi ve basit şemalar var. Bir cheat sheet ya da hızlı başvuru kılavuzu gibi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#ececea);--mut:light-dark(#5c5c58,#a3a39e);--pl:light-dark(#d8d8d4,#2e2e2c);--code:light-dark(#f2f2ef,#242422);--line:light-dark(#d8d8d4,#3a3a37);--y:#ffe600;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font-family:var(--mono);font-size:14px}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:auto;padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px;text-decoration:none;white-space:nowrap}
+.srch{flex:1 1 260px;display:flex;gap:10px;align-items:center}
+#q{flex:1;font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0}
+#q:focus{outline:none;box-shadow:0 0 0 4px var(--y)}
+#msg{font-size:14px;color:var(--mut);white-space:nowrap}
+
+.hero{background:var(--pl)}
+.hero>div{max-width:1240px;margin:auto;padding:40px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px;align-items:center}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 16px;font-weight:700}
+.hero p{font-size:18px;max-width:34ch;margin:0 0 12px}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:760px){.hero>div{grid-template-columns:minmax(0,1fr);padding:28px 20px}}
+
+.wrap{max-width:1240px;margin:auto;padding:0 20px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
+nav{position:sticky;top:84px;align-self:start;padding:28px 0;max-height:calc(100vh - 84px);overflow-y:auto}
+nav a{display:block;padding:6px 10px;text-decoration:none;color:var(--mut);border-left:3px solid transparent}
+nav a:hover{color:var(--ink)}
+nav a[aria-current]{color:#111;background:var(--y);border-left-color:#111;font-weight:500}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}nav{position:static;display:flex;gap:4px;overflow-x:auto;max-height:none;padding:12px 0;border-bottom:1px solid var(--line)}nav a{flex:none;border-left:0;border-bottom:3px solid transparent;min-height:44px;display:flex;align-items:center}}
+
+main{padding:12px 0 60px;max-width:880px}
+section{padding:36px 0 12px;border-bottom:1px solid var(--line)}
+h2{font-size:32px;line-height:1.1;margin:0 0 12px}
+h3{font-size:19px;margin:28px 0 8px}
+p{max-width:70ch}
+.lead{font-size:18px;color:var(--mut);margin-top:0}
+
+.r{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:6px 18px;align-items:center;margin:0;padding:8px 0;border-top:1px solid var(--line);max-width:none}
+.r code{background:var(--code);padding:6px 10px;justify-self:start}
+.r span{color:var(--mut);font-size:15px}
+@media(max-width:640px){.r{grid-template-columns:minmax(0,1fr) auto}.r span{grid-column:1/-1;grid-row:2}}
+.cp{font:500 14px "Hanken Grotesk",sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.cp:hover{border-color:var(--ink)}
+
+.blk{margin:16px 0;border:1px solid var(--line)}
+.bh{display:flex;justify-content:space-between;align-items:center;padding:0 0 0 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mut)}
+.bh .cp{border:0;border-left:1px solid var(--line)}
+.blk pre{margin:0;padding:14px 16px;background:var(--code);font:14px/1.6 var(--mono)}
+.blk pre .c{color:var(--mut)}
+
+.note{border-left:4px solid var(--ink);background:var(--code);padding:12px 16px;margin:16px 0;max-width:70ch}
+.warn{border-left-color:#d93a1e}
+.note p{margin:0}
+
+dl.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+dl.terms div{background:var(--bg);padding:14px 16px}
+dt{font-weight:700;font-size:18px}dd{margin:4px 0 0;color:var(--mut)}
+
+figure{margin:20px 0;overflow-x:auto;border:1px solid var(--line);padding:16px}
+figure svg{width:100%;min-width:560px;height:auto;display:block}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+.fig text{fill:var(--ink);font:500 15px "Hanken Grotesk",sans-serif}
+.fig .t{font-weight:700;font-size:17px}
+.fig .m{fill:var(--mut);font-size:13px}
+.fig .c{font:600 13px var(--mono)}
+.fig .dk{fill:#111}
+.fig .b{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.fig .y{fill:var(--y);stroke:#111;stroke-width:2}
+.fig .p{fill:var(--pl);stroke:var(--ink);stroke-width:2}
+.fig .d{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 5}
+.fig .ln{fill:none;stroke:var(--ink);stroke-width:2;marker-end:url(#ah)}
+#ah path{fill:var(--ink)}
+
+.anat{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+.anat span{display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--ink);padding-top:6px}
+.anat span:last-child{border-top-color:var(--y)}
+.anat code{background:var(--code);padding:6px 10px}
+.anat small{font-size:13px;color:var(--mut);padding:0 2px}
+
+.layers{margin:16px 0;border:1px solid var(--line)}
+.layers div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:8px 12px;border-top:1px solid var(--line);align-items:center}
+.layers div:first-child{border-top:0}
+.layers code{font-size:13px}
+.layers b{font-size:13px;font-weight:500;padding:2px 8px;background:var(--pl)}
+.layers .re b{background:var(--y);color:#111}
+
+.upd{background:var(--y);color:#111;margin:0 -20px;padding:36px 20px 24px;border:0}
+.upd .lead,.upd .r span{color:#333}
+.upd .r,.upd .blk,.upd .bh{border-color:#111}
+.upd .blk pre,.upd .r code{background:#fffbd0;color:#111}
+.upd .blk pre .c{color:#555}
+.upd .cp,.upd .bh{background:#fff;color:#111}
+.upd .note{background:#fffbd0;border-left-color:#d93a1e}
+ol.steps{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;counter-reset:s}
+ol.steps li{counter-increment:s;background:#111;color:#fff;padding:12px 14px;position:relative}
+ol.steps li::before{content:counter(s);display:block;font-size:28px;font-weight:700;color:var(--y);line-height:1}
+ol.steps code{color:var(--y);font-size:13px}
+
+.it{border-top:1px solid var(--line);padding:4px 0 8px}
+.it h3{margin:12px 0 4px;font-family:var(--mono);font-size:15px}
+.it p{margin:0;color:var(--mut)}
+
+table{border-collapse:collapse;width:100%;margin:16px 0}
+th,td{text-align:left;padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:500}
+td:first-child{width:45%}
+
+.links{padding-left:20px}.links li{margin:6px 0}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+footer div{max-width:1240px;margin:auto;padding:20px}
+
+body.searching main section:not(:has(:is(.r,.blk,.it):not([hidden]))){display:none}
+body.searching main :is(.lead,p:not(.r,.it p),figure,.note,dl,.anat,.layers,ol,h3:not(.it h3),table,ul){display:none}
+body.searching .upd{margin:0;padding:36px 0 12px;background:none;color:inherit}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;width:auto}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs></svg>
+
+<header>
+  <div class="bar">
+    <a class="brand" href="#top">docker · cep rehberi</a>
+    <div class="srch">
+      <input id="q" type="search" placeholder="Komut ara: sil, log, port, compose…" aria-label="Komutlarda ara" autocomplete="off">
+      <span id="msg" aria-live="polite"></span>
+    </div>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div>
+    <div>
+      <h1>docker · cep rehberi</h1>
+      <p>Hangi komut neyi yapar, hangi sırayla yazılır? Hepsi tek sayfada, sade cümlelerle.</p>
+      <p style="font-size:15px;color:var(--mut)">Arama kutusuna yazarak komutları süzebilirsin. <kbd>/</kbd> tuşu aramaya götürür.</p>
+    </div>
+    <svg viewBox="0 0 800 380" role="img" aria-label="Limanda konteyner taşıyan bir gemi ve konteyner kaldıran vinç">
+      <rect width="800" height="380" fill="#efeee9"/>
+      <circle cx="120" cy="80" r="34" fill="#ffe600"/>
+      <g fill="#fff"><ellipse cx="300" cy="70" rx="46" ry="14"/><ellipse cx="330" cy="62" rx="30" ry="14"/><ellipse cx="560" cy="48" rx="38" ry="11"/></g>
+      <rect y="275" width="800" height="105" fill="#1f3a5f"/>
+      <g stroke="#a9c2dc" stroke-width="3" stroke-linecap="round" opacity=".55"><path d="M40 305h60M160 330h80M330 355h50M520 320h70M650 350h60"/></g>
+      <!-- rıhtım -->
+      <rect x="640" y="250" width="160" height="30" fill="#8a8a85"/>
+      <!-- vinç -->
+      <g stroke="#e4572e" stroke-width="8" fill="none" stroke-linejoin="round">
+        <path d="M700 250V90M740 250V90M700 90h40M700 130l40 40M740 130l-40 40M700 210l40-40"/>
+        <path d="M720 90V60M560 90h220M720 60L560 90M720 60l60 30"/>
+      </g>
+      <line x1="590" y1="90" x2="590" y2="150" stroke="#333" stroke-width="3"/>
+      <rect x="555" y="150" width="70" height="34" fill="#2a9d8f" stroke="#111" stroke-width="2"/>
+      <path d="M567 154v26M579 154v26M591 154v26M603 154v26M615 154v26" stroke="#1d6f66" stroke-width="2"/>
+      <!-- gemi -->
+      <path d="M90 258h470l-40 52H130z" fill="#111"/>
+      <rect x="90" y="250" width="470" height="12" fill="#e4572e"/>
+      <g stroke="#111" stroke-width="2">
+        <rect x="140" y="216" width="70" height="34" fill="#ffe600"/><rect x="210" y="216" width="70" height="34" fill="#2a9d8f"/><rect x="280" y="216" width="70" height="34" fill="#e4572e"/><rect x="350" y="216" width="70" height="34" fill="#264653"/>
+        <rect x="175" y="182" width="70" height="34" fill="#264653"/><rect x="245" y="182" width="70" height="34" fill="#ffe600"/><rect x="315" y="182" width="70" height="34" fill="#d8d8d4"/>
+        <rect x="210" y="148" width="70" height="34" fill="#e4572e"/>
+      </g>
+      <rect x="450" y="186" width="70" height="64" fill="#fff" stroke="#111" stroke-width="2"/>
+      <g fill="#1f3a5f"><rect x="460" y="198" width="14" height="12"/><rect x="480" y="198" width="14" height="12"/><rect x="500" y="198" width="12" height="12"/></g>
+      <rect x="470" y="160" width="14" height="26" fill="#111"/>
+      <text x="150" y="290" fill="#fff" font-family="JetBrains Mono,monospace" font-size="16" font-weight="600">docker</text>
+    </svg>
+  </div>
+</div>
+
+<div class="wrap">
+<nav aria-label="Bölümler">
+  <a href="#kurulum">Kurulum</a>
+  <a href="#kavramlar">Temel kavramlar</a>
+  <a href="#imagelar">Image'lar</a>
+  <a href="#calistir">Container çalıştırma</a>
+  <a href="#yonet">Container yönetimi</a>
+  <a href="#dockerfile">Dockerfile</a>
+  <a href="#compose">Docker Compose</a>
+  <a href="#guncelle">Projeyi güncelleme</a>
+  <a href="#temizlik">Silme ve temizlik</a>
+  <a href="#arama">Arama ve filtreleme</a>
+  <a href="#volume-ag">Volume ve ağ</a>
+  <a href="#hatalar">Sık hatalar</a>
+  <a href="#ozet">Kopya kağıdı</a>
+  <a href="#kaynaklar">Kaynaklar</a>
+</nav>
+
+<main>
+
+<section id="kurulum">
+  <h2>Kurulum</h2>
+  <p class="lead">Windows ve Mac'te <a href="https://docs.docker.com/get-started/get-docker/">Docker Desktop</a> kur. Linux'ta Docker Engine kurulur. Windows'ta WSL 2 gerekir, kurulum bunu kendisi önerir.</p>
+  <p class="r"><code>docker --version</code><span>Kurulu mu, hangi sürüm?</span></p>
+  <p class="r"><code>docker run hello-world</code><span>Her şey çalışıyor mu? Küçük bir deneme container'ı çalıştırır.</span></p>
+  <p class="r"><code>docker info</code><span>Docker'ın genel durumu: kaç container, kaç image var.</span></p>
+  <div class="note"><p><b>"Cannot connect to the Docker daemon"</b> ya da <b>"error during connect"</b> yazıyorsa Docker Desktop kapalıdır. Önce onu aç.</p></div>
+</section>
+
+<section id="kavramlar">
+  <h2>Temel kavramlar</h2>
+  <p class="lead">Altı kelimeyi bilmek yeter.</p>
+  <dl class="terms">
+    <div><dt>Dockerfile</dt><dd>Tarif. Projenin nasıl paketleneceğini adım adım yazar.</dd></div>
+    <div><dt>Image</dt><dd>Donmuş paket. Kod ve çalışması için gereken her şey. Değişmez.</dd></div>
+    <div><dt>Container</dt><dd>Image'ın çalışan kopyası. Bir image'dan çok sayıda container açabilirsin.</dd></div>
+    <div><dt>Registry</dt><dd>Image deposu. En bilineni Docker Hub.</dd></div>
+    <div><dt>Volume</dt><dd>Container silinse de kalan veri klasörü. Veritabanları burada durur.</dd></div>
+    <div><dt>Compose</dt><dd>Birden çok container'ı tek dosyayla birlikte yöneten araç.</dd></div>
+  </dl>
+  <figure class="fig">
+    <svg viewBox="0 0 680 250" role="img" aria-label="Dockerfile docker build ile image olur, image docker run ile container olur. Image Docker Hub'dan pull ile çekilir, push ile gönderilir.">
+      <rect class="b" x="10" y="30" width="150" height="70"/><text class="t" x="85" y="61" text-anchor="middle">Dockerfile</text><text class="m" x="85" y="83" text-anchor="middle">tarif</text>
+      <line class="ln" x1="162" y1="65" x2="262" y2="65"/><text class="c" x="212" y="54" text-anchor="middle">docker build</text>
+      <rect class="y" x="265" y="30" width="150" height="70"/><text class="t dk" x="340" y="61" text-anchor="middle">Image</text><text class="m dk" x="340" y="83" text-anchor="middle">donmuş paket</text>
+      <line class="ln" x1="417" y1="65" x2="517" y2="65"/><text class="c" x="467" y="54" text-anchor="middle">docker run</text>
+      <rect class="b" x="520" y="30" width="150" height="70"/><text class="t" x="595" y="61" text-anchor="middle">Container</text><text class="m" x="595" y="83" text-anchor="middle">çalışan kopya</text>
+      <rect class="p" x="265" y="172" width="150" height="62"/><text class="t" x="340" y="200" text-anchor="middle">Docker Hub</text><text class="m" x="340" y="221" text-anchor="middle">image deposu</text>
+      <line class="ln" x1="315" y1="170" x2="315" y2="104"/><text class="c" x="305" y="142" text-anchor="end">pull</text>
+      <line class="ln" x1="365" y1="102" x2="365" y2="168"/><text class="c" x="375" y="142">push</text>
+    </svg>
+    <figcaption>Tarif → paket → çalışan kopya. Hazır paketleri Docker Hub'dan çekersin.</figcaption>
+  </figure>
+</section>
+
+<section id="imagelar">
+  <h2>Image'lar</h2>
+  <p class="lead">Hazır image'ları indir, listele, etiketle, gönder.</p>
+  <p class="r"><code>docker pull nginx</code><span>Docker Hub'dan image indirir. Sürüm vermezsen <code>latest</code> gelir.</span></p>
+  <p class="r"><code>docker pull postgres:17</code><span>Belli bir sürümü indirir. İki noktadan sonrası etikettir (tag).</span></p>
+  <p class="r"><code>docker images</code><span>Bilgisayardaki image'ları listeler.</span></p>
+  <p class="r"><code>docker tag benimapp kullanici/benimapp:1.0</code><span>Image'a yeni bir ad ve etiket verir. Göndermeden önce gerekir.</span></p>
+  <p class="r"><code>docker login</code><span>Docker Hub hesabına giriş yapar.</span></p>
+  <p class="r"><code>docker push kullanici/benimapp:1.0</code><span>Image'ı Docker Hub'a gönderir.</span></p>
+  <p class="r"><code>docker rmi nginx</code><span>Image siler. Kullanan container varsa önce onu sil.</span></p>
+  <p class="r"><code>docker history benimapp</code><span>Image'ın katmanlarını ve boyutlarını gösterir.</span></p>
+</section>
+
+<section id="calistir">
+  <h2>Container çalıştırma</h2>
+  <p class="lead">Kural basit: önce seçenekler, en sonda image adı.</p>
+  <div class="anat" role="img" aria-label="docker run -d -p 8080:80 --name web -e TZ=Europe/Istanbul nginx komutunun parçaları">
+    <span><code>docker run</code><small>çalıştır</small></span>
+    <span><code>-d</code><small>arka planda</small></span>
+    <span><code>-p 8080:80</code><small>bilgisayar : container portu</small></span>
+    <span><code>--name web</code><small>container'ın adı</small></span>
+    <span><code>-e TZ=Europe/Istanbul</code><small>ortam değişkeni</small></span>
+    <span><code>nginx</code><small>image, hep en sonda</small></span>
+  </div>
+  <p>Image adından sonra yazdığın her şey, container'ın içinde çalışacak komut sayılır. Seçenekleri image'dan sonra yazarsan çalışmaz.</p>
+  <h3>Sık kullanılan seçenekler</h3>
+  <p class="r"><code>-d</code><span>Arka planda çalışır, terminali bırakır.</span></p>
+  <p class="r"><code>-p 8080:80</code><span>Bilgisayarın 8080 portunu container'ın 80 portuna bağlar. Sol taraf hep senin bilgisayarın.</span></p>
+  <p class="r"><code>--name web</code><span>Container'a ad verir. Sonraki komutlarda bu adı kullanırsın.</span></p>
+  <p class="r"><code>-e ANAHTAR=deger</code><span>Ortam değişkeni verir. Birden çok kez yazılabilir.</span></p>
+  <p class="r"><code>--env-file .env</code><span>Ortam değişkenlerini dosyadan okur.</span></p>
+  <p class="r"><code>-v veri:/data</code><span>Volume bağlar: <code>veri</code> adlı volume, container'da <code>/data</code> olur.</span></p>
+  <p class="r"><code>--rm</code><span>Container durunca kendiliğinden silinir. Deneme için ideal.</span></p>
+  <p class="r"><code>-it</code><span>İçine girip yazabileceğin bir terminal açar.</span></p>
+  <p class="r"><code>--restart unless-stopped</code><span>Bilgisayar açılınca ya da çökünce kendiliğinden yeniden başlar.</span></p>
+  <h3>Örnekler</h3>
+  <p class="r"><code>docker run -d -p 8080:80 --name web nginx</code><span>Bir web sunucusu açar. Tarayıcıda <code>localhost:8080</code> adresine git.</span></p>
+  <p class="r"><code>docker run --rm -it ubuntu bash</code><span>Ubuntu'nun içine girersin. <code>exit</code> yazınca kapanır ve silinir.</span></p>
+  <p class="r"><code>docker run -d -p 8080:80 -v ${PWD}:/usr/share/nginx/html nginx</code><span>Bulunduğun klasörü yayınlar (PowerShell). Bash'te <code>${PWD}</code> yerine <code>"$(pwd)"</code> yaz.</span></p>
+</section>
+
+<section id="yonet">
+  <h2>Container yönetimi</h2>
+  <p class="lead">Durdur, başlat, içine gir, loglara bak.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 660 250" role="img" aria-label="Container yaşam döngüsü: image docker run ile çalışan container olur. stop ile durur, start ile yeniden çalışır. rm ile durmuş container silinir, rm -f ile çalışan container silinir.">
+      <rect class="p" x="10" y="95" width="110" height="56"/><text class="t" x="65" y="128" text-anchor="middle">Image</text>
+      <rect class="y" x="250" y="20" width="160" height="56"/><text class="t dk" x="330" y="53" text-anchor="middle">Çalışıyor</text>
+      <rect class="b" x="250" y="170" width="160" height="56"/><text class="t" x="330" y="196" text-anchor="middle">Durdu</text><text class="m" x="330" y="215" text-anchor="middle">Exited</text>
+      <rect class="d" x="530" y="170" width="120" height="56"/><text class="t" x="590" y="203" text-anchor="middle">Silindi</text>
+      <path class="ln" d="M122 112C180 90 200 60 246 50"/><text class="c" x="150" y="122">docker run</text>
+      <line class="ln" x1="300" y1="78" x2="300" y2="166"/><text class="c" x="290" y="126" text-anchor="end">stop</text>
+      <line class="ln" x1="360" y1="168" x2="360" y2="80"/><text class="c" x="370" y="126">start</text>
+      <line class="ln" x1="412" y1="198" x2="526" y2="198"/><text class="c" x="469" y="190" text-anchor="middle">rm</text>
+      <path class="ln" d="M412 48C500 48 580 90 590 166"/><text class="c" x="520" y="58">rm -f</text>
+    </svg>
+    <figcaption><code>run</code> her seferinde yeni bir container açar. Durmuş olanı geri getirmek için <code>start</code> kullan.</figcaption>
+  </figure>
+  <p class="r"><code>docker ps</code><span>Çalışan container'ları listeler.</span></p>
+  <p class="r"><code>docker ps -a</code><span>Durmuş olanlar dahil hepsini listeler.</span></p>
+  <p class="r"><code>docker stop web</code><span>Container'ı durdurur. Silmez.</span></p>
+  <p class="r"><code>docker start web</code><span>Durmuş container'ı yeniden çalıştırır. Yeni container açmaz.</span></p>
+  <p class="r"><code>docker restart web</code><span>Durdurup yeniden başlatır.</span></p>
+  <p class="r"><code>docker logs web</code><span>Container'ın çıktısını gösterir.</span></p>
+  <p class="r"><code>docker logs -f --tail 100 web</code><span>Son 100 satırı gösterir ve canlı izler. Çıkmak için Ctrl+C.</span></p>
+  <p class="r"><code>docker exec -it web sh</code><span>Container'ın içine girersin. <code>bash</code> varsa onu da yazabilirsin.</span></p>
+  <p class="r"><code>docker exec web ls /app</code><span>İçine girmeden tek bir komut çalıştırır.</span></p>
+  <p class="r"><code>docker inspect web</code><span>Bütün ayrıntılar: IP, portlar, volume'lar, ortam değişkenleri.</span></p>
+  <p class="r"><code>docker stats</code><span>Container'ların CPU ve RAM kullanımını canlı gösterir.</span></p>
+  <p class="r"><code>docker cp web:/app/log.txt .</code><span>Container'dan bulunduğun klasöre dosya kopyalar. Ters yönde de çalışır.</span></p>
+  <p class="r"><code>docker rename eski-ad yeni-ad</code><span>Container'ın adını değiştirir.</span></p>
+</section>
+
+<section id="dockerfile">
+  <h2>Dockerfile</h2>
+  <p class="lead">Projenin köküne <code>Dockerfile</code> adında, uzantısız bir dosya koy. Örnek bir Node.js projesi:</p>
+  <div class="blk"><div class="bh"><span>Dockerfile</span></div><pre><code><span class="c"># Hangi hazır image'dan başlıyoruz</span>
+FROM node:22-alpine
+<span class="c"># Container içindeki çalışma klasörü</span>
+WORKDIR /app
+<span class="c"># Önce sadece bağımlılık listesi (önbellek için)</span>
+COPY package*.json ./
+RUN npm ci
+<span class="c"># Sonra kodun geri kalanı</span>
+COPY . .
+<span class="c"># Uygulamanın dinlediği port (bilgi amaçlı)</span>
+EXPOSE 3000
+<span class="c"># Container açılınca çalışacak komut</span>
+CMD ["node", "server.js"]</code></pre></div>
+  <h3>Satırlar ne yapar</h3>
+  <p class="r"><code>FROM</code><span>Başlangıç image'ı. Her Dockerfile bununla başlar.</span></p>
+  <p class="r"><code>WORKDIR</code><span>Sonraki komutların çalışacağı klasör.</span></p>
+  <p class="r"><code>COPY</code><span>Bilgisayarından image'ın içine dosya kopyalar.</span></p>
+  <p class="r"><code>RUN</code><span>Build sırasında bir komut çalıştırır (paket kurmak gibi).</span></p>
+  <p class="r"><code>ENV</code><span>Ortam değişkeni tanımlar.</span></p>
+  <p class="r"><code>EXPOSE</code><span>Hangi portu kullandığını belirtir. Portu açmaz, açmak için <code>-p</code> gerekir.</span></p>
+  <p class="r"><code>CMD</code><span>Container başlayınca çalışacak komut. Bir tane olur.</span></p>
+  <h3>Build et ve çalıştır</h3>
+  <p class="r"><code>docker build -t benimapp .</code><span>Image oluşturur. Sondaki nokta "bu klasör" demek, unutma.</span></p>
+  <p class="r"><code>docker build -t benimapp:1.0 .</code><span>Sürüm etiketiyle build eder.</span></p>
+  <p class="r"><code>docker build -f Dockerfile.dev -t benimapp-dev .</code><span>Farklı adlı bir Dockerfile kullanır.</span></p>
+  <p class="r"><code>docker build --no-cache -t benimapp .</code><span>Önbelleği kullanmadan, sıfırdan build eder.</span></p>
+  <p class="r"><code>docker run -d -p 3000:3000 --name app benimapp</code><span>Build ettiğin image'ı çalıştırır.</span></p>
+  <h3>Katmanlar ve önbellek</h3>
+  <p>Her satır bir katmandır. Docker değişmeyen katmanları önbellekten alır. Bir satır değişince, o satır ve altındakiler yeniden yapılır.</p>
+  <div class="layers" role="img" aria-label="Sadece kod değişince ilk dört katman önbellekten gelir, son iki katman yeniden yapılır">
+    <div><code>FROM node:22-alpine</code><b>önbellek</b></div>
+    <div><code>WORKDIR /app</code><b>önbellek</b></div>
+    <div><code>COPY package*.json ./</code><b>önbellek</b></div>
+    <div><code>RUN npm ci</code><b>önbellek</b></div>
+    <div class="re"><code>COPY . .</code><b>yeniden</b></div>
+    <div class="re"><code>CMD ["node", "server.js"]</code><b>yeniden</b></div>
+  </div>
+  <p>Sadece kodun değiştiyse build saniyeler sürer. Bu yüzden <code>package.json</code> önce, kodun geri kalanı sonra kopyalanır.</p>
+  <h3>.dockerignore</h3>
+  <p>Image'a girmesini istemediğin dosyaları yaz. Build hızlanır, gizli dosyalar image'a girmez.</p>
+  <div class="blk"><div class="bh"><span>.dockerignore</span></div><pre><code>node_modules
+.git
+.env
+*.log</code></pre></div>
+</section>
+
+<section id="compose">
+  <h2>Docker Compose</h2>
+  <p class="lead">Uygulama ve veritabanı gibi birkaç container'ı tek dosyada tanımla, tek komutla aç ve kapat.</p>
+  <div class="blk"><div class="bh"><span>compose.yaml</span></div><pre><code>services:
+  web:
+    build: .                 <span class="c"># bu klasördeki Dockerfile'dan build et</span>
+    ports:
+      - "3000:3000"          <span class="c"># bilgisayar:container</span>
+    environment:
+      - DATABASE_URL=postgres://app:gizli@db:5432/app
+    depends_on:
+      - db                   <span class="c"># önce db başlasın</span>
+  db:
+    image: postgres:17       <span class="c"># hazır image</span>
+    environment:
+      - POSTGRES_USER=app
+      - POSTGRES_PASSWORD=gizli
+      - POSTGRES_DB=app
+    volumes:
+      - dbdata:/var/lib/postgresql/data   <span class="c"># veri silinmesin</span>
+
+volumes:
+  dbdata:</code></pre></div>
+  <figure class="fig">
+    <svg viewBox="0 0 660 270" role="img" aria-label="compose.yaml dosyası docker compose up ile iki servis açar: web ve db. İkisi aynı ağdadır. web, db'ye db:5432 adresiyle ulaşır. db'nin verisi dbdata volume'unda durur. Bilgisayardan localhost:3000 ile web'e ulaşılır.">
+      <rect class="p" x="5" y="105" width="140" height="60"/><text class="t" x="75" y="140" text-anchor="middle" style="font-size:15px">compose.yaml</text>
+      <line class="ln" x1="147" y1="135" x2="201" y2="135"/><text class="c" x="174" y="124" text-anchor="middle">up</text>
+      <rect class="d" x="205" y="12" width="445" height="248"/><text class="m" x="220" y="34">ortak ağ: proje_default</text>
+      <rect class="y" x="230" y="55" width="150" height="66"/><text class="t dk" x="305" y="84" text-anchor="middle">web</text><text class="m dk" x="305" y="105" text-anchor="middle">build: .</text>
+      <rect class="b" x="480" y="55" width="150" height="66"/><text class="t" x="555" y="84" text-anchor="middle">db</text><text class="m" x="555" y="105" text-anchor="middle">postgres:17</text>
+      <line class="ln" x1="382" y1="88" x2="476" y2="88"/><text class="c" x="429" y="78" text-anchor="middle">db:5432</text>
+      <path class="b" d="M500 190v40c0 10 110 10 110 0v-40"/><ellipse class="b" cx="555" cy="190" rx="55" ry="10"/><text class="m" x="555" y="222" text-anchor="middle">dbdata</text>
+      <line class="ln" x1="555" y1="123" x2="555" y2="176"/><text class="m" x="565" y="155">volume</text>
+      <rect class="b" x="230" y="190" width="150" height="44"/><text class="c" x="305" y="217" text-anchor="middle">localhost:3000</text>
+      <line class="ln" x1="305" y1="188" x2="305" y2="125"/><text class="m" x="315" y="160">port</text>
+    </svg>
+    <figcaption>Servisler birbirine adıyla ulaşır: web uygulaması veritabanına <code>db</code> adıyla bağlanır.</figcaption>
+  </figure>
+  <p>Komutları <code>compose.yaml</code> dosyasının bulunduğu klasörde çalıştır.</p>
+  <p class="r"><code>docker compose up -d</code><span>Hepsini arka planda açar. Image yoksa build eder ya da indirir.</span></p>
+  <p class="r"><code>docker compose up -d --build</code><span>Önce yeniden build eder, sonra açar. Kod değiştiyse bunu kullan.</span></p>
+  <p class="r"><code>docker compose ps</code><span>Bu projenin container'larını listeler.</span></p>
+  <p class="r"><code>docker compose logs -f</code><span>Tüm servislerin loglarını canlı izler.</span></p>
+  <p class="r"><code>docker compose logs -f web</code><span>Sadece bir servisin loglarını izler.</span></p>
+  <p class="r"><code>docker compose exec web sh</code><span>Çalışan servisin içine girer.</span></p>
+  <p class="r"><code>docker compose restart web</code><span>Bir servisi yeniden başlatır. Yeni kodu almaz.</span></p>
+  <p class="r"><code>docker compose stop</code><span>Durdurur, container'lar silinmez.</span></p>
+  <p class="r"><code>docker compose start</code><span>Durdurulmuş servisleri yeniden çalıştırır.</span></p>
+  <p class="r"><code>docker compose down</code><span>Durdurur ve container'ları ile ağı siler. Volume'lar kalır.</span></p>
+  <p class="r"><code>docker compose down -v</code><span>Volume'ları da siler. Veritabanı verisi gider.</span></p>
+  <p class="r"><code>docker compose build</code><span>Sadece build eder, çalıştırmaz.</span></p>
+  <p class="r"><code>docker compose pull</code><span>Hazır image'ların yeni sürümlerini indirir.</span></p>
+  <p class="r"><code>docker compose config</code><span>Dosyayı kontrol eder, hata varsa söyler.</span></p>
+  <p class="r"><code>docker compose -f compose.prod.yaml up -d</code><span>Farklı adlı bir compose dosyası kullanır.</span></p>
+  <div class="note"><p>Eski yazım <code>docker-compose</code> (tireli) idi. Bugün <code>docker compose</code> (boşluklu) kullanılıyor. Dosya adı <code>compose.yaml</code> ya da <code>docker-compose.yml</code> olabilir, ikisi de okunur.</p></div>
+</section>
+
+<section id="guncelle" class="upd">
+  <h2>Projeyi güncelleme</h2>
+  <p class="lead">Yeni sürümü indirdin, değişikliklerin çalışmasını istiyorsun. Durumuna uyan tarifi seç.</p>
+  <ol class="steps" aria-label="Güncelleme adımları">
+    <li>Yeni kodu çek<br><code>git pull</code></li>
+    <li>Build et ve yeniden başlat<br><code>up -d --build</code></li>
+    <li>Loglara bak<br><code>logs -f</code></li>
+    <li>Eskiyi temizle<br><code>image prune</code></li>
+  </ol>
+  <h3>Kendi kodun, Compose ile (en yaygın)</h3>
+  <div class="blk"><div class="bh"><span>PowerShell / bash</span></div><pre><code>git pull
+docker compose up -d --build
+docker compose logs -f</code></pre></div>
+  <p>Sadece değişen servisler yeniden build edilir ve yeniden başlatılır. Önce <code>down</code> yapmana gerek yok.</p>
+  <h3>Hazır image kullanıyorsun (postgres, nginx ya da bir uygulamanın yeni sürümü)</h3>
+  <div class="blk"><div class="bh"><span>PowerShell / bash</span></div><pre><code>docker compose pull
+docker compose up -d</code></pre></div>
+  <h3>Compose yok, tek container</h3>
+  <div class="blk"><div class="bh"><span>PowerShell / bash</span></div><pre><code>git pull
+docker build -t benimapp .
+docker stop app
+docker rm app
+docker run -d -p 3000:3000 --name app benimapp</code></pre></div>
+  <p>Container yeni image'la yeniden açılmalı. <code>docker start app</code> eski image'la açar, değişiklik gelmez.</p>
+  <h3>Değişiklik hâlâ görünmüyorsa: temiz başlangıç</h3>
+  <div class="blk"><div class="bh"><span>PowerShell / bash</span></div><pre><code>docker compose down
+docker compose build --no-cache
+docker compose up -d</code></pre></div>
+  <div class="note warn"><p>Burada <code>down -v</code> yazma. <code>-v</code> volume'ları siler, veritabanı verisi gider.</p></div>
+  <p class="r"><code>docker image prune</code><span>Güncellemeden sonra kalan isimsiz eski image'ları siler.</span></p>
+</section>
+
+<section id="temizlik">
+  <h2>Silme ve temizlik</h2>
+  <p class="lead">Docker zamanla çok yer kaplar. Önce ne kadar yer kapladığına bak, sonra temizle.</p>
+  <p class="r"><code>docker system df</code><span>Image, container, volume ve önbellek ne kadar yer kaplıyor?</span></p>
+  <p class="r"><code>docker rm web</code><span>Durmuş bir container'ı siler.</span></p>
+  <p class="r"><code>docker rm -f web</code><span>Çalışıyor olsa bile durdurup siler.</span></p>
+  <p class="r"><code>docker rmi benimapp</code><span>Image siler.</span></p>
+  <p class="r"><code>docker stop $(docker ps -q)</code><span>Çalışan bütün container'ları durdurur. PowerShell'de de çalışır.</span></p>
+  <p class="r"><code>docker container prune</code><span>Durmuş bütün container'ları siler.</span></p>
+  <p class="r"><code>docker image prune</code><span>İsimsiz (&lt;none&gt;) image'ları siler.</span></p>
+  <p class="r"><code>docker image prune -a</code><span>Hiçbir container'ın kullanmadığı bütün image'ları siler.</span></p>
+  <p class="r"><code>docker builder prune</code><span>Build önbelleğini siler.</span></p>
+  <p class="r"><code>docker volume rm dbdata</code><span>Bir volume'u siler. İçindeki veri gider.</span></p>
+  <p class="r"><code>docker volume prune</code><span>Kullanılmayan volume'ları siler. Dikkat.</span></p>
+  <p class="r"><code>docker system prune</code><span>Durmuş container'ları, kullanılmayan ağları, isimsiz image'ları ve build önbelleğini siler.</span></p>
+  <p class="r"><code>docker system prune -a --volumes</code><span>Kullanılmayan her şeyi siler, volume'lar dahil. En sert temizlik.</span></p>
+  <div class="note warn"><p>Silme geri alınamaz. Volume silmek veritabanı verisini de siler. <code>prune</code> komutları sormadan önce onay ister, listeyi okumadan "y" deme.</p></div>
+</section>
+
+<section id="arama">
+  <h2>Arama ve filtreleme</h2>
+  <p class="lead">Docker Hub'da image ara, kendi container'larını ve loglarını süz.</p>
+  <p class="r"><code>docker search nginx</code><span>Docker Hub'da image arar. Tarayıcıdan da bakabilirsin: <a href="https://hub.docker.com">hub.docker.com</a></span></p>
+  <p class="r"><code>docker search --filter is-official=true python</code><span>Sadece resmi image'ları gösterir.</span></p>
+  <p class="r"><code>docker ps --filter "name=web"</code><span>Adında "web" geçen container'lar.</span></p>
+  <p class="r"><code>docker ps -a --filter "status=exited"</code><span>Sadece durmuş container'lar.</span></p>
+  <p class="r"><code>docker images --filter "dangling=true"</code><span>İsimsiz, artık işe yaramayan image'lar.</span></p>
+  <p class="r"><code>docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"</code><span>Sadece istediğin sütunları gösterir.</span></p>
+  <p class="r"><code>docker logs --since 10m web</code><span>Son 10 dakikanın logları.</span></p>
+  <p class="r"><code>docker logs web 2&gt;&amp;1 | Select-String error</code><span>Loglarda "error" geçen satırlar (PowerShell).</span></p>
+  <p class="r"><code>docker logs web 2&gt;&amp;1 | grep -i error</code><span>Aynısı, bash ve Mac terminali için.</span></p>
+  <p class="r"><code>docker images | Select-String node</code><span>Listeyi bir kelimeyle süzer (PowerShell). Bash'te <code>grep</code>.</span></p>
+</section>
+
+<section id="volume-ag">
+  <h2>Volume ve ağ</h2>
+  <p class="lead">Veri kalıcı olsun diye volume, container'lar birbirini bulsun diye ağ.</p>
+  <h3>Volume</h3>
+  <p class="r"><code>docker volume ls</code><span>Volume'ları listeler.</span></p>
+  <p class="r"><code>docker volume create veri</code><span>Yeni bir volume oluşturur.</span></p>
+  <p class="r"><code>docker run -d -v veri:/data --name app benimapp</code><span>İsimli volume bağlar. Container silinse de veri kalır.</span></p>
+  <p class="r"><code>docker run -d -v ${PWD}:/app --name app benimapp</code><span>Bulunduğun klasörü container'a bağlar. Dosyayı değiştirince container'da da değişir.</span></p>
+  <p class="r"><code>docker volume inspect veri</code><span>Volume'un ayrıntıları.</span></p>
+  <h3>Ağ</h3>
+  <p class="r"><code>docker network ls</code><span>Ağları listeler.</span></p>
+  <p class="r"><code>docker network create agim</code><span>Yeni bir ağ oluşturur.</span></p>
+  <p class="r"><code>docker run -d --network agim --name api benimapp</code><span>Container'ı bu ağa bağlar. Aynı ağdakiler ona <code>http://api:3000</code> gibi adıyla ulaşır.</span></p>
+  <div class="note"><p>Compose bunları kendisi yapar: her proje için bir ağ açar ve servisler birbirine adıyla ulaşır.</p></div>
+</section>
+
+<section id="hatalar">
+  <h2>Sık hatalar</h2>
+  <p class="lead">Hata mesajının bir kısmını arama kutusuna yapıştırabilirsin.</p>
+  <div class="it"><h3>port is already allocated</h3><p>O port dolu. Başka bir port seç (<code>-p 8081:80</code>) ya da o portu kullanan container'ı <code>docker ps</code> ile bulup durdur.</p></div>
+  <div class="it"><h3>name is already in use</h3><p>Aynı adda bir container var, durmuş olsa bile. Ya <code>docker start web</code> ile onu çalıştır ya da <code>docker rm -f web</code> ile silip yeniden aç.</p></div>
+  <div class="it"><h3>Container açılıp hemen kapanıyor</h3><p><code>docker ps -a</code> ile durumuna, <code>docker logs web</code> ile hatasına bak. Genelde eksik bir ortam değişkeni ya da uygulama hatasıdır.</p></div>
+  <div class="it"><h3>Değişiklik görünmüyor</h3><p>Büyük ihtimalle <code>--build</code> unutuldu: <code>docker compose up -d --build</code>. Olmazsa <code>docker compose build --no-cache</code>.</p></div>
+  <div class="it"><h3>Cannot connect to the Docker daemon / error during connect</h3><p>Docker Desktop kapalı. Aç ve birkaç saniye bekle.</p></div>
+  <div class="it"><h3>no space left on device</h3><p>Disk dolu. <code>docker system df</code> ile bak, <code>docker system prune</code> ile temizle.</p></div>
+  <div class="it"><h3>permission denied (Linux)</h3><p>Kullanıcın docker grubunda değil: <code>sudo usermod -aG docker $USER</code>, sonra oturumu kapatıp aç.</p></div>
+  <div class="it"><h3>pull access denied / repository does not exist</h3><p>Image adı yanlış yazılmış ya da özel bir depo. Adı kontrol et, gerekiyorsa <code>docker login</code>.</p></div>
+</section>
+
+<section id="ozet">
+  <h2>Kopya kağıdı</h2>
+  <p class="lead">"Şunu yapmak istiyorum" → yazman gereken komut.</p>
+  <table class="stack">
+    <thead><tr><th>Ne yapmak istiyorum</th><th>Komut</th></tr></thead>
+    <tbody>
+      <tr><td>Projeyi ilk kez başlatmak</td><td><code>docker compose up -d</code></td></tr>
+      <tr><td>Kodu değiştirdim, yeniden çalışsın</td><td><code>docker compose up -d --build</code></td></tr>
+      <tr><td>Hazır image'ların yeni sürümünü almak</td><td><code>docker compose pull</code>, sonra <code>up -d</code></td></tr>
+      <tr><td>Durdurmak, sonra kaldığım yerden açmak</td><td><code>docker compose stop</code> / <code>start</code></td></tr>
+      <tr><td>Tamamen kapatmak</td><td><code>docker compose down</code></td></tr>
+      <tr><td>Ne çalışıyor?</td><td><code>docker ps</code></td></tr>
+      <tr><td>Durmuşlar dahil hepsi</td><td><code>docker ps -a</code></td></tr>
+      <tr><td>Durmuş tek container'ı açmak</td><td><code>docker start web</code></td></tr>
+      <tr><td>Loglara bakmak</td><td><code>docker logs -f web</code></td></tr>
+      <tr><td>Container'ın içine girmek</td><td><code>docker exec -it web sh</code></td></tr>
+      <tr><td>Image oluşturmak</td><td><code>docker build -t benimapp .</code></td></tr>
+      <tr><td>Image'dan container açmak</td><td><code>docker run -d -p 3000:3000 --name app benimapp</code></td></tr>
+      <tr><td>Deneme container'ı, iş bitince silinsin</td><td><code>docker run --rm -it ubuntu bash</code></td></tr>
+      <tr><td>Container silmek</td><td><code>docker rm -f web</code></td></tr>
+      <tr><td>Image silmek</td><td><code>docker rmi benimapp</code></td></tr>
+      <tr><td>Disk doldu, temizlik</td><td><code>docker system prune</code></td></tr>
+      <tr><td>Docker Hub'da aramak</td><td><code>docker search nginx</code></td></tr>
+      <tr><td>Bir komutun seçeneklerini görmek</td><td><code>docker run --help</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="kaynaklar">
+  <h2>Kaynaklar</h2>
+  <ul class="links">
+    <li><a href="https://docs.docker.com/">Docker resmi dokümanları</a></li>
+    <li><a href="https://docs.docker.com/reference/cli/docker/">Tüm docker komutları</a></li>
+    <li><a href="https://docs.docker.com/reference/dockerfile/">Dockerfile satırları</a></li>
+    <li><a href="https://docs.docker.com/reference/compose-file/">compose.yaml alanları</a></li>
+    <li><a href="https://hub.docker.com/">Docker Hub: hazır image'lar</a></li>
+  </ul>
+  <p>Her komutun sonuna <code>--help</code> eklersen seçeneklerini gösterir: <code>docker compose up --help</code></p>
+</section>
+
+</main>
+</div>
+
+<footer><div>docker · cep rehberi. Kişisel kullanım için hazırlandı.</div></footer>
+
+<script>
+{
+  const q = document.getElementById('q'), msg = document.getElementById('msg');
+  const mk = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cp'; b.textContent = 'Kopyala'; return b; };
+  for (const r of document.querySelectorAll('.r')) { const b = mk(); b.setAttribute('aria-label', 'Kopyala: ' + r.querySelector('code').textContent); r.append(b); }
+  for (const k of document.querySelectorAll('.blk .bh')) k.append(mk());
+
+  const copy = async t => {
+    try { await navigator.clipboard.writeText(t); return true; }
+    catch { // file:// açılışında clipboard API engellenirse eski yol
+      const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch {} a.remove(); return ok;
+    }
+  };
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('.cp'); if (!b) return;
+    const src = b.closest('.r') ? b.closest('.r').querySelector('code') : b.closest('.blk').querySelector('pre');
+    b.textContent = await copy(src.textContent) ? 'Kopyalandı' : 'Kopyalanamadı';
+    setTimeout(() => b.textContent = 'Kopyala', 1500);
+  });
+
+  const items = [...document.querySelectorAll('main :is(.r,.blk,.it)')];
+  const low = s => s.toLocaleLowerCase('tr');
+  const run = () => {
+    const v = low(q.value.trim());
+    document.body.classList.toggle('searching', !!v);
+    let n = 0;
+    for (const it of items) { const m = !v || low(it.textContent).includes(v); it.hidden = !m; if (m) n++; }
+    msg.textContent = v ? (n ? n + ' sonuç' : 'Sonuç yok') : '';
+    if (v) scrollTo({top: document.querySelector('.wrap').offsetTop - 60});
+  };
+  q.addEventListener('input', run);
+  q.addEventListener('keydown', e => { if (e.key === 'Escape') { q.value = ''; run(); } });
+  document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
+
+  const links = new Map([...document.querySelectorAll('nav a')].map(a => [a.hash.slice(1), a]));
+  const spy = new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) {
+      for (const a of links.values()) a.removeAttribute('aria-current');
+      const a = links.get(e.target.id); if (a) { a.setAttribute('aria-current', 'true'); if (innerWidth <= 900) a.scrollIntoView({block: 'nearest', inline: 'nearest'}); }
+    }
+  }, {rootMargin: '-30% 0px -60% 0px'});
+  for (const s of document.querySelectorAll('main section')) spy.observe(s);
+}
+</script>
+</body>
+</html>
