@@ -8,6 +8,7 @@ const KONULAR = [
     { ad: 'Programlama dili', sayfalar: [{ ad: 'PHP' }, { ad: 'Python' }, { ad: 'Node.js' }] },
     { ad: 'Yardımcı paketler', sayfalar: [{ ad: 'Docker' }, { ad: 'Git' }, { ad: 'RAR' }] },
   ] },
+  { id: 'claude', ad: 'Claude Code', yol: 'claude/' },
 ];
 
 {

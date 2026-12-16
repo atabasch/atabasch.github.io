@@ -20,6 +20,7 @@ note.atabasch.com adresinde, GitHub Pages üzerinde yayınlanan Türkçe bir yar
   - Programlama dili: php, python, nodejs
   - Yardımcı paketler: docker, git, rar
 - Dokploy sayfası: Debian ve Ubuntu'da kurulum ve temel kullanım (proje, uygulama, alan adı, veritabanı, yedek).
+- Claude Code bölümü (2026-12-16'da eklendi): üst menüde Debian'dan sonra tek link, iki sayfa. `claude/` Claude Code ile baştan sona proje geliştirme rehberi (ilk konuşma, plan, .md dosyaları, takım lideri ve agent'lar, token tasarrufu, kod sürekliliği, üç örnek proje). `claude/eklentiler.html` en bilinen plugin ve skill'ler ve masaüstü uygulamasında kullanımı.
 - Cloudflare sayfası: DNS, proxy/CDN, SSL/HTTPS modları, önbellek, yönlendirme kuralları ve R2 (S3 alternatifi).
 - Her konu sayfasında sayfa içi arama, her komutun yanında Kopyala düğmesi ve gerekirse basit SVG şemalar bulunur.
 - Her sayfada Google için başlık, açıklama ve paylaşım etiketleri olur. Sitede `sitemap.xml` ve `robots.txt` bulunur.
@@ -51,6 +52,7 @@ note.atabasch.com adresinde, GitHub Pages üzerinde yayınlanan Türkçe bir yar
 | Push | Push'u kullanıcı yapar | Yayın kullanıcının kararı | Kullanıcı |
 | Debian sürümü | Sayfalar Debian 13 (trixie) ve Debian 12 (bookworm) için yazılır | 12'yi hâlâ kullananlar var | Kullanıcı |
 | İki sürümün gösterimi | Her paket tek sayfadır. Komut iki sürümde aynıysa bir kez yazılır, farklıysa iki satır ya da iki kutu olur ve başında sürüm yazar ("Debian 13:", "Debian 12:"). | Komutların çoğu aynı; iki ayrı sayfa aynı içeriği tekrarlar ve Google'da birbirine rakip olur | Claude'un kararı |
+| Claude Code bölümü | Tek konu, iki sayfa (`claude/`, `claude/eklentiler.html`), sol menüde sayfanın kendi bölümleri, sayfalar birbirine link verir | Rehber uzun, bölüm menüsü gerekiyor; üst menü kalabalıklaşmasın | Kullanıcı |
 | Debian sol menüsü | `nav.js` içindeki `kategoriler` listesinden çizilir. Henüz yazılmamış sayfa menüde soluk yazı olarak görünür, link olmaz. | Menü tek yerden güncellenir, kırık link olmaz | Claude'un kararı |
 
 ## Kısıtlar

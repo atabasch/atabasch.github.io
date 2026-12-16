@@ -1,6 +1,6 @@
 # note.atabasch.com
 
-note.atabasch.com adresinde GitHub Pages ile yayınlanan, herkese açık ve Türkçe bir yardım ve kopya kağıdı sitesi. Konular: Docker, Git/GitHub, Debian kurulumları, Dokploy ve Cloudflare. Ayrıntılar `docs/tasarim.md` dosyasında.
+note.atabasch.com adresinde GitHub Pages ile yayınlanan, herkese açık ve Türkçe bir yardım ve kopya kağıdı sitesi. Konular: Docker, Git/GitHub, Debian kurulumları, Claude Code, Dokploy ve Cloudflare. Ayrıntılar `docs/tasarim.md` dosyasında.
 
 ## Teknolojiler
 
