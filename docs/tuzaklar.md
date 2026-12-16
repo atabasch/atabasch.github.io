@@ -21,3 +21,4 @@ Her madde tek satırdır: `- **Belirti** → ne yapılmalı`. Bu projede karşı
 - **Playwright "Timed out waiting from config.webServer"** → `webServer` içinde `url` değil `port` kullan, kökte `index.html` yokken `/` 404 döner ve sunucu hazır sayılmaz (2026-12-16)
 - **Testler Actions'ta sunucuyu açamıyor** → Linux'ta `python` değil `python3` var, config komutu platforma göre seçiyor (2026-12-16)
 - **Kaynak "GitHub Actions" yapılınca alan adı "Site not found" veriyor** → Settings → Pages → Custom domain kutusuna `note.atabasch.com` yazıp kaydet, `CNAME` dosyası bu yöntemde okunmaz (2026-12-16)
+- **deploy-pages "No artifacts named github-pages were found"** → paketleme (`upload-pages-artifact`) ve yayın (`deploy-pages`) ayrı işlerde olsun, yayın işi `needs: build` ile beklesin (2026-12-16)
