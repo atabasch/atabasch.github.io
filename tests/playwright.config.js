@@ -3,6 +3,7 @@ const { defineConfig, devices } = require('@playwright/test');
 
 module.exports = defineConfig({
   testDir: __dirname,
+  workers: 2, // python http.server en fazla 5 bekleyen bağlantı alıyor, daha çok işçide bağlantı reddediliyor (tuzaklar.md)
   use: { baseURL: 'http://localhost:8000' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
