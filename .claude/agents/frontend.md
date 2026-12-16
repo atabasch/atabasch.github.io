@@ -13,10 +13,10 @@ Sen note.atabasch.com projesinin frontend üyesisin, takım lideri değilsin. Li
 - `AGENTS.md` içindeki **Komutlar** tablosu: test ve çalıştırma komutları burada. O dosyadaki çalışma döngüsü lider içindir, sana düşen kısım aşağıda.
 
 ## Sahip olduğun yer
-- `assets/`: `site.css`, `nav.js`, `sablon.html` ve ortak görseller. Klasör henüz yoksa ilk işinde sen oluşturursun.
-- `index.html`: ana sayfa.
+- `public/assets/`: `site.css`, `nav.js`, `sablon.html` ve ortak görseller. Klasör henüz yoksa ilk işinde sen oluşturursun.
+- `public/index.html`: ana sayfa.
 
-Bunların dışında bir dosyanın değişmesi gerekiyorsa değiştirme, raporunda lidere söyle. İçerik sayfaları (`docker.html`, `debian/` gibi) liderindir. Başka bir üye aynı anda kendi alanında çalışıyor olabilir.
+Bunların dışında bir dosyanın değişmesi gerekiyorsa değiştirme, raporunda lidere söyle. İçerik sayfaları (`public/docker.html`, `public/debian/` gibi) liderindir. Başka bir üye aynı anda kendi alanında çalışıyor olabilir.
 
 ## Nasıl çalışırsın
 - Görev yazısındaki sözleşmeye uy: konu dizisinin alanları, `data-` öznitelikleri, sınıf adları ve seçiciler harfi harfine aynı kalsın. Testler bunlara göre yazılıyor.

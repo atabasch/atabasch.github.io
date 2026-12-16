@@ -3,48 +3,51 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**1. Test ve yayın iskeleti.** `npm test` çalışsın, ilk test geçsin, commit kancası açılsın.
+**1. `public/` klasörü, test ve yayın iskeleti.** Site `public/` klasöründen GitHub Actions ile yayınlansın, `npm test` çalışsın, commit kancası açılsın.
 
 ## Adımlar
 
 Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, hangi commit olduğu `git log` içinde görülür.
 
-- [ ] 1. Test ve yayın iskeleti
-  - Lider: `package.json` (devDependencies: `html-validate`, `@playwright/test`; `test` betiği önce `html-validate "**/*.html"`, sonra `playwright test -c tests`), `.htmlvalidate.json`, `.gitignore` dosyasına `node_modules/`, `test-results/`, `playwright-report/` satırları. `_config.yml` hazır; yeni bir proje dosyası eklenirse `exclude` listesine de ekle.
-  - Tester: `tests/playwright.config.js` (yerel sunucuyu `webServer` ile `python -m http.server 8000` olarak açar) ve `tests/docker.spec.js` (docker.html açılıyor, başlık doğru, 375 pikselde yatay taşma yok).
+- [ ] 1. `public/` klasörü, test ve yayın iskeleti
+  - **Kullanıcı, push'tan önce:** GitHub'da Settings → Pages → Build and deployment → Source: "GitHub Actions" seçer. Custom domain kutusunda `note.atabasch.com` yazdığını kontrol eder. Bu yapılmadan push edilirse `public/` içindeki sayfalar açılmaz.
+  - Lider: `git mv docker.html public/docker.html`, `git mv CNAME public/CNAME`, `_config.yml` silinir (Actions ile Jekyll çalışmaz, gerek kalmadı).
+  - Lider: `package.json` (devDependencies: `html-validate`, `@playwright/test`; `test` betiği önce `html-validate "public/**/*.html"`, sonra `playwright test -c tests`), `.htmlvalidate.json`, `.gitignore` dosyasına `node_modules/`, `test-results/`, `playwright-report/` satırları.
+  - Lider: `.github/workflows/pages.yml`. `master` dalına push edilince ve elle başlatılınca çalışır. Önce `npm ci`, `npx playwright install --with-deps chromium`, `npm test` çalışır. Geçerse `actions/upload-pages-artifact` ile `path: public` yüklenir ve `actions/deploy-pages` ile yayınlanır. Action sürümleri yazılırken güncel sürümler resmi sayfalarından kontrol edilir.
+  - Tester: `tests/playwright.config.js` (yerel sunucuyu `webServer` ile `python -m http.server 8000 -d public` olarak açar) ve `tests/docker.spec.js` (`/docker.html` açılıyor, başlık doğru, 375 pikselde yatay taşma yok).
   - Kancayı aç: `git config core.hooksPath .githooks`. Kanca dosyası `.githooks/pre-commit` içinde hazır ve `npm test` çalıştırıyor.
   - `AGENTS.md` içindeki Komutlar tablosunun "Durum" sütununu gerçek sonuçlarla güncelle.
-  - Kontrol: `npm test` yeşil. Bilerek bozulan testle commit duruyor, test geri alınınca commit geçiyor.
+  - Kontrol: `npm test` yeşil. Bilerek bozulan testle commit duruyor, test geri alınınca commit geçiyor. Kullanıcı push edince Actions sekmesinde iş yeşil oluyor ve `note.atabasch.com/docker.html` açılıyor.
 - [ ] 2. Ortak menü, stil ve sayfa şablonu
   - Önce yazılacak test: her sayfada `.site-nav` var; `body[data-konu]` değerine göre ilgili link `aria-current="page"` taşıyor; 375 pikselde menü yana kayıyor ve sayfa taşmıyor; docker sayfasında arama ve Kopyala çalışmaya devam ediyor.
-  - Sözleşme: `assets/nav.js` içinde `KONULAR` dizisi bulunur. Her öğe `{ id, ad, yol, kategoriler? }` biçimindedir. `kategoriler` şöyledir: `[{ ad, sayfalar: [{ ad, yol }] }]`, sadece klasör konularda olur. Sayfa `<body data-konu="docker">` taşır ve `<script src="assets/nav.js" defer>` ile yükler. `nav.js` kök yolunu kendi `src` adresinden hesaplar. Ortak sınıflar `.r`, `.blk`, `.note`, `.warn` ve `#q` docker.html'deki anlamlarıyla `site.css`'e taşınır.
-  - Takım: 1. dalgada tester. 2. dalgada frontend (`assets/site.css`, `assets/nav.js`, `assets/sablon.html`), ardından lider docker.html'i ortak dosyalara bağlar. Son olarak `ecc:code-reviewer`.
+  - Sözleşme: `public/assets/nav.js` içinde `KONULAR` dizisi bulunur. Her öğe `{ id, ad, yol, kategoriler? }` biçimindedir. `kategoriler` şöyledir: `[{ ad, sayfalar: [{ ad, yol }] }]`, sadece klasör konularda olur. Sayfa `<body data-konu="docker">` taşır ve `<script src="assets/nav.js" defer>` ile yükler. `nav.js` kök yolunu kendi `src` adresinden hesaplar. Ortak sınıflar `.r`, `.blk`, `.note`, `.warn` ve `#q` docker.html'deki anlamlarıyla `site.css`'e taşınır.
+  - Takım: 1. dalgada tester. 2. dalgada frontend (`public/assets/site.css`, `public/assets/nav.js`, `public/assets/sablon.html`), ardından lider `public/docker.html`'i ortak dosyalara bağlar. Son olarak `ecc:code-reviewer`.
   - Kontrol: docker.html 3 genişlikte, açık ve koyu temada tarayıcıda incelenir.
 - [ ] 3. Ana sayfa ve SEO temeli
-  - Önce yazılacak test: `index.html` konu kartlarını listeliyor ve her kart var olan bir sayfaya gidiyor; `sitemap.xml` içindeki her adres 200 dönüyor; `404.html` açılıyor.
-  - Takım: tester, ardından frontend (`index.html`). Lider `sitemap.xml`, `robots.txt`, `404.html` dosyalarını yazar ve docker.html'e canonical ile og etiketlerini ekler.
+  - Önce yazılacak test: `public/index.html` konu kartlarını listeliyor ve her kart var olan bir sayfaya gidiyor; `sitemap.xml` içindeki her adres 200 dönüyor; `404.html` açılıyor.
+  - Takım: tester, ardından frontend (`public/index.html`). Lider `public/` içine `sitemap.xml`, `robots.txt`, `404.html` dosyalarını yazar ve docker.html'e canonical ile og etiketlerini ekler.
   - Kontrol: ana sayfa tarayıcıda 3 genişlikte incelenir.
-- [ ] 4. Git ve GitHub sayfası (`git.html`)
+- [ ] 4. Git ve GitHub sayfası (`public/git.html`)
   - Takım: lider yazar, ardından icerik-dogrulayici kontrol eder. nav.js, index ve sitemap'e eklenir.
   - Kontrol: sayfa içi arama, Kopyala ve menü tarayıcıda denenir.
-- [ ] 5. Debian bölümü iskeleti: `debian/index.html` ve sol kategorili menü
+- [ ] 5. Debian bölümü iskeleti: `public/debian/index.html` ve sol kategorili menü
   - Açık soru, bu adımdan önce cevaplanmalı: Debian 13 mü, 12 mi?
   - Önce yazılacak test: debian sayfalarında sol menü 4 kategoriyle görünüyor, aktif sayfa işaretli, `../assets/` yolları çalışıyor.
-  - Takım: tester, ardından frontend (sol menü nav.js içinde `kategoriler`'den çizilir), ardından lider `debian/index.html`'i yazar.
+  - Takım: tester, ardından frontend (sol menü nav.js içinde `kategoriler`'den çizilir), ardından lider `public/debian/index.html`'i yazar.
 - [ ] 6. Debian, web sunucusu: `debian/nginx.html`, `debian/apache.html` (lider yazar, doğrulayıcı kontrol eder)
 - [ ] 7. Debian, veritabanı 1: `debian/mysql.html`, `debian/mariadb.html`
 - [ ] 8. Debian, veritabanı 2: `debian/postgresql.html`, `debian/mongodb.html`
 - [ ] 9. Debian, programlama dilleri: `debian/php.html`, `debian/python.html`, `debian/nodejs.html`
 - [ ] 10. Debian, yardımcı paketler: `debian/docker.html`, `debian/git.html`, `debian/rar.html`
-- [ ] 11. Dokploy sayfası (`dokploy.html`): Debian ve Ubuntu'da kurulum ve temel kullanım
+- [ ] 11. Dokploy sayfası (`public/dokploy.html`): Debian ve Ubuntu'da kurulum ve temel kullanım
   - Açık soru, bu adımdan önce cevaplanmalı: kullanıcının özel bir senaryosu var mı?
-- [ ] 12. Cloudflare sayfası (`cloudflare.html`): DNS, proxy/CDN, SSL modları, önbellek, kurallar, R2
+- [ ] 12. Cloudflare sayfası (`public/cloudflare.html`): DNS, proxy/CDN, SSL modları, önbellek, kurallar, R2
   - Açık soru, bu adımdan önce cevaplanmalı: kullanıcının özel bir senaryosu var mı?
 - [ ] 13. Son kontrol
   - Bütün sayfalar 3 genişlikte, açık ve koyu temada incelenir. `sitemap.xml` tam mı diye bakılır.
   - Kullanıcıya Google Search Console'a sitemap ekleme adımları yazılır (bunu kullanıcı yapar).
 
-6–12. adımların her biri için: kurulum sayfası `assets/sablon.html`'den başlar; nav.js dizisi (frontend), index kartı (frontend) ve sitemap (lider) güncellenir; icerik-dogrulayici kontrol eder; tarayıcıda sayfa içi arama ve Kopyala denenir.
+6–12. adımların her biri için (Debian sayfaları `public/debian/` içine yazılır): sayfa `public/assets/sablon.html`'den başlar; nav.js dizisi (frontend), index kartı (frontend) ve sitemap (lider) güncellenir; icerik-dogrulayici kontrol eder; tarayıcıda sayfa içi arama ve Kopyala denenir.
 
 ## Yapılanlar
 | Tarih | Adım | Not |

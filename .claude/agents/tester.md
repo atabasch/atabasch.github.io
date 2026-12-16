@@ -21,7 +21,7 @@ Bunların dışında bir dosyanın değişmesi gerekiyorsa değiştirme, raporun
 - Testi koddan önce yaz, çalıştır ve başarısız olduğunu göster. Raporuna başarısız çıktının özetini ekle.
 - Uygulama kodunu ve içerik sayfalarını düzeltmezsin. Bir hata bulursan raporlarsın.
 - Testleri sözleşmedeki seçicilere (`data-` öznitelikleri, sınıf adları) bağla, görünen metne değil. Metin değişince test bozulmasın.
-- Sayfalar testte yerel sunucudan açılır, `file://` ile değil. Telefon kontrolleri 375 piksel genişlikte yapılır.
+- Sayfalar testte yerel sunucudan açılır (`python -m http.server 8000 -d public`), `file://` ile değil. Telefon kontrolleri 375 piksel genişlikte yapılır.
 - Şunlar liderin işidir, sen yapma: plan, testlerin hepsini birlikte çalıştırmak, inceleme agent'ını çağırmak, commit, push, `docs/plan.md` değişikliği ve kullanıcıya rapor.
 - Görev yazısı eksikse ya da sözleşmeyle çelişiyorsa tahmin etme. Neyin eksik olduğunu yaz ve dur.
 

@@ -3,15 +3,16 @@
 Bu projede geçerli kararlar. Yeni kural eklerken sonuna kısa nedenini yaz ("— çünkü ...").
 
 ## Kod
-- Dosya ve klasör adları küçük harfle, tireyle ve Türkçe karakter olmadan yazılır (`debian/postgresql.html`) — çünkü adresler (URL) bozulmasın.
-- Ortak stil ve menü sadece `assets/` içinde durur. Sayfaya özel kısa CSS o sayfanın `<style>` etiketine yazılır — çünkü bir düzeltme tek yerde yapılsın.
+- Sitede görünecek her dosya `public/` içinde durur. Proje dosyaları (`docs/`, `tests/`, `package.json`) dışarıda kalır — çünkü sadece `public/` yayınlanır.
+- Dosya ve klasör adları küçük harfle, tireyle ve Türkçe karakter olmadan yazılır (`public/debian/postgresql.html`) — çünkü adresler (URL) bozulmasın.
+- Ortak stil ve menü sadece `public/assets/` içinde durur. Sayfaya özel kısa CSS o sayfanın `<style>` etiketine yazılır — çünkü bir düzeltme tek yerde yapılsın.
 - Ortak dosyalara göreli yolla bağlanılır (`assets/site.css`, `../assets/site.css`) — çünkü site yerelde ve yayında aynı çalışsın.
-- Yeni konu eklenince üç yer güncellenir: `assets/nav.js` içindeki konu dizisi, `index.html` kartı ve `sitemap.xml` — çünkü biri eksik kalırsa sayfa bulunamaz.
+- Yeni konu eklenince üç yer güncellenir: `public/assets/nav.js` içindeki konu dizisi, `public/index.html` kartı ve `public/sitemap.xml` — çünkü biri eksik kalırsa sayfa bulunamaz.
 - JS kütüphanesi ve framework eklenmez. Dışarıdan sadece Google Fonts yüklenir — çünkü JS çalışmasa bile içerik okunabilmeli.
 - İstenmeyen özellik ya da "ileride lazım olur" kodu eklenmez — çünkü kapsam `docs/tasarim.md` ile sabit.
 
 ## İçerik
-- Her yeni sayfa `assets/sablon.html` kopyalanarak başlar — çünkü menü, arama, Kopyala düğmesi ve meta etiketleri hazır gelir.
+- Her yeni sayfa `public/assets/sablon.html` kopyalanarak başlar — çünkü menü, arama, Kopyala düğmesi ve meta etiketleri hazır gelir.
 - Türkçe, kısa ve düz cümleler kurulur. Bir komut ve yanında tek cümlelik açıklama yazılır. Teknik terim ilk geçtiği yerde parantez içinde açıklanır.
 - Her komut kopyalanıp doğrudan çalıştırılabilir olmalı. `sudo` gerekiyorsa komuta yazılır. Bash ile PowerShell arasında fark varsa ikisi de verilir.
 - Komutlar resmi belgeden alınır ve kaynak linki sayfanın sonuna eklenir — çünkü kurulum komutları sürümle değişir.
@@ -30,5 +31,5 @@ Bu projede geçerli kararlar. Yeni kural eklerken sonuna kısa nedenini yaz ("�
 - Uçtan uca denenecekler: üst menü her sayfada görünüyor ve aktif konu işaretli; 375 piksel genişlikte yatay taşma yok; sayfa içi arama süzüyor; Kopyala düğmesi metni kopyalıyor; Debian sol menüsü kategorili.
 
 ## Arayüz
-- Renkler `assets/site.css` içindeki değişkenlerden alınır: beyaz ya da #1a1a19 zemin, beton gri #d8d8d4, tek vurgu rengi olarak sarı #ffe600.
+- Renkler `public/assets/site.css` içindeki değişkenlerden alınır: beyaz ya da #1a1a19 zemin, beton gri #d8d8d4, tek vurgu rengi olarak sarı #ffe600.
 - Açık ve koyu temada okunur olmalı. Tıklanabilir alanlar en az 44 piksel, odak çerçevesi görünür olur. `prefers-reduced-motion` açıksa hareket kapatılır.

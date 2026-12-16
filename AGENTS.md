@@ -6,10 +6,10 @@ note.atabasch.com adresinde GitHub Pages ile yayınlanan, herkese açık ve Tür
 
 | Katman | Seçim | Neden |
 |---|---|---|
-| Sayfalar | Düz HTML, CSS, JS. Ortak dosyalar `assets/` içinde. | Derleme yok, GitHub Pages doğrudan yayınlar |
+| Sayfalar | Düz HTML, CSS, JS. Sitede görünecek her şey `public/` içinde, ortak dosyalar `public/assets/` içinde. | Derleme yok, proje notları sitede görünmez |
 | Yazı tipi | Google Fonts: Hanken Grotesk, JetBrains Mono | Docker sayfasıyla aynı görünüm |
 | Test | html-validate ve Playwright (Chromium) | HTML hatası ile menü, arama ve görünüm kontrolü |
-| Yayın | GitHub Pages, `master` dalı, alan adı `CNAME` dosyasında | Mevcut düzen |
+| Yayın | GitHub Actions (`.github/workflows/pages.yml`): `master` dalına push edilince testler çalışır, geçerse `public/` yayınlanır. Alan adı GitHub'da Settings → Pages ayarında. | Pages kendi başına sadece kök klasörü ya da `/docs` klasörünü yayınlayabiliyor |
 
 Bu listede olmayan bir kütüphane, framework (Vue, Alpine gibi) ya da servis eklemeden önce kullanıcıya sor.
 
@@ -18,10 +18,10 @@ Bu listede olmayan bir kütüphane, framework (Vue, Alpine gibi) ya da servis ek
 | İş | Komut | Durum |
 |---|---|---|
 | Kurulum | `npm install`, `npx playwright install chromium`, ardından `git config core.hooksPath .githooks` | Denenemedi: `package.json` planın 1. adımında oluşturulacak |
-| Çalıştır | `python -m http.server 8000` (ya da `npx serve .`) | Denendi: `docker.html` açıldı |
+| Çalıştır | `python -m http.server 8000 -d public` | Denenemedi: `public/` klasörü 1. adımda oluşturulacak (kökten çalıştırma denendi, `docker.html` açıldı) |
 | Testlerin hepsi | `npm test` | Denenemedi: 1. adımda kurulacak |
 | Tek test dosyası | `npx playwright test -c tests tests/<ad>.spec.js` | Denenemedi: 1. adımda kurulacak |
-| HTML denetimi | `npx html-validate "**/*.html"` | Denenemedi: 1. adımda kurulacak |
+| HTML denetimi | `npx html-validate "public/**/*.html"` | Denenemedi: 1. adımda kurulacak |
 | Build | Yok | Gerekmiyor |
 
 ## Kontrol ortamları
@@ -37,7 +37,7 @@ Bu listede olmayan bir kütüphane, framework (Vue, Alpine gibi) ya da servis ek
 Her iş bu sırayla ilerler. Sıra atlanmaz, çünkü her basamak bir sonrakinin hatasını ucuzlatır.
 
 1. **Sıradaki adımı belirle.** `docs/plan.md` dosyasını oku ve "Sıradaki adım"ı bir cümleyle söyle. Plan dışı bir istek geldiyse önce plana ekle.
-2. **Büyük işse önce plan, sonra kod.** Büyük iş şunlardır: yeni konu ya da bölüm, ortak dosyalarda (`assets/`) değişiklik, 3'ten fazla dosyaya dokunmak, yeni bir araç eklemek. Planı yaz: ne yapılacak, hangi parçalara bölünecek, kim çalışacak, nasıl kontrol edilecek. İş `docs/plan.md` içinde onaylanmış bir adımsa planı gösterip devam et. Plan dışı bir işse onay bekle.
+2. **Büyük işse önce plan, sonra kod.** Büyük iş şunlardır: yeni konu ya da bölüm, ortak dosyalarda (`public/assets/`) değişiklik, 3'ten fazla dosyaya dokunmak, yeni bir araç eklemek. Planı yaz: ne yapılacak, hangi parçalara bölünecek, kim çalışacak, nasıl kontrol edilecek. İş `docs/plan.md` içinde onaylanmış bir adımsa planı gösterip devam et. Plan dışı bir işse onay bekle.
 3. **Küçük parçalara böl.** Her parça tek başına çalışır ve denenebilir olsun.
 4. **Önce testi yaz, çalıştır, başarısız olduğunu gör.** Menü, arama, kopyalama gibi davranışlar için Playwright testi yazılır. Saf içerik ve görünüm işinde önce "hangi genişlikte ne görünmeli, hangi tıklama ne yapmalı" listesi yazılır, kontrol tarayıcıda bu listeye göre yapılır.
 5. **Testi geçiren kodu ya da içeriği yaz.** Sadece bu parçayı. `docs/kurallar.md` ve `docs/tuzaklar.md` kuralları geçerli.
@@ -57,7 +57,8 @@ Aynı sorunu iki denemede çözemediysen dur. Ne denediğini ve ne gördüğün�
 - Bir commit bir adımdır. Mesaj ne değiştiğini söyler, örnek: `feat: git sayfası eklendi`.
 - Ortak dosyalarda büyük bir değişikliğe başlamadan önce çalışma alanı temiz olsun.
 - Geri dönmek gerekirse hangi commit'e dönüleceğini ve nelerin kaybolacağını söyle, onay al, sonra geri al.
-- `CNAME` dosyasını silme ya da değiştirme. Alan adı bağlantısı kopar.
+- Sitede görünmesi gereken her dosya `public/` içine konur. Dışarıdaki dosya yayınlanmaz.
+- Alan adı ayarına (GitHub Settings → Pages → Custom domain) ve `public/CNAME` dosyasına sormadan dokunma.
 - Push ve yayınlama sadece kullanıcı isteyince yapılır.
 
 ## Rapor biçimi

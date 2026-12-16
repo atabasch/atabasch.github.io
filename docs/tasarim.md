@@ -36,22 +36,24 @@ note.atabasch.com adresinde, GitHub Pages üzerinde yayınlanan Türkçe bir yar
 
 | Konu | Karar | Neden | Kimin kararı |
 |---|---|---|---|
-| Teknoloji | Düz HTML, CSS ve JS. Ortak dosyalar: `assets/site.css`, `assets/nav.js` | Derleme yok, GitHub Pages doğrudan yayınlar | Claude'un kararı |
+| Teknoloji | Düz HTML, CSS ve JS. Ortak dosyalar: `public/assets/site.css`, `public/assets/nav.js` | Derleme yok, GitHub Pages doğrudan yayınlar | Claude'un kararı |
 | Menü | Konu listesi `nav.js` içinde tek bir dizide tutulur. Menüyü her sayfaya bu dosya ekler. | Yeni konu eklemek tek satır sürer | Claude'un kararı |
-| Sayfa yapısı | Küçük konular kökte tek sayfa olur (`docker.html`, `git.html`). Büyük konular klasör olur (`debian/nginx.html`). | Sayfalar kısa kalır, her kurulum Google'da ayrı bulunur | Kullanıcı |
-| Adresler | `docker.html` adresi korunur | Yayındaki link bozulmasın | Claude'un kararı |
+| Yayınlanan klasör | Sitede sadece `public/` klasörü yayınlanır. Proje dosyaları (`docs/`, `tests/`, `CLAUDE.md` gibi) bu klasörün dışında durur. | Proje notları sitede görünmesin | Kullanıcı |
+| Yayın yöntemi | GitHub Actions (`.github/workflows/pages.yml`): `master` dalına push edilince testler çalışır, testler geçerse `public/` yayınlanır. Pages ayarında kaynak "GitHub Actions" seçili olmalı. | "Deploy from a branch" sadece kök klasörü ya da `/docs` klasörünü yayınlayabiliyor, `public/` desteklenmiyor | Claude'un kararı |
+| Sayfa yapısı | Küçük konular `public/` içinde tek sayfa olur (`public/docker.html`). Büyük konular klasör olur (`public/debian/nginx.html`). | Sayfalar kısa kalır, her kurulum Google'da ayrı bulunur | Kullanıcı |
+| Adresler | Site adresleri değişmez: `public/docker.html` dosyası yine `note.atabasch.com/docker.html` adresinden açılır | Yayındaki link bozulmasın | Claude'un kararı |
 | Yollar | Ortak dosyalara göreli yolla bağlanılır (`assets/…`, `../assets/…`) | Yerel sunucuda ve yayında aynı çalışır | Claude'un kararı |
-| Jekyll | `_config.yml` içinde `docs/`, `tests/`, `CLAUDE.md`, `AGENTS.md`, `package*.json`, `node_modules` yayından hariç tutulur | Proje notları sitede yayınlanmasın | Claude'un kararı |
 | Görseller | Şemalar sayfanın içine SVG olarak çizilir | Net görünür, ek dosya ve para gerektirmez | Claude'un kararı |
 | Görünüm | Docker sayfasının stili korunur: beyaz zemin, siyah yazı, beton gri alanlar ve sarı (#ffe600) vurgu, yazı tipleri Hanken Grotesk ve JetBrains Mono | Kullanıcı bu görünümü beğendi | Claude'un kararı |
 | Test | `npm test`: html-validate ile HTML denetimi ve Playwright ile tarayıcıda menü, arama, kopyalama ve telefon genişliği kontrolü | Düz HTML'de en çok bozulan şey menü ve görünüm | Claude'un kararı |
 | Takım | Lider: ana oturum (Fable). Üyeler (Sonnet): frontend, tester, içerik doğrulayıcı (sadece okur) | Kullanıcı tam takım istedi | Kullanıcı |
-| Sahiplik | Lider: içerik sayfaları (`*.html` kökte, `debian/`), `docs/`, kök ayar dosyaları. Frontend: `assets/`, `index.html`. Tester: `tests/`. Doğrulayıcı hiçbir dosyaya yazmaz. | İki üye aynı dosyaya yazmasın | Claude'un kararı |
-| Yayın | `master` dalına push edilince GitHub Pages yayınlar. Push'u kullanıcı yapar. | Mevcut düzen | Kullanıcı |
+| Sahiplik | Lider: içerik sayfaları (`public/*.html`, `public/debian/`), `public/sitemap.xml`, `public/robots.txt`, `docs/`, `.github/` ve kök ayar dosyaları. Frontend: `public/assets/`, `public/index.html`. Tester: `tests/`. Doğrulayıcı hiçbir dosyaya yazmaz. | İki üye aynı dosyaya yazmasın | Claude'un kararı |
+| Push | Push'u kullanıcı yapar | Yayın kullanıcının kararı | Kullanıcı |
 
 ## Kısıtlar
 - Sunucu yok, sadece statik dosyalar. Veritabanı ya da form işleme yapılamaz.
-- Alan adı note.atabasch.com (CNAME dosyası). CNAME silinirse alan adı bağlantısı kopar.
+- Alan adı note.atabasch.com. Actions ile yayında alan adı GitHub'da Settings → Pages → Custom domain ayarından gelir, `CNAME` dosyası dikkate alınmaz. Dosya yine de bilgi için `public/CNAME` olarak tutulur.
+- Pages kaynağı "GitHub Actions" yapılmadan push edilirse site eski yöntemle kökten yayınlanır ve `public/` içindeki sayfalar açılmaz. Önce ayar, sonra push.
 
 ## Riskler
 - Yanlış ya da eskimiş kurulum komutu. İlk işareti: komut Debian'ın güncel sürümünde hata verir. Önlem: her sayfayı içerik doğrulayıcı resmi belgelerle karşılaştırır ve sayfada hangi sürüm için yazıldığı belirtilir.

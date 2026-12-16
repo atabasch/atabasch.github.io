@@ -14,12 +14,12 @@ Ana oturum **takım lideridir** (model: fable, `.claude/settings.json` içinde a
 
 | Üye | Model | Sahip olduğu yer | Ne zaman |
 |---|---|---|---|
-| `frontend` | sonnet | `assets/`, `index.html` | Ortak menü, stil, sayfa şablonu, ana sayfa |
+| `frontend` | sonnet | `public/assets/`, `public/index.html` | Ortak menü, stil, sayfa şablonu, ana sayfa |
 | `tester` | sonnet | `tests/` | Davranış değişen her adımda, koddan önce |
 | `icerik-dogrulayici` | sonnet | Sadece okur | Kurulum ya da komut içeren her yeni sayfadan sonra |
-| `ecc:code-reviewer` | — | Sadece okur | `assets/` ya da JS değişen adımlarda, commit'ten önce |
+| `ecc:code-reviewer` | — | Sadece okur | `public/assets/` ya da JS değişen adımlarda, commit'ten önce |
 
-Lider kökteki içerik sayfalarının (`docker.html`, `git.html` gibi), `debian/` klasörünün, `docs/` klasörünün ve kökteki ayar dosyalarının (`package.json`, `_config.yml`, `sitemap.xml`, `robots.txt`) sahibidir.
+Lider `public/` içindeki içerik sayfalarının (`public/docker.html`, `public/debian/` gibi), `public/sitemap.xml`, `public/robots.txt`, `docs/`, `.github/` ve kökteki ayar dosyalarının (`package.json` gibi) sahibidir.
 
 Liderin kuralları:
 - **Adımın tamamı küçükse kendin yap.** Tek dosya ya da birkaç satırlık işler bu kapsamdadır. Her üye ayrı maliyettir. Adım birden çok üyenin alanına dokunuyorsa her parçayı sahibine ver.
@@ -32,7 +32,7 @@ Liderin kuralları:
 
 ## Gerçek ortam kontrolü
 
-Yerel sunucuyu arka planda aç (`python -m http.server 8000`) ve sayfayı tarayıcı aracıyla incele: yerleşik tarayıcı, Claude in Chrome ya da Playwright. 375, 768 ve 1280 piksel genişlikte, açık ve koyu temada bak. Araç o oturumda yoksa kontrol adımlarını kullanıcıya yaz ve "kontrol edemedim" de.
+Yerel sunucuyu arka planda aç (`python -m http.server 8000 -d public`) ve sayfayı tarayıcı aracıyla incele: yerleşik tarayıcı, Claude in Chrome ya da Playwright. 375, 768 ve 1280 piksel genişlikte, açık ve koyu temada bak. Araç o oturumda yoksa kontrol adımlarını kullanıcıya yaz ve "kontrol edemedim" de.
 
 ## Oturum hatırlatmaları
 
