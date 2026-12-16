@@ -3,7 +3,7 @@ const KONULAR = [
   { id: 'docker', ad: 'Docker', yol: 'docker.html' },
   { id: 'git', ad: 'Git ve GitHub', yol: 'git.html' },
   { id: 'debian', ad: 'Debian kurulumları', yol: 'debian/', kategoriler: [
-    { ad: 'Web sunucusu', sayfalar: [{ ad: 'Nginx' }, { ad: 'Apache' }] },
+    { ad: 'Web sunucusu', sayfalar: [{ ad: 'Nginx', yol: 'debian/nginx.html' }, { ad: 'Apache', yol: 'debian/apache.html' }] },
     { ad: 'Veritabanı', sayfalar: [{ ad: 'MySQL' }, { ad: 'MariaDB' }, { ad: 'PostgreSQL' }, { ad: 'MongoDB' }] },
     { ad: 'Programlama dili', sayfalar: [{ ad: 'PHP' }, { ad: 'Python' }, { ad: 'Node.js' }] },
     { ad: 'Yardımcı paketler', sayfalar: [{ ad: 'Docker' }, { ad: 'Git' }, { ad: 'RAR' }] },

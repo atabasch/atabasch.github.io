@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**6. Debian, web sunucusu.** `public/debian/nginx.html` ve `public/debian/apache.html`, Debian 13 ve 12 için birlikte.
+**7. Claude Code konusu ve proje geliştirme rehberi.** `public/claude/index.html`, üst menüde Debian'dan sonra.
 
 ## Adımlar
 
@@ -52,20 +52,32 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
     - `public/index.html`: `a.kart[data-id="debian"][href="debian/"]`, "Yakında" listesinden Debian çıkar.
     - `public/sitemap.xml`: `https://note.atabasch.com/debian/`. Canonical da bu adres.
   - Takım: 1. dalgada tester ve frontend aynı anda (`nav.js`, `site.css`, `sayfa.js`, `index.html`), lider `public/debian/index.html` ve sitemap'i yazar. 2. dalgada icerik-dogrulayici sürüm tablosunu, `ecc:code-reviewer` JS değişikliğini okur.
-- [ ] 6. Debian, web sunucusu: `debian/nginx.html`, `debian/apache.html` (lider yazar, doğrulayıcı kontrol eder)
-- [ ] 7. Debian, veritabanı 1: `debian/mysql.html`, `debian/mariadb.html`
-- [ ] 8. Debian, veritabanı 2: `debian/postgresql.html`, `debian/mongodb.html`
-- [ ] 9. Debian, programlama dilleri: `debian/php.html`, `debian/python.html`, `debian/nodejs.html`
-- [ ] 10. Debian, yardımcı paketler: `debian/docker.html`, `debian/git.html`, `debian/rar.html`
-- [ ] 11. Dokploy sayfası (`public/dokploy.html`): Debian ve Ubuntu'da kurulum ve temel kullanım
+- [x] 6. Debian, web sunucusu: `debian/nginx.html`, `debian/apache.html` (lider yazar, doğrulayıcı kontrol eder)
+  - Önce yazılacak test: iki sayfa 200 döner; üst menüde Debian, sol menüde kendi linki işaretli; canonical doğru, `noindex` yok; yüklenirken yerel 4xx yok; 375 pikselde taşma yok; `reload` araması süzer; `/debian/` sayfasında ve sol menüde iki sayfa link olur; sitemap'te iki adres var.
+  - Sözleşme:
+    - Sayfalar: `<body data-konu="debian">`, `.wrap` içindeki ilk öğe boş `<nav class="kat" aria-label="Debian kurulumları"></nav>`, canonical `https://note.atabasch.com/debian/nginx.html` (apache için `apache.html`), hero içinde `p.surum` sürüm satırı, ortak dosyalar `../assets/`. Her sayfada `sudo systemctl reload nginx` / `sudo systemctl reload apache2` satırı `.r` olarak bulunur.
+    - `nav.js`: Nginx'e `yol: 'debian/nginx.html'`, Apache'ye `yol: 'debian/apache.html'`.
+    - `public/debian/index.html` `#paketler` bölümünde `<a href="nginx.html">` ve `<a href="apache.html">`.
+    - `sitemap.xml`: `https://note.atabasch.com/debian/nginx.html` ve `.../debian/apache.html`.
+  - Takım: 1. dalgada tester ve frontend (`nav.js`) aynı anda, lider iki sayfayı, index listesini ve sitemap'i yazar. 2. dalgada icerik-dogrulayici iki sayfayı, `ecc:code-reviewer` `nav.js` değişikliğini okur.
+- [ ] 7. Claude Code konusu ve proje geliştirme rehberi (`public/claude/index.html`)
+  - Karar (kullanıcı, 2026-12-16): tek konu, iki sayfa. Üst menüde tek "Claude Code" linki Debian'dan sonra gelir. Rehber `claude/`, plugin ve skill sayfası `claude/eklentiler.html` (8. adım). İki sayfanın solunda kendi bölüm menüsü olur.
+  - İçerik: hazırlık, ilk konuşma (Claude'un bize soru sorması), tasarım ve plan, hangi .md dosyası ne işe yarar (README, CLAUDE.md, AGENTS.md, docs/), takım lideri (Fable) ve agent'lar (hangisi ne zaman, nasıl yazılır), skill ve hook'a kısa giriş, çalışma döngüsü, token tasarrufu, kod sürekliliği (bir ay sonra var olan kodu kullanmak), planı bozmamak. Üç örnek: kişisel blog sitesi, yapılacaklar listesi, kitap okuma mobil uygulaması (kullanıcının seçimi).
+  - Kaynak: code.claude.com/docs (memory, sub-agents, skills, hooks, best-practices, model-config, permission-modes).
+- [ ] 8. Claude Code, plugin ve skill sayfası (`public/claude/eklentiler.html`): plugin, skill ve MCP farkı, kurma ve yönetme, resmi marketplace'teki bilinen plugin'ler, Anthropic skill deposu, masaüstü uygulamasında kullanım, güvenlik uyarısı. Rehberle karşılıklı link.
+- [ ] 9. Debian, veritabanı 1: `debian/mysql.html`, `debian/mariadb.html`
+- [ ] 10. Debian, veritabanı 2: `debian/postgresql.html`, `debian/mongodb.html`
+- [ ] 11. Debian, programlama dilleri: `debian/php.html`, `debian/python.html`, `debian/nodejs.html`
+- [ ] 12. Debian, yardımcı paketler: `debian/docker.html`, `debian/git.html`, `debian/rar.html`
+- [ ] 13. Dokploy sayfası (`public/dokploy.html`): Debian ve Ubuntu'da kurulum ve temel kullanım
   - Açık soru, bu adımdan önce cevaplanmalı: kullanıcının özel bir senaryosu var mı?
-- [ ] 12. Cloudflare sayfası (`public/cloudflare.html`): DNS, proxy/CDN, SSL modları, önbellek, kurallar, R2
+- [ ] 14. Cloudflare sayfası (`public/cloudflare.html`): DNS, proxy/CDN, SSL modları, önbellek, kurallar, R2
   - Açık soru, bu adımdan önce cevaplanmalı: kullanıcının özel bir senaryosu var mı?
-- [ ] 13. Son kontrol
+- [ ] 15. Son kontrol
   - Bütün sayfalar 3 genişlikte, açık ve koyu temada incelenir. `sitemap.xml` tam mı diye bakılır.
   - Kullanıcıya Google Search Console'a sitemap ekleme adımları yazılır (bunu kullanıcı yapar).
 
-6–12. adımların her biri için (Debian sayfaları `public/debian/` içine yazılır): sayfa `public/assets/sablon.html`'den başlar; Debian sayfasında `<body data-konu="debian">` ve `.wrap` içinde boş `<nav class="kat" aria-label="Debian kurulumları"></nav>` bulunur. nav.js içinde o sayfaya `yol` verilir (Debian) ya da konu eklenir (frontend), `public/debian/index.html` listesinde sayfa adı linke çevrilir (lider), index kartı (frontend) ve sitemap (lider) güncellenir; icerik-dogrulayici kontrol eder; tarayıcıda sayfa içi arama ve Kopyala denenir.
+6 ve 9–14. adımların her biri için (Debian sayfaları `public/debian/` içine yazılır): sayfa `public/assets/sablon.html`'den başlar; Debian sayfasında `<body data-konu="debian">` ve `.wrap` içinde boş `<nav class="kat" aria-label="Debian kurulumları"></nav>` bulunur. nav.js içinde o sayfaya `yol` verilir (Debian) ya da konu eklenir (frontend), `public/debian/index.html` listesinde sayfa adı linke çevrilir (lider), index kartı (frontend) ve sitemap (lider) güncellenir; icerik-dogrulayici kontrol eder; tarayıcıda sayfa içi arama ve Kopyala denenir.
 
 ## Yapılanlar
 | Tarih | Adım | Not |
@@ -77,3 +89,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-16 | 3. Ana sayfa ve SEO temeli | Ana sayfa, sitemap, robots, 404 hazır. Google Search Console'a sitemap ekleme 13. adımda. |
 | 2026-12-16 | 4. Git ve GitHub sayfası | İçerik doğrulayıcı `git restore` açıklamasındaki hatayı ve eksik uyarı kutularını buldu, düzeltildi. |
 | 2026-12-16 | 5. Debian bölümü iskeleti | Debian 13 ve 12 birlikte yazılıyor (kullanıcı kararı). Sol kategorili menü `nav.js`'ten çiziliyor, yazılmamış sayfalar soluk. İnceleme 3 stil sorunu buldu, düzeltildi. |
+| 2026-12-16 | 6. Nginx ve Apache sayfaları | İçerik doğrulayıcı nginx.org depo adresinin `https` olması gerektiğini buldu, düzeltildi. Kullanıcı Claude Code için iki yeni adım istedi (7, 8), sonraki adımlar ikişer kaydı. |

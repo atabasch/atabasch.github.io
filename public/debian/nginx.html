@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nginx kurulumu, Debian 13 ve 12 · cep rehberi</title>
+<meta name="description" content="Debian 13 ve 12'ye nginx kurulumu: site ekleme, ters vekil (reverse proxy), PHP, Let's Encrypt ile HTTPS ve resmi nginx deposu. Türkçe, adım adım.">
+<link rel="canonical" href="https://note.atabasch.com/debian/nginx.html">
+<meta property="og:title" content="Nginx kurulumu, Debian 13 ve 12 · cep rehberi">
+<meta property="og:description" content="Debian 13 ve 12'ye nginx kurulumu: site ekleme, ters vekil (reverse proxy), PHP, Let's Encrypt ile HTTPS ve resmi nginx deposu. Türkçe, adım adım.">
+<meta property="og:url" content="https://note.atabasch.com/debian/nginx.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.surum{font-size:15px;color:var(--mut)}
+</style>
+</head>
+<body data-konu="debian">
+
+<header>
+  <div class="bar">
+    <a class="brand" href="#top">nginx kurulumu · cep rehberi</a>
+    <div class="srch">
+      <input id="q" type="search" placeholder="Komut ara: reload, certbot, proxy…" aria-label="Komutlarda ara" autocomplete="off">
+      <span id="msg" aria-live="polite"></span>
+    </div>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div>
+    <div>
+      <h1>nginx kurulumu · cep rehberi</h1>
+      <p>Nginx (engin-eks okunur) hızlı bir web sunucusudur. Site dosyalarını sunar ya da gelen isteği arkadaki uygulamaya iletir.</p>
+      <p class="surum">Debian 13 (trixie) ve Debian 12 (bookworm) için yazıldı. Son kontrol: 2026-12-16.</p>
+    </div>
+    <svg viewBox="0 0 800 340" role="img" aria-label="Terminalde sudo apt install nginx ve sudo nginx -t komutları, yanında Debian 13 için nginx 1.26, Debian 12 için nginx 1.22 etiketleri">
+      <rect width="800" height="340" fill="#efeee9"/>
+      <rect x="60" y="50" width="460" height="240" rx="10" fill="#111"/>
+      <rect x="60" y="50" width="460" height="40" rx="10" fill="#333"/>
+      <g fill="#d8d8d4"><circle cx="90" cy="70" r="7"/><circle cx="114" cy="70" r="7"/><circle cx="138" cy="70" r="7"/></g>
+      <g font-family="JetBrains Mono,monospace" font-size="22" font-weight="600">
+        <text x="85" y="140" fill="#ffe600">$ sudo apt install nginx</text>
+        <text x="85" y="185" fill="#ffe600">$ sudo nginx -t</text>
+        <text x="85" y="230" fill="#d8d8d4">test is successful</text>
+      </g>
+      <g stroke="#111" stroke-width="4">
+        <rect x="560" y="90" width="190" height="70" rx="8" fill="#ffe600"/>
+        <rect x="560" y="190" width="190" height="70" rx="8" fill="#fff"/>
+      </g>
+      <g font-family="JetBrains Mono,monospace" font-size="22" font-weight="600" fill="#111">
+        <text x="580" y="122">Debian 13</text><text x="580" y="148" font-size="17">nginx 1.26</text>
+        <text x="580" y="222">Debian 12</text><text x="580" y="248" font-size="17">nginx 1.22</text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<div class="wrap">
+<nav class="kat" aria-label="Debian kurulumları"></nav>
+
+<main>
+
+<section id="kurulum">
+  <h2>Kurulum</h2>
+  <p class="lead">Debian'ın kendi deposundan kurulur. Debian 13'te nginx 1.26, Debian 12'de 1.22 gelir.</p>
+  <p class="r"><code>sudo apt update</code><span>Paket listesini yeniler.</span></p>
+  <p class="r"><code>sudo apt install nginx</code><span>Nginx'i kurar, hemen ve her açılışta kendiliğinden başlatır.</span></p>
+  <p class="r"><code>systemctl status nginx</code><span><code>active (running)</code> yazıyorsa çalışıyor, çıkmak için <code>q</code>.</span></p>
+  <p class="r"><code>sudo nginx -v</code><span>Kurulu sürümü yazar (komut <code>/usr/sbin</code> içinde olduğu için Debian'da <code>sudo</code> ile çalışır).</span></p>
+  <p class="r"><code>curl -I http://localhost</code><span>Sunucunun kendisinden dener, <code>HTTP/1.1 200 OK</code> dönmeli.</span></p>
+  <p>Tarayıcıda sunucunun IP adresini açınca "Welcome to nginx!" sayfası görünür. Bu sayfa <code>/var/www/html</code> içindedir.</p>
+
+  <h3>Güvenlik duvarı açıksa</h3>
+  <p>Debian'da güvenlik duvarı varsayılan olarak kurulu gelmez. <code>ufw</code> kurduysan web portlarını aç:</p>
+  <p class="r"><code>sudo ufw allow 80/tcp</code><span>HTTP portunu açar.</span></p>
+  <p class="r"><code>sudo ufw allow 443/tcp</code><span>HTTPS portunu açar.</span></p>
+</section>
+
+<section id="dosyalar">
+  <h2>Dosyalar nerede?</h2>
+  <p class="lead">Debian paketinde her site ayrı bir dosyada durur. Açık olan siteler <code>sites-enabled</code> içine bağlanır.</p>
+  <dl class="terms">
+    <div><dt>/etc/nginx/nginx.conf</dt><dd>Ana ayar dosyası. Genelde dokunulmaz.</dd></div>
+    <div><dt>/etc/nginx/sites-available/</dt><dd>Site ayarları burada yazılır.</dd></div>
+    <div><dt>/etc/nginx/sites-enabled/</dt><dd>Açık sitelerin bağlantıları (kısayol, symlink).</dd></div>
+    <div><dt>/etc/nginx/snippets/</dt><dd>Tekrar kullanılan ayar parçaları (PHP için hazır parça burada).</dd></div>
+    <div><dt>/var/www/html</dt><dd>Varsayılan sitenin dosyaları.</dd></div>
+    <div><dt>/var/log/nginx/</dt><dd><code>access.log</code> gelen istekler, <code>error.log</code> hatalar.</dd></div>
+  </dl>
+  <figure class="fig">
+    <svg viewBox="0 0 700 220" role="img" aria-label="Tarayıcı 80 ya da 443 portundan nginx'e gelir. Nginx ya /var/www içindeki dosyaları sunar ya da isteği 3000 portundaki uygulamaya iletir.">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="b" x="5" y="75" width="150" height="70"/><text class="t" x="80" y="106" text-anchor="middle">Tarayıcı</text><text class="m" x="80" y="128" text-anchor="middle">ziyaretçi</text>
+      <line class="ln" x1="157" y1="110" x2="246" y2="110"/><text class="c" x="202" y="98" text-anchor="middle">80 / 443</text>
+      <rect class="y" x="250" y="75" width="150" height="70"/><text class="t dk" x="325" y="106" text-anchor="middle">nginx</text><text class="m dk" x="325" y="128" text-anchor="middle">sites-enabled</text>
+      <path class="ln" d="M402 95H450V40H491"/>
+      <rect class="b" x="495" y="5" width="200" height="70"/><text class="t" x="595" y="36" text-anchor="middle">Dosyalar</text><text class="c" x="595" y="58" text-anchor="middle">/var/www/ornek.com</text>
+      <path class="ln" d="M402 125H450V180H491"/>
+      <rect class="p" x="495" y="145" width="200" height="70"/><text class="t" x="595" y="176" text-anchor="middle">Uygulama</text><text class="c" x="595" y="198" text-anchor="middle">127.0.0.1:3000</text>
+    </svg>
+    <figcaption>Nginx ya dosya sunar (<code>root</code>) ya da isteği arkadaki uygulamaya iletir (<code>proxy_pass</code>).</figcaption>
+  </figure>
+</section>
+
+<section id="site">
+  <h2>Yeni site ekleme</h2>
+  <p class="lead">Örnek alan adı <code>ornek.com</code>. Alan adının DNS kaydı (A kaydı) sunucunun IP adresini göstermeli.</p>
+  <p class="r"><code>sudo mkdir -p /var/www/ornek.com</code><span>Sitenin klasörünü açar.</span></p>
+  <p class="r"><code>sudo chown -R $USER:$USER /var/www/ornek.com</code><span>Klasörün sahibini sen yaparsın, dosyaları <code>sudo</code>'suz düzenlersin.</span></p>
+  <p class="r"><code>echo '&lt;h1&gt;Merhaba&lt;/h1&gt;' &gt; /var/www/ornek.com/index.html</code><span>Deneme sayfası yazar.</span></p>
+  <p class="r"><code>sudo nano /etc/nginx/sites-available/ornek.com</code><span>Site ayar dosyasını açar, aşağıdaki kutuyu yapıştırıp Ctrl+O ile kaydet, Ctrl+X ile çık.</span></p>
+  <div class="blk"><div class="bh"><span>/etc/nginx/sites-available/ornek.com</span></div><pre><code>server {
+    listen 80;
+    listen [::]:80;
+    server_name ornek.com www.ornek.com;
+
+    root /var/www/ornek.com;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}</code></pre></div>
+  <p class="r"><code>sudo ln -s /etc/nginx/sites-available/ornek.com /etc/nginx/sites-enabled/</code><span>Siteyi açar (sites-enabled içine bağlantı koyar).</span></p>
+  <p class="r"><code>sudo rm /etc/nginx/sites-enabled/default</code><span>İsteğe bağlı: "Welcome to nginx" sitesini kapatır, asıl dosya <code>sites-available</code> içinde kalır.</span></p>
+  <p class="r"><code>sudo nginx -t</code><span>Ayarları dener, <code>syntax is ok</code> ve <code>test is successful</code> görmeden devam etme.</span></p>
+  <p class="r"><code>sudo systemctl reload nginx</code><span>Ayarları kesinti olmadan yeniden yükler.</span></p>
+</section>
+
+<section id="proxy">
+  <h2>Ters vekil (reverse proxy)</h2>
+  <p class="lead">Node.js, Python ya da Docker ile çalışan bir uygulamayı alan adına bağlar. Örnekte uygulama 3000 portunda çalışıyor.</p>
+  <div class="blk"><div class="bh"><span>/etc/nginx/sites-available/app.ornek.com</span></div><pre><code>server {
+    listen 80;
+    listen [::]:80;
+    server_name app.ornek.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}</code></pre></div>
+  <p class="r"><code>sudo ln -s /etc/nginx/sites-available/app.ornek.com /etc/nginx/sites-enabled/</code><span>Siteyi açar.</span></p>
+  <p class="r"><code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code><span>Ayar doğruysa yeniden yükler, hatalıysa yüklemez.</span></p>
+  <p>Uygulama WebSocket kullanıyorsa <code>location</code> içine şu üç satırı da ekle:</p>
+  <div class="blk"><div class="bh"><span>WebSocket için ek satırlar</span></div><pre><code>proxy_http_version 1.1;
+proxy_set_header Upgrade $http_upgrade;
+proxy_set_header Connection "upgrade";</code></pre></div>
+</section>
+
+<section id="php">
+  <h2>PHP ile çalıştırma</h2>
+  <p class="lead">Nginx PHP'yi kendisi çalıştırmaz, PHP-FPM'e (PHP'yi ayrı bir servis olarak çalıştıran paket) iletir. Soket dosyasının adı sürüme göre değişir.</p>
+  <p class="r"><code>sudo apt install php-fpm</code><span>Debian'ın PHP sürümüyle PHP-FPM'i kurar (Debian 13: 8.4, Debian 12: 8.2).</span></p>
+  <p class="r"><code>ls /run/php/</code><span>Soket dosyasının tam adını gösterir.</span></p>
+  <p>Site dosyasında <code>index</code> satırına <code>index.php</code> ekle ve <code>server</code> içine şu bloğu koy:</p>
+  <div class="blk"><div class="bh"><span>Debian 13</span></div><pre><code>location ~ \.php$ {
+    include snippets/fastcgi-php.conf;
+    fastcgi_pass unix:/run/php/php8.4-fpm.sock;
+}</code></pre></div>
+  <div class="blk"><div class="bh"><span>Debian 12</span></div><pre><code>location ~ \.php$ {
+    include snippets/fastcgi-php.conf;
+    fastcgi_pass unix:/run/php/php8.2-fpm.sock;
+}</code></pre></div>
+  <p class="r"><code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code><span>Ayarı dener ve yükler.</span></p>
+</section>
+
+<section id="https">
+  <h2>HTTPS (Let's Encrypt)</h2>
+  <p class="lead">Certbot ücretsiz sertifika alır ve nginx ayarına kendisi ekler. Alan adı sunucuya yönlenmiş ve 80 portu açık olmalı.</p>
+  <p class="r"><code>sudo apt install certbot python3-certbot-nginx</code><span>Certbot'u ve nginx eklentisini kurar.</span></p>
+  <p class="r"><code>sudo certbot --nginx -d ornek.com -d www.ornek.com</code><span>Sertifikayı alır, site dosyasına 443 ayarını ve HTTP'den HTTPS'e yönlendirmeyi ekler.</span></p>
+  <p class="r"><code>sudo certbot certificates</code><span>Alınan sertifikaları ve bitiş tarihlerini listeler.</span></p>
+  <p class="r"><code>sudo certbot renew --dry-run</code><span>Yenilemeyi bir şey değiştirmeden dener (asıl yenilemeyi <code>certbot.timer</code> kendiliğinden yapar).</span></p>
+  <p class="r"><code>systemctl status certbot.timer</code><span>Otomatik yenileme zamanlayıcısı çalışıyor mu?</span></p>
+</section>
+
+<section id="gunluk">
+  <h2>Günlük komutlar</h2>
+  <p class="lead">Ayar değiştirince önce dene, sonra yükle.</p>
+  <p class="r"><code>sudo nginx -t</code><span>Ayar dosyalarında hata var mı?</span></p>
+  <p class="r"><code>sudo systemctl reload nginx</code><span>Ayarları kesinti olmadan yeniden yükler.</span></p>
+  <p class="r"><code>sudo systemctl restart nginx</code><span>Servisi durdurup başlatır, açık bağlantılar kopar.</span></p>
+  <p class="r"><code>sudo nginx -T</code><span>Yüklenen bütün ayarları tek seferde ekrana basar.</span></p>
+  <p class="r"><code>sudo tail -f /var/log/nginx/error.log</code><span>Hata logunu canlı izler, çıkmak için Ctrl+C.</span></p>
+  <p class="r"><code>sudo tail -f /var/log/nginx/access.log</code><span>Gelen istekleri canlı izler.</span></p>
+
+  <h3>"Address already in use" hatası</h3>
+  <p>80 portunu başka bir program (çoğunlukla Apache) kullanıyorsa nginx başlamaz.</p>
+  <p class="r"><code>sudo ss -tlnp | grep ':80 '</code><span>80 portunu hangi programın dinlediğini gösterir.</span></p>
+  <p class="r"><code>sudo systemctl disable --now apache2</code><span>Apache'yi durdurur ve açılışta başlamasını kapatır.</span></p>
+</section>
+
+<section id="resmi-depo">
+  <h2>Daha yeni sürüm: resmi nginx deposu</h2>
+  <p class="lead">Debian'daki sürüm güvenlik yamalarını alır, çoğu iş için yeterlidir. En yeni sürüm gerekiyorsa nginx.org deposu eklenir.</p>
+  <div class="note warn"><p>nginx.org paketinde <code>sites-available</code> ve <code>sites-enabled</code> yoktur, site ayarları <code>/etc/nginx/conf.d/*.conf</code> içine yazılır. Debian paketinden geçiyorsan önce ayarlarını yedekle: <code>sudo cp -r /etc/nginx ~/nginx-yedek</code></p></div>
+  <div class="blk"><div class="bh"><span>nginx.org deposunu ekleme (Debian 13 ve 12)</span></div><pre><code>sudo apt install curl gnupg2 ca-certificates lsb-release debian-archive-keyring
+curl https://nginx.org/keys/nginx_signing.key | gpg --dearmor \
+    | sudo tee /usr/share/keyrings/nginx-archive-keyring.gpg &gt;/dev/null
+echo "deb [signed-by=/usr/share/keyrings/nginx-archive-keyring.gpg] \
+https://nginx.org/packages/debian $(lsb_release -cs) nginx" \
+    | sudo tee /etc/apt/sources.list.d/nginx.list
+echo -e "Package: *\nPin: origin nginx.org\nPin: release o=nginx\nPin-Priority: 900\n" \
+    | sudo tee /etc/apt/preferences.d/99nginx
+sudo apt update
+sudo apt install nginx</code></pre></div>
+  <p class="r"><code>gpg --dry-run --quiet --no-keyring --import --import-options import-show /usr/share/keyrings/nginx-archive-keyring.gpg</code><span>İndirilen anahtarın parmak izini gösterir. nginx.org sayfasındaki parmak iziyle aynı olmalı.</span></p>
+  <p class="r"><code>apt policy nginx</code><span>Hangi depodan hangi sürümün kurulacağını gösterir.</span></p>
+</section>
+
+<section id="kaldirma">
+  <h2>Kaldırma</h2>
+  <p class="lead">Nginx'i ayar dosyalarıyla birlikte kaldırır.</p>
+  <div class="note warn"><p><code>apt purge</code> <code>/etc/nginx</code> içindeki bütün site ayarlarını siler, geri getirilemez. Önce yedek al: <code>sudo cp -r /etc/nginx ~/nginx-yedek</code>. <code>/var/www</code> içindeki site dosyaları silinmez.</p></div>
+  <p class="r"><code>sudo apt purge nginx nginx-common</code><span>Nginx'i ve ayarlarını kaldırır.</span></p>
+  <p class="r"><code>sudo apt autoremove</code><span>Artık kullanılmayan bağımlılıkları kaldırır.</span></p>
+</section>
+
+<section id="kaynaklar">
+  <h2>Kaynaklar</h2>
+  <ul class="links">
+    <li><a href="https://packages.debian.org/search?keywords=nginx">Debian paket arama: nginx</a></li>
+    <li><a href="https://nginx.org/en/linux_packages.html#Debian">nginx.org: Debian için resmi paketler</a></li>
+    <li><a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html">nginx.org: proxy modülü</a></li>
+    <li><a href="https://nginx.org/en/docs/http/websocket.html">nginx.org: WebSocket</a></li>
+    <li><a href="https://eff-certbot.readthedocs.io/en/stable/using.html">Certbot kullanım belgesi</a></li>
+    <li><a href="https://packages.debian.org/search?keywords=php-fpm">Debian paket arama: php-fpm</a></li>
+    <li><a href="https://packages.debian.org/search?keywords=certbot">Debian paket arama: certbot</a></li>
+    <li><a href="https://wiki.debian.org/Nginx">Debian Wiki: Nginx</a></li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<footer><div>nginx kurulumu · cep rehberi. Kişisel kullanım için hazırlandı.</div></footer>
+
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/sayfa.js" defer></script>
+</body>
+</html>
