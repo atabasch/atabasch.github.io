@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**3. Ana sayfa ve SEO temeli.** note.atabasch.com açılınca konu kartları görünsün; `sitemap.xml`, `robots.txt` ve 404 sayfası eklensin.
+**4. Git ve GitHub sayfası.** `public/git.html`: kurulum, ilk ayarlar, günlük iş akışı, dallar, uzak repo, geri alma ve GitHub kullanımı.
 
 ## Adımlar
 
@@ -29,9 +29,14 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
     - `public/assets/sablon.html`: yeni konu sayfası şablonu (meta etiketleri, header ve arama, kısa hero, sol menü, iki örnek bölüm, `.r` satırı, `.blk` kutusu, `.note.warn`, kaynaklar, footer). html-validate'ten geçer.
   - Takım: 1. dalgada tester. 2. dalgada frontend (`public/assets/site.css`, `public/assets/nav.js`, `public/assets/sablon.html`), ardından lider `public/docker.html`'i ortak dosyalara bağlar. Tester ve frontend aynı anda çalışabilir: docker.html bağlanana kadar testler zaten başarısız. Son olarak `ecc:code-reviewer`.
   - Kontrol: docker.html 3 genişlikte, açık ve koyu temada tarayıcıda incelenir.
-- [ ] 3. Ana sayfa ve SEO temeli
+- [x] 3. Ana sayfa ve SEO temeli
   - Önce yazılacak test: `public/index.html` konu kartlarını listeliyor ve her kart var olan bir sayfaya gidiyor; `sitemap.xml` içindeki her adres 200 dönüyor; `404.html` açılıyor.
-  - Takım: tester, ardından frontend (`public/index.html`). Lider `public/` içine `sitemap.xml`, `robots.txt`, `404.html` dosyalarını yazar ve docker.html'e canonical ile og etiketlerini ekler.
+  - Takım: tester ve frontend aynı anda (`public/index.html`). Lider `public/` içine `sitemap.xml`, `robots.txt`, `404.html` dosyalarını yazar ve docker.html'e canonical ile og etiketlerini ekler.
+  - Sözleşme:
+    - `public/index.html`: `<body data-konu="ana">`; `assets/site.css`, `assets/nav.js`, `assets/sayfa.js` yükler. Konu kartları statik HTML'dir (JS'siz de görünür): `<div class="kartlar">` içinde her var olan konu için `<a class="kart" data-id="<id>" href="<yol>">`, sıra `KONULAR` ile aynı. Henüz yazılmamış konular `<ul class="yakinda">` içinde link olmadan listelenir (Git ve GitHub, Debian kurulumları, Dokploy, Cloudflare). Meta: `<title>`, `description`, `canonical` `https://note.atabasch.com/`, `og:title`, `og:description`.
+    - `public/sitemap.xml`: yayındaki her sayfanın `https://note.atabasch.com/...` adresi (şablon hariç). `public/robots.txt`: herkese açık, `Sitemap:` satırı.
+    - `public/404.html`: GitHub Pages her derinlikte gösterdiği için ortak dosyalara mutlak yolla bağlanır (`/assets/site.css`), ana sayfaya link verir, `noindex` taşır.
+    - Testlerde sitemap adresleri `https://note.atabasch.com` yerine yerel sunucuya çevrilip denenir.
   - Kontrol: ana sayfa tarayıcıda 3 genişlikte incelenir.
 - [ ] 4. Git ve GitHub sayfası (`public/git.html`)
   - Takım: lider yazar, ardından icerik-dogrulayici kontrol eder. nav.js, index ve sitemap'e eklenir.
@@ -62,3 +67,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-16 | Proje çalışma düzeni | AGENTS.md, CLAUDE.md, docs/ ve takım kuruldu |
 | 2026-12-16 | 1. public/, test ve yayın iskeleti | Testler yeşil, kanca açık, Actions yayını çalıştı. Alan adı Pages ayarından yeniden girildi. |
 | 2026-12-16 | 2. Ortak menü, stil, şablon | Üst menüdeki site adı linki `index.html`'e gidiyor, ana sayfa 3. adıma kadar 404. Şablon `noindex` taşıyor. |
+| 2026-12-16 | 3. Ana sayfa ve SEO temeli | Ana sayfa, sitemap, robots, 404 hazır. Google Search Console'a sitemap ekleme 13. adımda. |
