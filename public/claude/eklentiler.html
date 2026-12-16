@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code plugin ve skill'leri · cep rehberi</title>
+<meta name="description" content="Claude Code'da en bilinen plugin ve skill'ler, ne işe yaradıkları, terminalde ve masaüstü uygulamasında nasıl kurulup kullanıldıkları. Türkçe ve kısa.">
+<link rel="canonical" href="https://note.atabasch.com/claude/eklentiler.html">
+<meta property="og:title" content="Claude Code plugin ve skill'leri · cep rehberi">
+<meta property="og:description" content="Claude Code'da en bilinen plugin ve skill'ler, ne işe yaradıkları, terminalde ve masaüstü uygulamasında nasıl kurulup kullanıldıkları. Türkçe ve kısa.">
+<meta property="og:url" content="https://note.atabasch.com/claude/eklentiler.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.surum{font-size:15px;color:var(--mut)}
+main ol li,main ul:not(.links) li{margin:6px 0;max-width:70ch}
+</style>
+</head>
+<body data-konu="claude">
+
+<header>
+  <div class="bar">
+    <a class="brand" href="#top">claude code eklentileri · cep rehberi</a>
+    <div class="srch">
+      <input id="q" type="search" placeholder="Ara: install, review, pdf…" aria-label="Komutlarda ve eklentilerde ara" autocomplete="off">
+      <span id="msg" aria-live="polite"></span>
+    </div>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div>
+    <div>
+      <h1>claude code eklentileri · cep rehberi</h1>
+      <p>Plugin, skill ve MCP ne demek, hangisi ne işe yarar, terminalde ve masaüstü uygulamasında nasıl kurulur.</p>
+      <p class="surum">Claude Code (terminal ve masaüstü uygulaması) için yazıldı. Son kontrol: 2026-12-16.</p>
+    </div>
+    <svg viewBox="0 0 800 340" role="img" aria-label="Claude Code penceresinde /plugin komutu ve kurulum, yanında plugin paket ve skill tarif etiketleri">
+      <rect width="800" height="340" fill="#efeee9"/>
+      <rect x="40" y="50" width="490" height="240" rx="10" fill="#111"/>
+      <rect x="40" y="50" width="490" height="40" rx="10" fill="#333"/>
+      <g fill="#d8d8d4"><circle cx="70" cy="70" r="7"/><circle cx="94" cy="70" r="7"/><circle cx="118" cy="70" r="7"/></g>
+      <g font-family="JetBrains Mono,monospace" font-size="21" font-weight="600">
+        <text x="65" y="140" fill="#ffe600">&gt; /plugin</text>
+        <text x="65" y="185" fill="#ffe600">&gt; /frontend-design</text>
+        <text x="65" y="230" fill="#d8d8d4">Skill yüklendi.</text>
+      </g>
+      <g stroke="#111" stroke-width="4">
+        <rect x="570" y="90" width="190" height="70" rx="8" fill="#ffe600"/>
+        <rect x="570" y="190" width="190" height="70" rx="8" fill="#fff"/>
+      </g>
+      <g font-family="JetBrains Mono,monospace" font-size="22" font-weight="600" fill="#111">
+        <text x="590" y="122">Plugin</text><text x="590" y="148" font-size="17">paket</text>
+        <text x="590" y="222">Skill</text><text x="590" y="248" font-size="17">tarif</text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<div class="wrap">
+<nav aria-label="Bölümler">
+  <a href="#farklar">Fark ne?</a>
+  <a href="#terminal">Terminalde kurmak</a>
+  <a href="#masaustu">Masaüstü uygulaması</a>
+  <a href="#resmi">Resmi plugin'ler</a>
+  <a href="#skills">Anthropic skill'leri</a>
+  <a href="#topluluk">Topluluk paketleri</a>
+  <a href="#secim">Hangisini kurmalı?</a>
+  <a href="#mcp">MCP sunucusu</a>
+  <a href="#guvenlik">Güvenlik</a>
+  <a href="#kaynaklar">Kaynaklar</a>
+  <a href="./">← Proje geliştirme rehberi</a>
+</nav>
+
+<main>
+
+<section id="farklar">
+  <h2>Skill, plugin, MCP: fark ne?</h2>
+  <p class="lead">Beşi de Claude'a yeni bir yetenek ekler, ama farklı yoldan. Proje düzeni (lider, agent'lar, plan) <a href="./">proje geliştirme rehberinde</a>.</p>
+  <dl class="terms">
+    <div><dt>Skill</dt><dd>Bir işin tarifi (<code>SKILL.md</code>). <code>/ad</code> ile ya da Claude gerekli gördüğünde açılır. Sadece açıklaması bağlamda (Claude'un o an aklında tuttuğu metin) durur.</dd></div>
+    <div><dt>Agent</dt><dd>Kendi bağlamında çalışan yardımcı. İşi devralır, sonucu lidere döner.</dd></div>
+    <div><dt>Hook</dt><dd>Belli bir anda kendiliğinden çalışan komut (dosya kaydedilince, oturum açılınca).</dd></div>
+    <div><dt>MCP sunucusu</dt><dd>Claude'a dış bir sistemin araçlarını açar: GitHub, veritabanı, tarayıcı.</dd></div>
+    <div><dt>Plugin</dt><dd>Bunların birkaçını tek kurulumla getiren paket. Kaldırınca hepsi birlikte gider.</dd></div>
+  </dl>
+  <p>Bir plugin klasöründe şunlar bulunabilir: <code>skills/</code>, <code>agents/</code>, <code>commands/</code>, <code>hooks/hooks.json</code>, <code>.mcp.json</code> (MCP sunucuları) ve <code>.lsp.json</code> (dil sunucusu: tanıma git, hata göster).</p>
+</section>
+
+<section id="terminal">
+  <h2>Terminalde kurmak ve yönetmek</h2>
+  <p class="lead">Plugin'ler marketplace (plugin listesi tutan depo) üzerinden kurulur. Anthropic'in resmi marketplace'i <code>claude-plugins-official</code> ilk etkileşimli terminal oturumunda kendiliğinden eklenir (şirket ayarıyla kapatılmış olabilir).</p>
+  <p class="r"><code>/plugin</code><span>Yönetim panelini açar, sekmeler arasında Tab ile geçilir.</span></p>
+  <p class="r"><code>/plugin install commit-commands@claude-plugins-official</code><span>Resmi marketplace'ten plugin kurar (biçim: <code>ad@marketplace</code>).</span></p>
+  <p class="r"><code>/plugin marketplace add sahip/depo</code><span>GitHub'daki başka bir marketplace'i ekler.</span></p>
+  <p class="r"><code>/plugin marketplace list</code><span>Ekli marketplace'leri listeler.</span></p>
+  <p class="r"><code>/plugin disable commit-commands@claude-plugins-official</code><span>Plugin'i kaldırmadan kapatır (<code>enable</code> geri açar).</span></p>
+  <p class="r"><code>/plugin uninstall commit-commands@claude-plugins-official</code><span>Plugin'i kaldırır.</span></p>
+  <div class="note warn"><p>Plugin son kapsamdan da kaldırılınca kalıcı veri klasörü (<code>~/.claude/plugins/data/</code> altında) silinir ve geri gelmez. Kabuktaki <code>claude plugin uninstall</code> komutuna <code>--keep-data</code> eklersen veri kalır.</p></div>
+  <p class="r"><code>/reload-plugins</code><span>Plugin değişikliklerini Claude Code'u kapatmadan yükler.</span></p>
+  <p class="r"><code>claude plugin install commit-commands@claude-plugins-official --scope project</code><span>Kabuktan, proje kapsamında kurar.</span></p>
+  <p class="r"><code>claude plugin update commit-commands@claude-plugins-official</code><span>Tek bir plugin'i günceller.</span></p>
+  <p class="r"><code>claude plugin list</code><span>Kurulu plugin'leri listeler.</span></p>
+  <p class="r"><code>claude update</code><span>Claude Code'u günceller, bazı plugin komutları yeni sürüm ister.</span></p>
+  <h3>Kapsam: plugin kimde açık olacak?</h3>
+  <table class="stack">
+    <thead><tr><th>Kapsam</th><th>Nereye yazılır</th><th>Kim için</th></tr></thead>
+    <tbody>
+      <tr><td>user</td><td><code>~/.claude/settings.json</code></td><td>Senin bütün projelerin</td></tr>
+      <tr><td>project</td><td><code>.claude/settings.json</code></td><td>Ekip: dosya git'e girer</td></tr>
+      <tr><td>local</td><td><code>.claude/settings.local.json</code></td><td>Sadece sen, sadece bu depo</td></tr>
+    </tbody>
+  </table>
+  <p>Kapsam verilmezse plugin senin (user) kapsamına kurulur. Ekip için proje kapsamı seçilir. Dosya plugin'i makinelere indirmez: her ekip üyesi depoyu klonladıktan sonra bir kez <code>claude plugin install … --scope project</code> çalıştırır.</p>
+</section>
+
+<section id="masaustu">
+  <h2>Masaüstü uygulamasında (Code sekmesi)</h2>
+  <p class="lead">Masaüstü uygulaması terminalle aynı ayar dosyalarını okur. Terminalde senin kapsamında kurduğun plugin masaüstünde de açıktır.</p>
+  <h3>Plugin eklemek</h3>
+  <ol>
+    <li>İstem kutusunun yanındaki <strong>+</strong> düğmesine bas.</li>
+    <li>Menüde <strong>Add plugins</strong> varsa onu, yoksa <strong>Plugins → Browse plugins</strong> yolunu seç.</li>
+    <li>Plugin'i seç ve kapsamı (senin için ya da proje için) belirle.</li>
+  </ol>
+  <p>Açmak, kapatmak ve kaldırmak için: <strong>+ → Plugins → Manage plugins</strong>.</p>
+  <h3>Skill ve komut kullanmak</h3>
+  <ol>
+    <li>İstem kutusuna <code>/</code> yaz ya da <strong>+ → Slash commands</strong> seç.</li>
+    <li>Listede yerleşik komutlar, kendi skill'lerin, projenin skill'leri ve plugin skill'leri görünür.</li>
+    <li>Birini seç, ardından işini yaz ve gönder.</li>
+  </ol>
+  <p class="r"><code>/plugin-adi:skill-adi</code><span>Plugin'den gelen bir skill'i adıyla çağırır.</span></p>
+  <p>Skill'i her zaman elle çağırman gerekmez. Claude, açıklaması işine uyan skill'i kendisi açar.</p>
+  <h3>Bilmekte fayda olanlar</h3>
+  <ul>
+    <li><strong>Model ve izin modu:</strong> istem kutusunun altındaki satırda seçilir. Masaüstünde Shift+Tab izin modunu değiştirmez.</li>
+    <li><strong>Plan modu:</strong> mod seçicide <strong>Plan</strong>. Plan onaylanınca uygulamak için <strong>Accept edits</strong> ya da <strong>Manual</strong> moduna geçilir.</li>
+    <li><strong>Paralel oturumlar:</strong> Ctrl+N (macOS'ta Cmd+N) yeni oturum açar, Ctrl+Tab oturumlar arasında geçer.</li>
+    <li><strong>Worktree:</strong> istem kutusunun altındaki anahtar açılınca oturum ayrı bir çalışma kopyasında (git worktree) çalışır, aynı anda iki iş birbirinin dosyasına karışmaz.</li>
+    <li><strong>Tarayıcı önizleme:</strong> Ctrl+Shift+B (macOS'ta Cmd+Shift+B) ile açılır, Claude yaptığı sayfayı kendisi açıp dener.</li>
+  </ul>
+  <div class="note"><p>Senin (user) ya da yerel (local) kapsamda kurduğun plugin'ler bulut oturumlarında yoktur. WSL oturumlarında plugin kullanılamaz.</p></div>
+</section>
+
+<section id="resmi">
+  <h2>Resmi marketplace'te bilinen plugin'ler</h2>
+  <p class="lead">Resmi dizin (claude.com/plugins) kurulum sıralaması göstermiyor. Bunlar resmi marketplace'te en çok bilinenler. Kurmak için satırı kopyalayıp Claude Code'a yapıştır.</p>
+  <p class="r"><code>/plugin install frontend-design@claude-plugins-official</code><span>Şablon gibi görünmeyen, özgün arayüz tasarlamak için yönlendirme; dizin sayfasında bir milyonun üzerinde kurulum görünüyor (Aralık 2026).</span></p>
+  <p class="r"><code>/plugin install code-review@claude-plugins-official</code><span>Değişikliği birden çok agent ile inceler, bulguları güven puanıyla verir.</span></p>
+  <p class="r"><code>/plugin install commit-commands@claude-plugins-official</code><span>Commit, push ve pull request açma komutları ekler.</span></p>
+  <p class="r"><code>/plugin install feature-dev@claude-plugins-official</code><span>Keşif, mimari ve inceleme agent'larıyla adım adım özellik geliştirir.</span></p>
+  <p class="r"><code>/plugin install pr-review-toolkit@claude-plugins-official</code><span>Pull request için yorum, test, hata yönetimi ve tip incelemesi yapan agent'lar.</span></p>
+  <p class="r"><code>/plugin install security-guidance@claude-plugins-official</code><span>Claude'un yazdığı kodu güvenlik açısından gözden geçirir.</span></p>
+  <p class="r"><code>/plugin install code-simplifier@claude-plugins-official</code><span>Davranışı değiştirmeden kodu sadeleştirir.</span></p>
+  <p class="r"><code>/plugin install claude-md-management@claude-plugins-official</code><span><code>CLAUDE.md</code> dosyalarını denetler ve güncel tutar.</span></p>
+  <p class="r"><code>/plugin install claude-code-setup@claude-plugins-official</code><span>Kod tabanını inceler, işine yarayacak hook, skill ve MCP sunucularını önerir.</span></p>
+  <p class="r"><code>/plugin install superpowers@claude-plugins-official</code><span>Topluluk yapımı: beyin fırtınası, plan yazma, önce test ve hata ayıklama skill'leri.</span></p>
+  <p class="r"><code>/plugin install ralph-loop@claude-plugins-official</code><span>Aynı istemi görev bitene kadar döngüde çalıştırır, döngü sürdükçe token (kullanım) harcaması da artar.</span></p>
+  <h3>Dil sunucuları (LSP)</h3>
+  <p>Claude'a kodda tanıma gitme ve hata görme yeteneği verir. Projenin diline uyanı kur: <code>typescript-lsp</code>, <code>pyright-lsp</code> (Python), <code>gopls-lsp</code> (Go), <code>rust-analyzer-lsp</code>, <code>php-lsp</code>, <code>jdtls-lsp</code> (Java), <code>csharp-lsp</code>, <code>kotlin-lsp</code>, <code>swift-lsp</code>, <code>ruby-lsp</code>.</p>
+  <p class="r"><code>/plugin install typescript-lsp@claude-plugins-official</code><span>Örnek: TypeScript ve JavaScript için dil sunucusu.</span></p>
+  <h3>Dış servisler (MCP içeren plugin'ler)</h3>
+  <div class="it"><h3>context7</h3><p>Kütüphanelerin güncel belgelerini getirir, Claude eski sürüme göre kod yazmaz.</p></div>
+  <div class="it"><h3>playwright</h3><p>Tarayıcıyı Claude'a açar: sayfayı açar, tıklar, ekran görüntüsü alır.</p></div>
+  <div class="it"><h3>github</h3><p>Issue, pull request ve depo işlerini Claude Code içinden yapar.</p></div>
+  <div class="it"><h3>linear, asana, gitlab, firebase, terraform</h3><p>İlgili servisin araçlarını bağlar. Sadece kullandığın servisi kur.</p></div>
+</section>
+
+<section id="skills">
+  <h2>Anthropic'in skill deposu</h2>
+  <p class="lead">Anthropic'in <code>anthropics/skills</code> deposu hazır skill'ler içerir. Önce depo marketplace olarak eklenir, sonra paket kurulur.</p>
+  <p class="r"><code>/plugin marketplace add anthropics/skills</code><span>Anthropic'in skill deposunu marketplace olarak ekler.</span></p>
+  <p class="r"><code>/plugin install document-skills@anthropic-agent-skills</code><span>Word, PDF, PowerPoint ve Excel dosyası okuma ve yazma skill'lerini kurar.</span></p>
+  <p class="r"><code>/plugin install example-skills@anthropic-agent-skills</code><span>Örnek skill paketini kurar (tasarım, test, skill yazma).</span></p>
+  <div class="it"><h3>docx, pdf, pptx, xlsx</h3><p>Word belgesi, PDF, sunum ve Excel tablosu oluşturur, okur ve düzenler.</p></div>
+  <div class="it"><h3>skill-creator</h3><p>Yeni bir skill yazdırır, dener ve açıklamasını iyileştirir. Kendi skill'ini yazmanın en kolay yolu.</p></div>
+  <div class="it"><h3>frontend-design</h3><p>Özgün görünümlü arayüz tasarımı için yönlendirme.</p></div>
+  <div class="it"><h3>webapp-testing</h3><p>Yerelde çalışan web uygulamasını Playwright ile açıp dener.</p></div>
+  <div class="it"><h3>mcp-builder</h3><p>Kendi MCP sunucunu yazarken izlenecek yol.</p></div>
+  <div class="it"><h3>Diğerleri</h3><p>canvas-design, algorithmic-art, theme-factory, brand-guidelines, doc-coauthoring, internal-comms, web-artifacts-builder, slack-gif-creator.</p></div>
+  <p class="r"><code>/skills</code><span>Kullanılabilen skill'leri listeler; claude.ai hesabıyla girdiysen orada açtığın skill'ler de görünür.</span></p>
+</section>
+
+<section id="topluluk">
+  <h2>Topluluk paketleri</h2>
+  <p class="lead">GitHub'da çok yıldız almış iki büyük paket. Yıldız sayısı güvenlik ya da kalite kanıtı değildir.</p>
+  <div class="it"><h3>superpowers (obra/superpowers)</h3><p>İş akışı skill'leri: önce beyin fırtınası, sonra plan, önce test, sistemli hata ayıklama. Resmi marketplace'te de var (yukarıda).</p></div>
+  <div class="it"><h3>everything-claude-code (ECC)</h3><p>Çok sayıda agent, skill ve komuttan oluşan büyük bir koleksiyon. Hepsini açık tutmak bağlamı doldurur, kullandıklarını bırak.</p></div>
+  <p class="r"><code>/plugin marketplace add https://github.com/affaan-m/ECC</code><span>ECC marketplace'ini ekler (deponun kendi sayfasındaki komut).</span></p>
+  <p class="r"><code>/plugin install ecc@ecc</code><span>ECC paketini kurar.</span></p>
+  <div class="note warn"><p>Anthropic üçüncü taraf marketplace'lerini incelemez. Kurmadan önce aşağıdaki güvenlik adımlarına bak.</p></div>
+</section>
+
+<section id="secim">
+  <h2>Hangisini kurmalı?</h2>
+  <p class="lead">Az ve işe yarayan. Her plugin'in açıklaması ve araçları bağlamda yer kaplar.</p>
+  <table class="stack">
+    <thead><tr><th>İhtiyaç</th><th>Öneri</th></tr></thead>
+    <tbody>
+      <tr><td>Web arayüzü yapıyorum</td><td>frontend-design, playwright</td></tr>
+      <tr><td>Ekiple pull request ile çalışıyorum</td><td>commit-commands, code-review ya da pr-review-toolkit</td></tr>
+      <tr><td>Giriş, ödeme gibi hassas kod var</td><td>security-guidance</td></tr>
+      <tr><td>Güncel kütüphane belgesi lazım</td><td>context7</td></tr>
+      <tr><td>Word, Excel, PDF üretiyorum</td><td>document-skills</td></tr>
+      <tr><td>Kendi skill'imi yazacağım</td><td>skill-creator</td></tr>
+      <tr><td>Kod okunurken tanım ve hata görülsün</td><td>Projenin diline uyan LSP plugin'i</td></tr>
+    </tbody>
+  </table>
+  <p>Kullanmadığın plugin'i kaldırmak zorunda değilsin, kapatman yeterli: <code>/plugin disable ad@marketplace</code>.</p>
+</section>
+
+<section id="mcp">
+  <h2>MCP sunucusu eklemek</h2>
+  <p class="lead">Plugin olmadan da bir servisi bağlayabilirsin. Plugin'den gelen MCP sunucuları ise plugin'le birlikte kurulur ve kalkar.</p>
+  <p class="r"><code>claude mcp add --transport http ornek https://ornek.com/mcp</code><span>Uzak (HTTP) bir MCP sunucusu ekler.</span></p>
+  <p class="r"><code>claude mcp add ornek -- npx ornek-mcp-sunucusu</code><span>Bilgisayarında çalışan bir MCP sunucusu ekler.</span></p>
+  <p class="r"><code>claude mcp add --scope project --transport http ornek https://ornek.com/mcp</code><span>Ekip için ekler, ayar <code>.mcp.json</code> dosyasına yazılır.</span></p>
+  <p class="r"><code>/mcp</code><span>Bağlı sunucuları gösterir, gerekiyorsa oturum açtırır.</span></p>
+</section>
+
+<section id="guvenlik">
+  <h2>Güvenlik</h2>
+  <p class="lead">Plugin'in hook'ları ve sunucu süreçleri (MCP, LSP) bilgisayarında senin yetkinle, izin kurallarına takılmadan çalışır. Claude'un plugin araçlarını ve <code>bin/</code> dosyalarını çağırması ise izin kurallarına tabidir.</p>
+  <div class="note warn"><p>Anthropic plugin'lerin içeriğini kontrol etmez ve değişmeyeceklerini doğrulayamaz. Güvenmediğin kaynaktan plugin kurma.</p></div>
+  <ul>
+    <li><code>/plugin</code> panelinde plugin'in ayrıntısına gir, kurulacakları gösteren bölüme bak.</li>
+    <li>Kaynak kodda <code>hooks/hooks.json</code>, <code>.mcp.json</code> ve <code>bin/</code> klasörünü oku: neyi ne zaman çalıştırıyor?</li>
+    <li>Resmi marketplace'te otomatik güncelleme çoğunlukla açıktır, diğer marketplace'lerin çoğunda kapalıdır. Güncelleme dosyaları değiştirebilir.</li>
+  </ul>
+  <p class="r"><code>claude plugin uninstall ad@marketplace --scope user --prune</code><span>Plugin'i kaldırır, başka plugin'in kullanmadığı bağımlılıklarını da siler (betikte onay sormasın diye <code>-y</code> ekle).</span></p>
+</section>
+
+<section id="kaynaklar">
+  <h2>Kaynaklar</h2>
+  <ul class="links">
+    <li><a href="https://code.claude.com/docs/en/plugins/install">Claude Code: plugin kurmak</a></li>
+    <li><a href="https://code.claude.com/docs/en/plugins/cli-reference">Claude Code: plugin komutları (CLI)</a></li>
+    <li><a href="https://code.claude.com/docs/en/plugins/manifest-reference">Claude Code: plugin klasör yapısı</a></li>
+    <li><a href="https://code.claude.com/docs/en/plugins/anthropic-marketplaces">Claude Code: Anthropic marketplace'leri</a></li>
+    <li><a href="https://code.claude.com/docs/en/plugins/security">Claude Code: plugin güvenliği</a></li>
+    <li><a href="https://code.claude.com/docs/en/skills">Claude Code: skill'ler</a></li>
+    <li><a href="https://code.claude.com/docs/en/desktop">Claude Code: masaüstü uygulaması</a></li>
+    <li><a href="https://code.claude.com/docs/en/mcp">Claude Code: MCP</a></li>
+    <li><a href="https://claude.com/plugins">Resmi plugin dizini</a></li>
+    <li><a href="https://claude.com/plugins/frontend-design">Plugin dizini: frontend-design</a></li>
+    <li><a href="https://github.com/anthropics/claude-plugins-official">anthropics/claude-plugins-official</a></li>
+    <li><a href="https://github.com/anthropics/skills">anthropics/skills</a></li>
+    <li><a href="https://github.com/obra/superpowers">obra/superpowers</a></li>
+    <li><a href="https://github.com/affaan-m/everything-claude-code">affaan-m/everything-claude-code</a></li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<footer><div>claude code eklentileri · cep rehberi. Kişisel kullanım için hazırlandı.</div></footer>
+
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/sayfa.js" defer></script>
+</body>
+</html>
