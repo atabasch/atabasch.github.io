@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<!-- YENİ SAYFA ŞABLONU. Kopyala: public/ köküne ya da public/debian/ gibi bir alt klasöre.
+     Yollar: bu dosya assets/ içinde açılıp denenebilsin diye "../assets/" yazıldı.
+     public/ köküne kopyalarsan üç yolu "assets/" yap; public/debian/ gibi alt klasörde "../assets/" kalır.
+     Kopyaladığın sayfadan robots noindex satırını sil. Sonra ORNEK yazan her yeri değiştir. Yeni konuysa nav.js, index.html ve sitemap.xml'e de ekle. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ÖRNEK konu · cep rehberi</title>
+<meta name="description" content="ÖRNEK: Bu sayfanın ne anlattığını anlatan, en fazla 160 karakterlik tek cümle.">
+<link rel="canonical" href="https://note.atabasch.com/ORNEK.html">
+<meta property="og:title" content="ÖRNEK konu · cep rehberi">
+<meta property="og:description" content="ÖRNEK: Bu sayfanın ne anlattığını anlatan, en fazla 160 karakterlik tek cümle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-konu="ornek">
+
+<header>
+  <div class="bar">
+    <a class="brand" href="#top">ÖRNEK konu · cep rehberi</a>
+    <div class="srch">
+      <input id="q" type="search" placeholder="Komut ara…" aria-label="Komutlarda ara" autocomplete="off">
+      <span id="msg" aria-live="polite"></span>
+    </div>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div>
+    <div>
+      <h1>ÖRNEK konu · cep rehberi</h1>
+      <p>ÖRNEK: Sayfanın ne işe yaradığını anlatan tek bir sade cümle.</p>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+<nav aria-label="Bölümler">
+  <a href="#ornek-komutlar">ÖRNEK komutlar</a>
+  <a href="#ornek-kod">ÖRNEK kod kutusu</a>
+  <a href="#kaynaklar">Kaynaklar</a>
+</nav>
+
+<main>
+
+<section id="ornek-komutlar">
+  <h2>ÖRNEK komutlar</h2>
+  <p class="lead">ÖRNEK: Bölümün ne anlattığını söyleyen kısa bir cümle.</p>
+  <p class="r"><code>ornek komut</code><span>ÖRNEK: Komutun ne yaptığını anlatan tek cümle.</span></p>
+  <p class="r"><code>ornek komut --secenek</code><span>ÖRNEK: Seçenekli hali ne yapar?</span></p>
+</section>
+
+<section id="ornek-kod">
+  <h2>ÖRNEK kod kutusu</h2>
+  <p class="lead">ÖRNEK: Çok satırlı komut ya da dosya içeriği kutuya yazılır.</p>
+  <div class="blk"><div class="bh"><span>ornek.conf</span></div><pre><code><span class="c"># ÖRNEK: açıklama satırı</span>
+ornek-ayar = gizli
+ornek-port = 8080</code></pre></div>
+  <div class="note warn"><p>ÖRNEK: Veri silen ya da geri alınamayan komutların yanına böyle bir uyarı konur.</p></div>
+</section>
+
+<section id="kaynaklar">
+  <h2>Kaynaklar</h2>
+  <ul class="links">
+    <li><a href="https://ornek.com/">ÖRNEK: resmi belge</a></li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<footer><div>ÖRNEK konu · cep rehberi. Kişisel kullanım için hazırlandı.</div></footer>
+
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/sayfa.js" defer></script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**2. Ortak menü, stil ve sayfa şablonu.** Üst konu menüsü ve ortak stil `public/assets/` içine taşınsın, Docker sayfası bunlara bağlansın.
+**3. Ana sayfa ve SEO temeli.** note.atabasch.com açılınca konu kartları görünsün; `sitemap.xml`, `robots.txt` ve 404 sayfası eklensin.
 
 ## Adımlar
 
@@ -18,10 +18,16 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
   - Kancayı aç: `git config core.hooksPath .githooks`. Kanca dosyası `.githooks/pre-commit` içinde hazır ve `npm test` çalıştırıyor.
   - `AGENTS.md` içindeki Komutlar tablosunun "Durum" sütununu gerçek sonuçlarla güncelle.
   - Kontrol: `npm test` yeşil. Bilerek bozulan testle commit duruyor, test geri alınınca commit geçiyor. Kullanıcı push edince Actions sekmesinde iş yeşil oluyor ve `note.atabasch.com/docker.html` açılıyor.
-- [ ] 2. Ortak menü, stil ve sayfa şablonu
+- [x] 2. Ortak menü, stil ve sayfa şablonu
   - Önce yazılacak test: her sayfada `.site-nav` var; `body[data-konu]` değerine göre ilgili link `aria-current="page"` taşıyor; 375 pikselde menü yana kayıyor ve sayfa taşmıyor; docker sayfasında arama ve Kopyala çalışmaya devam ediyor.
-  - Sözleşme: `public/assets/nav.js` içinde `KONULAR` dizisi bulunur. Her öğe `{ id, ad, yol, kategoriler? }` biçimindedir. `kategoriler` şöyledir: `[{ ad, sayfalar: [{ ad, yol }] }]`, sadece klasör konularda olur. Sayfa `<body data-konu="docker">` taşır ve `<script src="assets/nav.js" defer>` ile yükler. `nav.js` kök yolunu kendi `src` adresinden hesaplar. Ortak sınıflar `.r`, `.blk`, `.note`, `.warn` ve `#q` docker.html'deki anlamlarıyla `site.css`'e taşınır.
-  - Takım: 1. dalgada tester. 2. dalgada frontend (`public/assets/site.css`, `public/assets/nav.js`, `public/assets/sablon.html`), ardından lider `public/docker.html`'i ortak dosyalara bağlar. Son olarak `ecc:code-reviewer`.
+  - Sözleşme:
+    - `public/assets/nav.js`: `KONULAR` dizisi, her öğe `{ id, ad, yol, kategoriler? }`; `yol` köke göre (`docker.html`); `kategoriler` = `[{ ad, sayfalar: [{ ad, yol }] }]`, sadece klasör konularda. Dizide sadece var olan sayfalar bulunur (şimdilik `docker`). Kök yolunu kendi `src` adresinden hesaplar.
+    - `nav.js`, `<body>`'nin en başına `<nav class="site-nav" aria-label="Konular">` ekler: ilk link ana sayfaya (`class="site-home"`), sonra her konu için `<a data-id="<id>">`. `body[data-konu]` ile aynı `data-id`'li link `aria-current="page"` taşır.
+    - `public/assets/sayfa.js`: sayfa içi arama (`#q`, `#msg`), Kopyala düğmeleri (`.r` satırlarına ve `.blk .bh` başlıklarına `button.cp` ekler; tıklanınca metni panoya kopyalar ve düğme metni `Kopyalandı` olur), sol menüde bölüm takibi (`.wrap > nav a`, `aria-current`), `.stack` tablo etiketleri, `/` kısayolu.
+    - `public/assets/site.css`: docker.html'deki ortak stiller (renk değişkenleri, gövde, `header .bar`, `#q`, `.hero`, `.wrap` ve sol menü, `section`, `.r`, `.cp`, `.blk`, `.note`, `.warn`, `dl.terms`, `figure` ve `.fig` SVG sınıfları, `.it`, `table` ve `.stack`, `.links`, `footer`, `body.searching` kuralları) ve yeni `.site-nav`. Sayfaya özel kalanlar: `.anat`, `.layers`, `.upd`, `ol.steps` ve hero çizimi.
+    - Sayfa yükleme: `<link rel="stylesheet" href="assets/site.css">`, gövdenin sonunda `<script src="assets/nav.js" defer>` ve `<script src="assets/sayfa.js" defer>`.
+    - `public/assets/sablon.html`: yeni konu sayfası şablonu (meta etiketleri, header ve arama, kısa hero, sol menü, iki örnek bölüm, `.r` satırı, `.blk` kutusu, `.note.warn`, kaynaklar, footer). html-validate'ten geçer.
+  - Takım: 1. dalgada tester. 2. dalgada frontend (`public/assets/site.css`, `public/assets/nav.js`, `public/assets/sablon.html`), ardından lider `public/docker.html`'i ortak dosyalara bağlar. Tester ve frontend aynı anda çalışabilir: docker.html bağlanana kadar testler zaten başarısız. Son olarak `ecc:code-reviewer`.
   - Kontrol: docker.html 3 genişlikte, açık ve koyu temada tarayıcıda incelenir.
 - [ ] 3. Ana sayfa ve SEO temeli
   - Önce yazılacak test: `public/index.html` konu kartlarını listeliyor ve her kart var olan bir sayfaya gidiyor; `sitemap.xml` içindeki her adres 200 dönüyor; `404.html` açılıyor.
@@ -54,4 +60,5 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 |---|---|---|
 | 2026-12-16 | Docker sayfası | Ayrı bir oturumda yazıldı, `docker.html` olarak yayında |
 | 2026-12-16 | Proje çalışma düzeni | AGENTS.md, CLAUDE.md, docs/ ve takım kuruldu |
-| 2026-12-16 | 1. public/, test ve yayın iskeleti | Testler yeşil, kanca açık. Actions yayını kullanıcı push edene kadar denenmedi. |
+| 2026-12-16 | 1. public/, test ve yayın iskeleti | Testler yeşil, kanca açık, Actions yayını çalıştı. Alan adı Pages ayarından yeniden girildi. |
+| 2026-12-16 | 2. Ortak menü, stil, şablon | Üst menüdeki site adı linki `index.html`'e gidiyor, ana sayfa 3. adıma kadar 404. Şablon `noindex` taşıyor. |

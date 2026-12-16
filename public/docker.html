@@ -8,85 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#ececea);--mut:light-dark(#5c5c58,#a3a39e);--pl:light-dark(#d8d8d4,#2e2e2c);--code:light-dark(#f2f2ef,#242422);--line:light-dark(#d8d8d4,#3a3a37);--y:#ffe600;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font-family:var(--mono);font-size:14px}
-html{scroll-padding-top:84px;scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-a{color:inherit;text-underline-offset:3px}
-:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.bar{max-width:1240px;margin:auto;padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.brand{font-weight:700;font-size:18px;text-decoration:none;white-space:nowrap}
-.srch{flex:1 1 260px;display:flex;gap:10px;align-items:center}
-#q{flex:1;font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0}
-#q:focus{outline:none;box-shadow:0 0 0 4px var(--y)}
-#msg{font-size:14px;color:var(--mut);white-space:nowrap}
-
-.hero{background:var(--pl)}
-.hero>div{max-width:1240px;margin:auto;padding:40px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px;align-items:center}
-h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 16px;font-weight:700}
-.hero p{font-size:18px;max-width:34ch;margin:0 0 12px}
-.hero svg{width:100%;height:auto;display:block}
 .hero .tip{font-size:15px;color:var(--mut)}
 svg.defs{position:absolute}
-@media(max-width:760px){.hero>div{grid-template-columns:minmax(0,1fr);padding:28px 20px}}
-
-.wrap{max-width:1240px;margin:auto;padding:0 20px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
-nav{position:sticky;top:84px;align-self:start;padding:28px 0;max-height:calc(100vh - 84px);overflow-y:auto}
-nav a{display:block;padding:6px 10px;text-decoration:none;color:var(--mut);border-left:3px solid transparent}
-nav a:hover{color:var(--ink)}
-nav a[aria-current]{color:#111;background:var(--y);border-left-color:#111;font-weight:500}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}nav{position:static;display:flex;gap:4px;overflow-x:auto;max-height:none;padding:12px 0;border-bottom:1px solid var(--line)}nav a{flex:none;border-left:0;border-bottom:3px solid transparent;min-height:44px;display:flex;align-items:center}}
-
-main{padding:12px 0 60px;max-width:880px}
-section{padding:36px 0 12px;border-bottom:1px solid var(--line)}
-h2{font-size:32px;line-height:1.1;margin:0 0 12px}
-h3{font-size:19px;margin:28px 0 8px}
-p{max-width:70ch}
-.lead{font-size:18px;color:var(--mut);margin-top:0}
-
-.r{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:6px 18px;align-items:center;margin:0;padding:8px 0;border-top:1px solid var(--line);max-width:none}
-.r code{background:var(--code);padding:6px 10px;justify-self:start}
-.r span{color:var(--mut);font-size:15px}
-@media(max-width:640px){.r{grid-template-columns:minmax(0,1fr) auto}.r span{grid-column:1/-1;grid-row:2}}
-.cp{font:500 14px "Hanken Grotesk",sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.cp:hover{border-color:var(--ink)}
-
-.blk{margin:16px 0;border:1px solid var(--line)}
-.bh{display:flex;justify-content:space-between;align-items:center;padding:0 0 0 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mut)}
-.bh .cp{border:0;border-left:1px solid var(--line)}
-.blk pre{margin:0;padding:14px 16px;background:var(--code);font:14px/1.6 var(--mono)}
-.blk pre .c{color:var(--mut)}
-
-.note{border-left:4px solid var(--ink);background:var(--code);padding:12px 16px;margin:16px 0;max-width:70ch}
-.warn{border-left-color:#d93a1e}
-.note p{margin:0}
-
-dl.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
-dl.terms div{background:var(--bg);padding:14px 16px}
-dt{font-weight:700;font-size:18px}dd{margin:4px 0 0;color:var(--mut)}
-
-figure{margin:20px 0;overflow-x:auto;border:1px solid var(--line);padding:16px}
-figure svg{width:100%;min-width:560px;height:auto;display:block}
-figcaption{font-size:14px;color:var(--mut);margin-top:8px}
-.fig text{fill:var(--ink);font:500 15px "Hanken Grotesk",sans-serif}
-.fig .t{font-weight:700;font-size:17px}
-.fig .m{fill:var(--mut);font-size:13px}
-.fig .c{font:600 13px var(--mono)}
-.fig .dk{fill:#111}
-.fig .b{fill:var(--bg);stroke:var(--ink);stroke-width:2}
-.fig .y{fill:var(--y);stroke:#111;stroke-width:2}
-.fig .p{fill:var(--pl);stroke:var(--ink);stroke-width:2}
-.fig .d{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 5}
-.fig .ln{fill:none;stroke:var(--ink);stroke-width:2;marker-end:url(#ah)}
-#ah path{fill:var(--ink)}
-
 .anat{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
 .anat span{display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--ink);padding-top:6px}
 .anat span:last-child{border-top-color:var(--y)}
@@ -111,28 +36,11 @@ ol.steps{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-colu
 ol.steps li{counter-increment:s;background:#111;color:#fff;padding:12px 14px;position:relative}
 ol.steps li::before{content:counter(s);display:block;font-size:28px;font-weight:700;color:var(--y);line-height:1}
 ol.steps code{color:var(--y);font-size:13px}
-
-.it{border-top:1px solid var(--line);padding:4px 0 8px}
-.it h3{margin:12px 0 4px;font-family:var(--mono);font-size:15px}
-.it p{margin:0;color:var(--mut)}
-
-table{border-collapse:collapse;width:100%;margin:16px 0}
-th,td{text-align:left;padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}
-th{font-size:14px;color:var(--mut);font-weight:500}
-td:first-child{width:45%}
-
-.links{padding-left:20px}.links li{margin:6px 0}
-footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
-footer div{max-width:1240px;margin:auto;padding:20px}
-
-body.searching main section:not(:has(:is(.r,.blk,.it):not([hidden]))){display:none}
 body.searching main :is(.lead,p:not(.r,.it p),figure,.note,dl,.anat,.layers,ol,h3:not(.it h3),table,ul){display:none}
 body.searching .upd{margin:0;padding:36px 0 12px;background:none;color:inherit}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;width:auto}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
-<body>
+<body data-konu="docker">
 <svg class="defs" width="0" height="0" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs></svg>
 
 <header>
@@ -558,50 +466,7 @@ docker compose up -d</code></pre></div>
 
 <footer><div>docker · cep rehberi. Kişisel kullanım için hazırlandı.</div></footer>
 
-<script>
-{
-  const q = document.getElementById('q'), msg = document.getElementById('msg');
-  const mk = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cp'; b.textContent = 'Kopyala'; return b; };
-  for (const r of document.querySelectorAll('.r')) { const b = mk(); b.setAttribute('aria-label', 'Kopyala: ' + r.querySelector('code').textContent); r.append(b); }
-  for (const k of document.querySelectorAll('.blk .bh')) k.append(mk());
-
-  const copy = async t => {
-    try { await navigator.clipboard.writeText(t); return true; }
-    catch { // file:// açılışında clipboard API engellenirse eski yol
-      const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select();
-      let ok = false; try { ok = document.execCommand('copy'); } catch {} a.remove(); return ok;
-    }
-  };
-  document.addEventListener('click', async e => {
-    const b = e.target.closest('.cp'); if (!b) return;
-    const src = b.closest('.r') ? b.closest('.r').querySelector('code') : b.closest('.blk').querySelector('pre');
-    b.textContent = await copy(src.textContent) ? 'Kopyalandı' : 'Kopyalanamadı';
-    setTimeout(() => b.textContent = 'Kopyala', 1500);
-  });
-
-  const items = [...document.querySelectorAll('main :is(.r,.blk,.it)')];
-  const low = s => s.toLocaleLowerCase('tr');
-  const run = () => {
-    const v = low(q.value.trim());
-    document.body.classList.toggle('searching', !!v);
-    let n = 0;
-    for (const it of items) { const m = !v || low(it.textContent).includes(v); it.hidden = !m; if (m) n++; }
-    msg.textContent = v ? (n ? n + ' sonuç' : 'Sonuç yok') : '';
-    if (v) scrollTo({top: document.querySelector('.wrap').offsetTop - 60});
-  };
-  q.addEventListener('input', run);
-  q.addEventListener('keydown', e => { if (e.key === 'Escape') { q.value = ''; run(); } });
-  document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
-
-  const links = new Map([...document.querySelectorAll('nav a')].map(a => [a.hash.slice(1), a]));
-  const spy = new IntersectionObserver(es => {
-    for (const e of es) if (e.isIntersecting) {
-      for (const a of links.values()) a.removeAttribute('aria-current');
-      const a = links.get(e.target.id); if (a) { a.setAttribute('aria-current', 'true'); if (innerWidth <= 900) a.scrollIntoView({block: 'nearest', inline: 'nearest'}); }
-    }
-  }, {rootMargin: '-30% 0px -60% 0px'});
-  for (const s of document.querySelectorAll('main section')) spy.observe(s);
-}
-</script>
+<script src="assets/nav.js" defer></script>
+<script src="assets/sayfa.js" defer></script>
 </body>
 </html>
