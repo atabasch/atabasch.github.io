@@ -1,0 +1,12 @@
+# GitHub Pages (Jekyll) bu dosyaları siteye koymaz; proje notları yayınlanmasın.
+exclude:
+  - docs
+  - tests
+  - CLAUDE.md
+  - AGENTS.md
+  - README.md
+  - package.json
+  - package-lock.json
+  - node_modules
+  - .claude
+  - .githooks

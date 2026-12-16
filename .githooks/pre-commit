@@ -1,0 +1,7 @@
+#!/bin/sh
+# Testler gecmeden commit atilmaz; boylece her commit donulebilecek saglam bir noktadir.
+# Not: her commit'te tum testler calisir; sure 1 dakikayi gecerse yalnizca hizli testlere daralt.
+npm test || {
+  echo "Testler gecmedi, commit durduruldu. Once testleri duzelt." >&2
+  exit 1
+}

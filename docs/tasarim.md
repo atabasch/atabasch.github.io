@@ -1,0 +1,62 @@
+# note.atabasch.com — Tasarım
+
+Onay: 2026-12-16, kullanıcı onayladı
+
+## Ne yapıyoruz
+note.atabasch.com adresinde, GitHub Pages üzerinde yayınlanan Türkçe bir yardım ve kopya kağıdı sitesi. Üstteki menüden bir konu seçilir (Docker, Git, Debian…) ve o konunun sade cümleli, komut odaklı yardım sayfası açılır. W3Schools'taki gibi üstte konular, solda o konunun bölümleri yer alır. Unutulan komutu birkaç saniyede bulmak için yapılıyor.
+
+## Kim kullanacak
+- Site sahibi: unuttuğu komutu hızla bulup kopyalamak istiyor.
+- Herkese açık ziyaretçiler: Google'dan gelip Türkçe ve adım adım bir kurulum ya da komut arıyor.
+
+## İlk sürümde olacaklar
+- Ziyaretçi note.atabasch.com'u açınca konuların kartlar halinde listelendiği bir ana sayfa görür.
+- Her sayfanın üstünde aynı konu menüsü bulunur ve bulunulan konu işaretlidir. Telefonda menü yana kaydırılır.
+- Docker sayfası (mevcut docker.html) ortak menü ve ortak stile taşınmış halde çalışır, adresi değişmez.
+- Git ve GitHub sayfası: kurulum, ilk ayarlar, günlük iş akışı, dallar, uzak repo, geri alma ve GitHub kullanımı.
+- Debian bölümü: her kurulum ayrı bir sayfa olur. Solda kategorili bir menü bulunur:
+  - Web sunucusu: nginx, apache
+  - Veritabanı: mysql, mariadb, postgresql, mongodb
+  - Programlama dili: php, python, nodejs
+  - Yardımcı paketler: docker, git, rar
+- Dokploy sayfası: Debian ve Ubuntu'da kurulum ve temel kullanım (proje, uygulama, alan adı, veritabanı, yedek).
+- Cloudflare sayfası: DNS, proxy/CDN, SSL/HTTPS modları, önbellek, yönlendirme kuralları ve R2 (S3 alternatifi).
+- Her konu sayfasında sayfa içi arama, her komutun yanında Kopyala düğmesi ve gerekirse basit SVG şemalar bulunur.
+- Her sayfada Google için başlık, açıklama ve paylaşım etiketleri olur. Sitede `sitemap.xml` ve `robots.txt` bulunur.
+- Sayfalar açık ve koyu temada okunur, 375, 768 ve 1280 piksel genişlikte düzgün görünür.
+
+## Şimdilik yapılmayacaklar
+- Bütün sitede tek kutudan arama (her sayfanın kendi araması var)
+- İngilizce ya da başka bir dil
+- Yorum, üyelik, ziyaretçi sayacı, analiz ya da çerez kullanan herhangi bir şey
+- Vue, Alpine, React ya da derleme (build) gerektiren bir araç
+- Yapay zekâyla üretilmiş fotoğraf (Canva kredisi varsa kapak görseli olarak ileride eklenebilir)
+
+## Kararlar
+
+| Konu | Karar | Neden | Kimin kararı |
+|---|---|---|---|
+| Teknoloji | Düz HTML, CSS ve JS. Ortak dosyalar: `assets/site.css`, `assets/nav.js` | Derleme yok, GitHub Pages doğrudan yayınlar | Claude'un kararı |
+| Menü | Konu listesi `nav.js` içinde tek bir dizide tutulur. Menüyü her sayfaya bu dosya ekler. | Yeni konu eklemek tek satır sürer | Claude'un kararı |
+| Sayfa yapısı | Küçük konular kökte tek sayfa olur (`docker.html`, `git.html`). Büyük konular klasör olur (`debian/nginx.html`). | Sayfalar kısa kalır, her kurulum Google'da ayrı bulunur | Kullanıcı |
+| Adresler | `docker.html` adresi korunur | Yayındaki link bozulmasın | Claude'un kararı |
+| Yollar | Ortak dosyalara göreli yolla bağlanılır (`assets/…`, `../assets/…`) | Yerel sunucuda ve yayında aynı çalışır | Claude'un kararı |
+| Jekyll | `_config.yml` içinde `docs/`, `tests/`, `CLAUDE.md`, `AGENTS.md`, `package*.json`, `node_modules` yayından hariç tutulur | Proje notları sitede yayınlanmasın | Claude'un kararı |
+| Görseller | Şemalar sayfanın içine SVG olarak çizilir | Net görünür, ek dosya ve para gerektirmez | Claude'un kararı |
+| Görünüm | Docker sayfasının stili korunur: beyaz zemin, siyah yazı, beton gri alanlar ve sarı (#ffe600) vurgu, yazı tipleri Hanken Grotesk ve JetBrains Mono | Kullanıcı bu görünümü beğendi | Claude'un kararı |
+| Test | `npm test`: html-validate ile HTML denetimi ve Playwright ile tarayıcıda menü, arama, kopyalama ve telefon genişliği kontrolü | Düz HTML'de en çok bozulan şey menü ve görünüm | Claude'un kararı |
+| Takım | Lider: ana oturum (Fable). Üyeler (Sonnet): frontend, tester, içerik doğrulayıcı (sadece okur) | Kullanıcı tam takım istedi | Kullanıcı |
+| Sahiplik | Lider: içerik sayfaları (`*.html` kökte, `debian/`), `docs/`, kök ayar dosyaları. Frontend: `assets/`, `index.html`. Tester: `tests/`. Doğrulayıcı hiçbir dosyaya yazmaz. | İki üye aynı dosyaya yazmasın | Claude'un kararı |
+| Yayın | `master` dalına push edilince GitHub Pages yayınlar. Push'u kullanıcı yapar. | Mevcut düzen | Kullanıcı |
+
+## Kısıtlar
+- Sunucu yok, sadece statik dosyalar. Veritabanı ya da form işleme yapılamaz.
+- Alan adı note.atabasch.com (CNAME dosyası). CNAME silinirse alan adı bağlantısı kopar.
+
+## Riskler
+- Yanlış ya da eskimiş kurulum komutu. İlk işareti: komut Debian'ın güncel sürümünde hata verir. Önlem: her sayfayı içerik doğrulayıcı resmi belgelerle karşılaştırır ve sayfada hangi sürüm için yazıldığı belirtilir.
+- Ortak menü JS'e bağlı olduğu için JS hata verirse menü kaybolur. Önlem: sayfa içeriği menü olmadan da okunur, ayrıca Playwright testi var.
+
+## Açık sorular
+- Debian sayfaları hangi sürüm için yazılsın: Debian 13 (trixie) mi, 12 (bookworm) mu? Debian sayfalarından önce cevaplanmalı.
+- Dokploy ve Cloudflare'de senin kullandığın özel bir senaryo var mı? Bu sayfalardan önce cevaplanmalı.
