@@ -17,11 +17,11 @@ Bu listede olmayan bir kütüphane, framework (Vue, Alpine gibi) ya da servis ek
 
 | İş | Komut | Durum |
 |---|---|---|
-| Kurulum | `npm install`, `npx playwright install chromium`, ardından `git config core.hooksPath .githooks` | Denenemedi: `package.json` planın 1. adımında oluşturulacak |
-| Çalıştır | `python -m http.server 8000 -d public` | Denenemedi: `public/` klasörü 1. adımda oluşturulacak (kökten çalıştırma denendi, `docker.html` açıldı) |
-| Testlerin hepsi | `npm test` | Denenemedi: 1. adımda kurulacak |
-| Tek test dosyası | `npx playwright test -c tests tests/<ad>.spec.js` | Denenemedi: 1. adımda kurulacak |
-| HTML denetimi | `npx html-validate "public/**/*.html"` | Denenemedi: 1. adımda kurulacak |
+| Kurulum | `npm install`, `npx playwright install chromium`, ardından `git config core.hooksPath .githooks` | Denendi |
+| Çalıştır | `python -m http.server 8000 -d public` | Denendi: `/docker.html` açıldı |
+| Testlerin hepsi | `npm test` | Denendi: HTML denetimi temiz, 3 test geçti |
+| Tek test dosyası | `npx playwright test -c tests tests/<ad>.spec.js` | Denendi |
+| HTML denetimi | `npx html-validate "public/**/*.html"` | Denendi |
 | Build | Yok | Gerekmiyor |
 
 ## Kontrol ortamları
@@ -53,7 +53,7 @@ Aynı sorunu iki denemede çözemediysen dur. Ne denediğini ve ne gördüğün�
 
 ## Commit ve geri dönüş
 
-- Çalışan her adımdan sonra bir commit at. Commit kancası testleri çalıştırır, testler geçmezse commit'i durdurur. Kancayı atlatma (`--no-verify` kullanma). Kanca planın 1. adımı bitince açılır. Daha önce açma, çünkü test komutu henüz yok ve hiçbir commit atılamaz.
+- Çalışan her adımdan sonra bir commit at. Commit kancası testleri çalıştırır, testler geçmezse commit'i durdurur. Kancayı atlatma (`--no-verify` kullanma). Kanca açık (`git config core.hooksPath .githooks`). Yeni bir bilgisayarda kurulumdan sonra bu komut bir kez çalıştırılır.
 - Bir commit bir adımdır. Mesaj ne değiştiğini söyler, örnek: `feat: git sayfası eklendi`.
 - Ortak dosyalarda büyük bir değişikliğe başlamadan önce çalışma alanı temiz olsun.
 - Geri dönmek gerekirse hangi commit'e dönüleceğini ve nelerin kaybolacağını söyle, onay al, sonra geri al.

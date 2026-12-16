@@ -3,13 +3,13 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**1. `public/` klasörü, test ve yayın iskeleti.** Site `public/` klasöründen GitHub Actions ile yayınlansın, `npm test` çalışsın, commit kancası açılsın.
+**2. Ortak menü, stil ve sayfa şablonu.** Üst konu menüsü ve ortak stil `public/assets/` içine taşınsın, Docker sayfası bunlara bağlansın.
 
 ## Adımlar
 
 Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, hangi commit olduğu `git log` içinde görülür.
 
-- [ ] 1. `public/` klasörü, test ve yayın iskeleti
+- [x] 1. `public/` klasörü, test ve yayın iskeleti
   - **Kullanıcı, push'tan önce:** GitHub'da Settings → Pages → Build and deployment → Source: "GitHub Actions" seçer. Custom domain kutusunda `note.atabasch.com` yazdığını kontrol eder. Bu yapılmadan push edilirse `public/` içindeki sayfalar açılmaz.
   - Lider: `git mv docker.html public/docker.html`, `git mv CNAME public/CNAME`, `_config.yml` silinir (Actions ile Jekyll çalışmaz, gerek kalmadı).
   - Lider: `package.json` (devDependencies: `html-validate`, `@playwright/test`; `test` betiği önce `html-validate "public/**/*.html"`, sonra `playwright test -c tests`), `.htmlvalidate.json`, `.gitignore` dosyasına `node_modules/`, `test-results/`, `playwright-report/` satırları.
@@ -54,3 +54,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 |---|---|---|
 | 2026-12-16 | Docker sayfası | Ayrı bir oturumda yazıldı, `docker.html` olarak yayında |
 | 2026-12-16 | Proje çalışma düzeni | AGENTS.md, CLAUDE.md, docs/ ve takım kuruldu |
+| 2026-12-16 | 1. public/, test ve yayın iskeleti | Testler yeşil, kanca açık. Actions yayını kullanıcı push edene kadar denenmedi. |
