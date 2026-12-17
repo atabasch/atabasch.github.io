@@ -3,7 +3,13 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**19. Son kontrol**: bütün sayfalar 375, 768 ve 1280 pikselde, açık ve koyu temada incelenir; `sitemap.xml` tam mı bakılır; kullanıcıya Google Search Console adımları yazılır.
+**Yok, plandaki adımlar bitti.** Kullanıcı Google Search Console'a sitemap'i ekler (adımlar 19. adımın altında). Yeni bir istek gelirse önce plana eklenir.
+
+## Açık kalanlar
+- `claude/eklentiler.html`: "WSL oturumlarında plugin kullanılamaz" cümlesi son turda resmi belgede bulunamadı.
+- `dokploy.html`: hosting bölümündeki compose örneği gerçek bir Dokploy'da denenmedi.
+- `cloudflare.html`: panel menü yolları belgelerden alındı, canlı panelde tek tek tıklanmadı.
+- 18. adımdaki dört sayfanın yeni açıklama cümleleri içerik doğrulayıcıdan geçmedi.
 
 ## Adımlar
 
@@ -173,9 +179,11 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 - [x] 18. Docker, Git, Dokploy ve Cloudflare sayfaları yeni düzende
   - Docker: kurulum, kendi image'ını Docker Hub'a gönderme, Dockerfile'dan image ve Compose ile başlatma numaralı adımlarla; giriş paragrafı Docker'ın ne olduğunu anlatıyor. Git: kurulum, ilk ayarlar, günlük kayıt döngüsü, dal açıp birleştirme, ilk kez GitHub'a gönderme, SSH anahtarı ve pull request adımlı. Dokploy: kurulum, uygulama açma, Laravel, otomatik deploy, alan adı, veritabanı, Compose ve S3 yedek adımlı. Cloudflare: alan adını ekleme, www yönlendirmesi, Tunnel, R2 ve e-posta yönlendirme adımlı.
   - Komutlar değişmedi, yeni bilgi az; içerik doğrulayıcı bu adımda çalıştırılmadı.
-- [ ] 19. Son kontrol
-  - Bütün sayfalar 3 genişlikte, açık ve koyu temada incelenir. `sitemap.xml` tam mı diye bakılır.
-  - Kullanıcıya Google Search Console'a sitemap ekleme adımları yazılır (bunu kullanıcı yapar).
+- [x] 19. Son kontrol
+  - Playwright taraması: 20 sayfa, 375/768/1280 piksel, açık ve koyu tema (120 kombinasyon). Yatay taşma, konsol hatası, yerel 4xx, kırık iç link ve olmayan `#` hedefi yok (587 link).
+  - Kalıcı test eklendi: `tests/linkler.spec.js` sitemap'teki her sayfanın iç linklerini ve `#` hedeflerini dener. Bilerek bozulan link ile kırmızı görüldü.
+  - Sitemap'te 20 adres, sitedeki sayfalarla birebir aynı. Bugün değişen sayfaların `lastmod` tarihi 2026-12-17 yapıldı. Yayında 404 sayfası 404 ve `noindex` dönüyor, `robots.txt` ve `sitemap.xml` açılıyor.
+  - Google Search Console'a sitemap ekleme adımları kullanıcıya yazıldı (bunu kullanıcı yapar).
 
 6 ve 9–14. adımların her biri için (Debian sayfaları `public/debian/` içine yazılır): sayfa `public/assets/sablon.html`'den başlar; Debian sayfasında `<body data-konu="debian">` ve `.wrap` içinde boş `<nav class="kat" aria-label="Debian kurulumları"></nav>` bulunur. nav.js içinde o sayfaya `yol` verilir (Debian) ya da konu eklenir (frontend), `public/debian/index.html` listesinde sayfa adı linke çevrilir (lider), index kartı (frontend) ve sitemap (lider) güncellenir; icerik-dogrulayici kontrol eder; tarayıcıda sayfa içi arama ve Kopyala denenir.
 
@@ -203,3 +211,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-17 | 16. Kalan Debian sayfaları yeni düzende | 11 sayfa numaralı adımlarla. Doğrulayıcı MongoDB 9.0'ın Debian 12'yi resmi desteklemediğini buldu, sayfaya not eklendi. |
 | 2026-12-17 | 17. Claude Code sayfaları yeni dille | Kullanıcının Hazırlık örneği esas alındı. Doğrulayıcı `/rewind` uyarısında ve plugin kurulumunda düzeltme buldu, uygulandı. |
 | 2026-12-17 | 18. Docker, Git, Dokploy, Cloudflare yeni düzende | Bütün içerik sayfaları artık numaralı adımlı. Test `ADIMLI` listesi 17 sayfayı kapsıyor. |
+| 2026-12-17 | 19. Son kontrol | Bütün sayfalar temiz çıktı. Link testi eklendi, sitemap tarihleri güncellendi. |
