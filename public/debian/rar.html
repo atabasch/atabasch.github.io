@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAR açma ve oluşturma, Debian 13 ve 12 · cep rehberi</title>
+<meta name="description" content="Debian 13 ve 12'de RAR dosyası açma ve oluşturma: non-free deposunu açmak, unrar ve rar komutları, açık kaynak seçenekler unar ve 7zip. Türkçe, adım adım.">
+<link rel="canonical" href="https://note.atabasch.com/debian/rar.html">
+<meta property="og:title" content="RAR açma ve oluşturma, Debian 13 ve 12 · cep rehberi">
+<meta property="og:description" content="Debian 13 ve 12'de RAR dosyası açma ve oluşturma: non-free deposunu açmak, unrar ve rar komutları, açık kaynak seçenekler unar ve 7zip. Türkçe, adım adım.">
+<meta property="og:url" content="https://note.atabasch.com/debian/rar.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem('tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.surum{font-size:15px;color:var(--mut)}
+</style>
+</head>
+<body data-konu="debian">
+
+<header>
+  <div class="bar">
+    <a class="brand" href="#top">rar kurulumu · cep rehberi</a>
+    <div class="srch">
+      <input id="q" type="search" placeholder="Komut ara: unrar, non-free, 7z…" aria-label="Komutlarda ara" autocomplete="off">
+      <span id="msg" aria-live="polite"></span>
+    </div>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div>
+    <div>
+      <h1>rar kurulumu · cep rehberi</h1>
+      <p>RAR, birçok dosyayı sıkıştırıp tek bir <code>.rar</code> dosyasında toplayan bir arşiv biçimidir. Debian'da RAR açan program (unrar) ücretsizdir, oluşturan program (rar) ise 40 gün sonra lisans ister. İkisi de açık kaynak değildir, bu yüzden önce <code>non-free</code> deposunu açmak gerekir.</p>
+      <p class="surum">Debian 13 (trixie) ve Debian 12 (bookworm) için yazıldı. Son kontrol: 2026-12-17.</p>
+    </div>
+    <svg viewBox="0 0 800 340" role="img" aria-label="Terminalde sudo apt install unrar ve unrar x arsiv.rar komutları, yanında unrar için açar, rar için oluşturur etiketleri">
+      <rect width="800" height="340" fill="#efeee9"/>
+      <rect x="60" y="50" width="460" height="240" rx="10" fill="#111"/>
+      <rect x="60" y="50" width="460" height="40" rx="10" fill="#333"/>
+      <g fill="#d8d8d4"><circle cx="90" cy="70" r="7"/><circle cx="114" cy="70" r="7"/><circle cx="138" cy="70" r="7"/></g>
+      <g font-family="JetBrains Mono,monospace" font-size="21" font-weight="600">
+        <text x="85" y="140" fill="#ffe600">$ sudo apt install unrar</text>
+        <text x="85" y="185" fill="#ffe600">$ unrar x arsiv.rar</text>
+        <text x="85" y="230" fill="#d8d8d4">All OK</text>
+      </g>
+      <g stroke="#111" stroke-width="4">
+        <rect x="560" y="90" width="190" height="70" rx="8" fill="#ffe600"/>
+        <rect x="560" y="190" width="190" height="70" rx="8" fill="#fff"/>
+      </g>
+      <g font-family="JetBrains Mono,monospace" font-size="22" font-weight="600" fill="#111">
+        <text x="580" y="122">unrar</text><text x="580" y="148" font-size="17">açar</text>
+        <text x="580" y="222">rar</text><text x="580" y="248" font-size="17">oluşturur</text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<div class="wrap">
+<nav class="kat" aria-label="Debian kurulumları"></nav>
+
+<main>
+
+<section id="kavramlar">
+  <h2>Temel kavramlar</h2>
+  <p class="lead">Sayfadaki komutlar bu altı kelimeyi kullanır.</p>
+  <dl class="terms">
+    <div><dt>Arşiv</dt><dd>Birçok dosyayı ve klasörü sıkıştırarak tek dosyada toplayan dosya. <code>.zip</code>, <code>.rar</code>, <code>.7z</code> ve <code>.tar.gz</code> en bilinenleridir.</dd></div>
+    <div><dt>unrar</dt><dd>RAR dosyalarını açan (içindekileri çıkaran) program. Ücretsizdir.</dd></div>
+    <div><dt>rar</dt><dd>RAR dosyası oluşturan program. Ücretli bir programın deneme sürümüdür (shareware): 40 gün kullandıktan sonra lisans alınması gerekir. Sadece açmak için gerekmez.</dd></div>
+    <div><dt>Depo</dt><dd>apt'nin (Debian'ın paket yükleme aracı) paket indirdiği adres. Debian'ın deposu bölümlere ayrılır.</dd></div>
+    <div><dt>main, contrib, non-free</dt><dd>Debian deposunun bölümleri. <code>main</code> açık kaynak paketler, <code>non-free</code> açık kaynak olmayanlar, <code>contrib</code> açık kaynak olup non-free bir şeye ihtiyaç duyanlar. Varsayılanda sadece <code>main</code> ve <code>non-free-firmware</code> açıktır.</dd></div>
+    <div><dt>Açık kaynak seçenek</dt><dd><code>unar</code> <code>main</code> bölümündedir; RAR dosyasını açar ama oluşturamaz. <code>non-free</code> açmak istemezsen bunu kullan.</dd></div>
+  </dl>
+</section>
+
+<section id="nonfree">
+  <h2>non-free deposunu açmak</h2>
+  <p class="lead">Bir kez yapılır. Debian 13 ve Debian 12 depo listesini farklı dosyada tutar. Hangisinin sende olduğunu görmek için önce bak.</p>
+  <p class="r"><code>ls /etc/apt/sources.list.d/debian.sources /etc/apt/sources.list</code><span>Var olan dosyayı gösterir. Olmayan için "No such file" yazar.</span></p>
+  <h3>Debian 13: debian.sources</h3>
+  <p class="r"><code>sudo nano /etc/apt/sources.list.d/debian.sources</code><span>Depo listesini nano (basit terminal editörü) ile açar.</span></p>
+  <p>Dosyadaki her <code>Components:</code> satırının sonuna <code> contrib non-free</code> ekle. Satır şuna benzemeli:</p>
+  <div class="blk"><div class="bh"><span>/etc/apt/sources.list.d/debian.sources, düzenlenmiş satır</span></div><pre><code>Components: main non-free-firmware contrib non-free</code></pre></div>
+  <h3>Debian 12: sources.list</h3>
+  <p class="r"><code>sudo nano /etc/apt/sources.list</code><span>Depo listesini açar. 12'den 13'e yükseltilmiş sistemlerde de bu dosya kullanılıyor olabilir.</span></p>
+  <p><code>deb</code> ile başlayan her satırda <code>non-free-firmware</code> kelimesinden sonra <code> contrib non-free</code> ekle. İlk satır şuna benzemeli:</p>
+  <div class="blk"><div class="bh"><span>/etc/apt/sources.list, düzenlenmiş satır</span></div><pre><code>deb https://deb.debian.org/debian bookworm main non-free-firmware contrib non-free</code></pre></div>
+  <p>nano'da kaydetmek için Ctrl+O ve Enter, çıkmak için Ctrl+X.</p>
+  <p class="r"><code>sudo apt update</code><span>Paket listesini yeni bölümlerle yeniler. Çıktıda <code>non-free</code> geçen satırlar görünmeli.</span></p>
+  <div class="note"><p><code>non-free</code> paketleri Debian'ın güvenlik ekibinden aynı desteği almayabilir. Sadece gerçekten gereken paketi oradan kur.</p></div>
+</section>
+
+<section id="kurulum">
+  <h2>Kurulum</h2>
+  <p class="lead">Sadece RAR dosyası açacaksan <code>unrar</code> yeter. Debian 13'te unrar 7.1, Debian 12'de 6.2 kurulur.</p>
+  <p class="r"><code>sudo apt install unrar</code><span>RAR açan programı kurar.</span></p>
+  <p class="r"><code>sudo apt install rar</code><span>RAR oluşturan programı kurar. Gerekmiyorsa atla.</span></p>
+  <div class="note"><p><code>rar</code> ücretsiz değildir; 40 günlük deneme süresinden sonra RARLAB'dan lisans alınması gerekir. Sadece açmak için <code>unrar</code> ya da aşağıdaki <code>unar</code> yeter.</p></div>
+  <p class="r"><code>unrar</code><span>Sürümü ve bütün seçenekleri listeler.</span></p>
+</section>
+
+<section id="acmak">
+  <h2>RAR açmak: unrar</h2>
+  <p class="lead">Örnekte arşivin adı <code>arsiv.rar</code>. Komutlar arşivin bulunduğu klasörde çalıştırılır, <code>sudo</code> gerekmez.</p>
+  <p class="r"><code>unrar l arsiv.rar</code><span>Açmadan içindeki dosyaları listeler.</span></p>
+  <p class="r"><code>unrar x arsiv.rar</code><span>Arşivi içindeki klasör yapısıyla birlikte bu klasöre açar.</span></p>
+  <p class="r"><code>unrar x arsiv.rar /tmp/hedef/</code><span>Başka bir klasöre açar. Yolun sonundaki <code>/</code> gerekli.</span></p>
+  <p class="r"><code>unrar e arsiv.rar</code><span>Bütün dosyaları klasör yapısı olmadan, düz olarak bu klasöre çıkarır.</span></p>
+  <p class="r"><code>unrar t arsiv.rar</code><span>Arşivin bozuk olup olmadığını dener. Sonunda <code>All OK</code> yazmalı.</span></p>
+  <p class="r"><code>unrar x arsiv.part1.rar</code><span>Parçalara bölünmüş arşivi açar. Bütün parçalar aynı klasörde olmalı, ilk parçayı vermen yeter. 10 ve daha fazla parçada ad <code>arsiv.part01.rar</code> olur.</span></p>
+  <p>Arşiv şifreliyse <code>unrar</code> şifreyi kendisi sorar. Aynı adlı dosya varsa üzerine yazmadan önce sorar.</p>
+</section>
+
+<section id="olusturmak">
+  <h2>RAR oluşturmak: rar</h2>
+  <p class="lead"><code>rar</code> paketi kurulu olmalı. Paylaşacağın dosya için genelde <code>.zip</code> ya da <code>.7z</code> daha iyidir; herkes açabilir.</p>
+  <p class="r"><code>rar a arsiv.rar belgeler/</code><span>Klasörü <code>arsiv.rar</code> dosyasına ekler. Arşiv yoksa oluşturur.</span></p>
+  <p class="r"><code>rar a -hp arsiv.rar belgeler/</code><span>Şifreli arşiv oluşturur, şifreyi sorar. Dosya adları da şifrelenir, şifresiz liste bile görülmez.</span></p>
+  <p class="r"><code>rar a -v100m arsiv.rar buyuk-klasor/</code><span>Arşivi yaklaşık 100 MB'lık parçalara böler: <code>arsiv.part1.rar</code>, <code>arsiv.part2.rar</code>…</span></p>
+  <p class="r"><code>rar x arsiv.rar</code><span><code>rar</code> da açabilir, <code>unrar x</code> ile aynı işi yapar.</span></p>
+  <div class="note warn"><p>Şifreyi unutursan arşiv açılmaz, kurtarma yolu yoktur. Şifreyi ayrı bir yerde sakla.</p></div>
+</section>
+
+<section id="acik-kaynak">
+  <h2>Açık kaynak seçenekler</h2>
+  <p class="lead"><code>unar</code> ve <code>7zip</code> Debian'ın <code>main</code> bölümündedir, <code>non-free</code> açmadan kurulur. <code>tar</code> Debian'da kurulu gelir.</p>
+  <h3>unar: RAR ve çoğu arşivi açar</h3>
+  <p class="r"><code>sudo apt install unar</code><span><code>unar</code> ve <code>lsar</code> komutlarını kurar.</span></p>
+  <p class="r"><code>lsar arsiv.rar</code><span>Arşivin içindekileri listeler.</span></p>
+  <p class="r"><code>unar arsiv.rar</code><span>Arşivi açar. Birden çok dosya varsa arşiv adında bir klasör oluşturur.</span></p>
+  <h3>7zip: .7z ve .zip oluşturur ve açar</h3>
+  <p class="r"><code>sudo apt install 7zip</code><span><code>7z</code> komutunu kurar. Debian'ın bu paketi RAR açmaz.</span></p>
+  <p class="r"><code>sudo apt install 7zip-rar</code><span>Sadece Debian 13, <code>non-free</code> açık olmalı: <code>7z</code>'ye RAR açma desteği ekler.</span></p>
+  <p class="r"><code>7z a arsiv.7z belgeler/</code><span>Klasörü <code>.7z</code> arşivine sıkıştırır.</span></p>
+  <p class="r"><code>7z x arsiv.7z</code><span>Arşivi klasör yapısıyla açar. <code>.zip</code> için de çalışır.</span></p>
+  <h3>tar: Linux'un kendi arşivi</h3>
+  <p class="r"><code>tar -xzf arsiv.tar.gz</code><span><code>.tar.gz</code> dosyasını açar. <code>tar</code> Debian'da kurulu gelir.</span></p>
+  <p class="r"><code>tar -czf arsiv.tar.gz belgeler/</code><span>Klasörü <code>.tar.gz</code> arşivine sıkıştırır.</span></p>
+</section>
+
+<section id="kaldirma">
+  <h2>Kaldırma</h2>
+  <p class="lead">Açtığın dosyalar ve oluşturduğun arşivler yerinde kalır.</p>
+  <p class="r"><code>sudo apt purge unrar rar</code><span>İki programı kaldırır.</span></p>
+  <p class="r"><code>sudo apt autoremove</code><span>Artık kullanılmayan bağımlılıkları kaldırır.</span></p>
+  <p><code>non-free</code> deposunu kapatmak için depo listesine eklediğin <code> contrib non-free</code> kelimelerini sil, sonra paket listesini yenile:</p>
+  <p class="r"><code>sudo apt update</code><span>Paket listesini <code>non-free</code> olmadan yeniler.</span></p>
+</section>
+
+<section id="kaynaklar">
+  <h2>Kaynaklar</h2>
+  <ul class="links">
+    <li><a href="https://wiki.debian.org/SourcesList">Debian Wiki: depo listesi ve bölümler</a></li>
+    <li><a href="https://www.debian.org/doc/debian-policy/ch-archive.html">Debian Policy: arşiv bölümleri (main, contrib, non-free)</a></li>
+    <li><a href="https://packages.debian.org/trixie/unrar">Debian paketleri: unrar (trixie)</a></li>
+    <li><a href="https://packages.debian.org/bookworm/unrar">Debian paketleri: unrar (bookworm)</a></li>
+    <li><a href="https://packages.debian.org/trixie/rar">Debian paketleri: rar (trixie)</a></li>
+    <li><a href="https://packages.debian.org/trixie/unar">Debian paketleri: unar (trixie)</a></li>
+    <li><a href="https://packages.debian.org/trixie/7zip">Debian paketleri: 7zip (trixie)</a></li>
+    <li><a href="https://packages.debian.org/bookworm/rar">Debian paketleri: rar (bookworm)</a></li>
+    <li><a href="https://packages.debian.org/trixie/7zip-rar">Debian paketleri: 7zip-rar (trixie)</a></li>
+    <li><a href="https://packages.debian.org/bookworm/7zip">Debian paketleri: 7zip (bookworm)</a></li>
+    <li><a href="https://manpages.debian.org/trixie/unar/unar.1.en.html">unar kılavuz sayfası</a></li>
+    <li><a href="https://manpages.debian.org/trixie/unar/lsar.1.en.html">lsar kılavuz sayfası</a></li>
+    <li><a href="https://www.rarlab.com/">RARLAB: rar ve unrar (lisans ve belgeler)</a></li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<footer><div>rar kurulumu · cep rehberi. Kişisel kullanım için hazırlandı.</div></footer>
+
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/sayfa.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git kurulumu, Debian 13 ve 12 · cep rehberi</title>
+<meta name="description" content="Debian 13 ve 12'ye Git kurulumu: apt ile kurulum, ad ve e-posta ayarı, varsayılan dal, editör, GitHub için SSH anahtarı ve kaldırma. Türkçe, adım adım.">
+<link rel="canonical" href="https://note.atabasch.com/debian/git.html">
+<meta property="og:title" content="Git kurulumu, Debian 13 ve 12 · cep rehberi">
+<meta property="og:description" content="Debian 13 ve 12'ye Git kurulumu: apt ile kurulum, ad ve e-posta ayarı, varsayılan dal, editör, GitHub için SSH anahtarı ve kaldırma. Türkçe, adım adım.">
+<meta property="og:url" content="https://note.atabasch.com/debian/git.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem('tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.surum{font-size:15px;color:var(--mut)}
+</style>
+</head>
+<body data-konu="debian">
+
+<header>
+  <div class="bar">
+    <a class="brand" href="#top">git kurulumu · cep rehberi</a>
+    <div class="srch">
+      <input id="q" type="search" placeholder="Komut ara: config, ssh-keygen, clone…" aria-label="Komutlarda ara" autocomplete="off">
+      <span id="msg" aria-live="polite"></span>
+    </div>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div>
+    <div>
+      <h1>git kurulumu · cep rehberi</h1>
+      <p>Git, bir projedeki dosyaların her değişikliğini kaydeden ve istenince eski hale döndüren programdır. Sunucuda kodu GitHub'dan çekmek için de kullanılır. Bu sayfa Debian'a kurulumu ve ilk ayarları anlatır. Günlük komutlar <a href="../git.html">Git ve GitHub sayfasında</a>.</p>
+      <p class="surum">Debian 13 (trixie) ve Debian 12 (bookworm) için yazıldı. Son kontrol: 2026-12-17.</p>
+    </div>
+    <svg viewBox="0 0 800 340" role="img" aria-label="Terminalde sudo apt install git ve git --version komutları, yanında Debian 13 için Git 2.47 ve Debian 12 için Git 2.39 etiketleri">
+      <rect width="800" height="340" fill="#efeee9"/>
+      <rect x="60" y="50" width="460" height="240" rx="10" fill="#111"/>
+      <rect x="60" y="50" width="460" height="40" rx="10" fill="#333"/>
+      <g fill="#d8d8d4"><circle cx="90" cy="70" r="7"/><circle cx="114" cy="70" r="7"/><circle cx="138" cy="70" r="7"/></g>
+      <g font-family="JetBrains Mono,monospace" font-size="21" font-weight="600">
+        <text x="85" y="140" fill="#ffe600">$ sudo apt install git</text>
+        <text x="85" y="185" fill="#ffe600">$ git --version</text>
+        <text x="85" y="230" fill="#d8d8d4">git version 2.47</text>
+      </g>
+      <g stroke="#111" stroke-width="4">
+        <rect x="560" y="90" width="190" height="70" rx="8" fill="#ffe600"/>
+        <rect x="560" y="190" width="190" height="70" rx="8" fill="#fff"/>
+      </g>
+      <g font-family="JetBrains Mono,monospace" font-size="22" font-weight="600" fill="#111">
+        <text x="580" y="122">Debian 13</text><text x="580" y="148" font-size="17">git 2.47</text>
+        <text x="580" y="222">Debian 12</text><text x="580" y="248" font-size="17">git 2.39</text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<div class="wrap">
+<nav class="kat" aria-label="Debian kurulumları"></nav>
+
+<main>
+
+<section id="kavramlar">
+  <h2>Temel kavramlar</h2>
+  <p class="lead">Sayfadaki komutlar bu altı kelimeyi kullanır.</p>
+  <dl class="terms">
+    <div><dt>Repo</dt><dd>Git'in takip ettiği proje klasörü. Dosyaların bütün geçmişi içindeki gizli <code>.git</code> klasöründe durur.</dd></div>
+    <div><dt>Commit</dt><dd>Projenin bir anının kaydı: hangi dosyada ne değişti, kim değiştirdi, ne zaman. Her commit'te adın ve e-postan yazar.</dd></div>
+    <div><dt>Dal (branch)</dt><dd>Aynı projede ayrı bir çalışma hattı. Yeni repo bir dalla başlar, adı genellikle <code>main</code>'dir.</dd></div>
+    <div><dt>GitHub</dt><dd>Repoları internette saklayan ve paylaşan site. Git'in kendisi değildir; Git ile oraya gönderilir (push) ve oradan çekilir (pull).</dd></div>
+    <div><dt>SSH anahtarı</dt><dd>Şifre yerine kullanılan bir dosya çifti. Özel anahtar sunucuda kalır, açık anahtar GitHub'a eklenir; GitHub seni bununla tanır.</dd></div>
+    <div><dt>Global ayar</dt><dd><code>--global</code> ile yazılan ayar, o kullanıcının bütün repolarında geçerlidir ve <code>~/.gitconfig</code> dosyasında durur.</dd></div>
+  </dl>
+</section>
+
+<section id="kurulum">
+  <h2>Kurulum</h2>
+  <p class="lead">Git, Debian'ın kendi deposunda var. Ek depo gerekmez. Debian 13'te 2.47, Debian 12'de 2.39 kurulur; ikisi de bu sayfadaki her komutu destekler.</p>
+  <p class="r"><code>sudo apt update</code><span>Paket listesini yeniler.</span></p>
+  <p class="r"><code>sudo apt install git</code><span>Git'i kurar.</span></p>
+  <p class="r"><code>git --version</code><span>Kurulu sürümü yazar.</span></p>
+  <p>Güvenlik güncellemeleri <code>sudo apt upgrade</code> ile gelir.</p>
+</section>
+
+<section id="ayarlar">
+  <h2>İlk ayarlar</h2>
+  <p class="lead">Bir kez yapılır. Komutlar <code>sudo</code> olmadan, Git'i kullanacak kullanıcıyla çalıştırılır. Ad ve e-posta her commit'e yazılır, GitHub'daki e-postanla aynı olursa commit'ler hesabına bağlanır.</p>
+  <p class="r"><code>git config --global user.name "Ad Soyad"</code><span>Commit'lerde görünecek adı ayarlar.</span></p>
+  <p class="r"><code>git config --global user.email ad@ornek.com</code><span>Commit'lerde görünecek e-postayı ayarlar.</span></p>
+  <p class="r"><code>git config --global init.defaultBranch main</code><span>Yeni repoların ilk dalı <code>master</code> yerine <code>main</code> olsun. GitHub da <code>main</code> kullanır.</span></p>
+  <p class="r"><code>git config --global core.editor nano</code><span>Git'in mesaj yazdırırken açacağı editörü nano (basit terminal editörü) yapar.</span></p>
+  <p class="r"><code>git config --global pull.rebase false</code><span><code>git pull</code>'un iki taraftaki değişiklikleri birleştirme (merge) ile almasını sağlar, her seferindeki uyarıyı kapatır.</span></p>
+  <p class="r"><code>git config --list --show-origin</code><span>Bütün ayarları ve hangi dosyada yazdıklarını listeler.</span></p>
+  <p class="r"><code>git config user.email</code><span>Tek bir ayarın değerini yazar.</span></p>
+</section>
+
+<section id="ssh">
+  <h2>GitHub için SSH anahtarı</h2>
+  <p class="lead">Sunucudan GitHub'daki bir repoyu şifresiz çekmek (pull) ve göndermek (push) için. Anahtar, komutu çalıştıran kullanıcının <code>~/.ssh</code> klasörüne yazılır.</p>
+  <p class="r"><code>ssh-keygen -t ecdsa -b 384 -C "ad@ornek.com"</code><span>Yeni anahtar çifti üretir. GitHub'ın belgesi bugün bu türü gösteriyor. Dosya yerini Enter ile kabul et, istersen anahtara şifre ver.</span></p>
+  <p class="r"><code>cat ~/.ssh/id_ecdsa.pub</code><span>Açık anahtarı yazar. Çıktının tamamını kopyala.</span></p>
+  <p>GitHub'da Settings → SSH and GPG keys → New SSH key yoluna git. Title kutusuna anahtarı tanıyacağın bir ad yaz (örnek: <code>sunucu</code>), türü Authentication Key bırak, kopyaladığın satırı Key kutusuna yapıştır ve kaydet.</p>
+  <p class="r"><code>ssh -T git@github.com</code><span>Bağlantıyı dener. İlk seferde sunucunun parmak izini sorar, <code>yes</code> yaz. <code>Hi kullanici!</code> ile başlayan cevap başarı demektir.</span></p>
+  <p class="r"><code>git clone git@github.com:kullanici/proje.git</code><span>Repoyu SSH ile indirir. Adres GitHub'da Code → SSH sekmesindedir.</span></p>
+  <div class="note"><p>Anahtara şifre verdiysen her bağlantıda sorar. Oturum boyunca bir kez sorması için: <code>eval "$(ssh-agent -s)"</code> ve ardından <code>ssh-add ~/.ssh/id_ecdsa</code>.</p></div>
+  <div class="note warn"><p>Özel anahtar dosyasını (<code>~/.ssh/id_ecdsa</code>, sonunda <code>.pub</code> olmayan) kimseyle paylaşma ve hiçbir yere yapıştırma. GitHub'a sadece <code>.pub</code> dosyası eklenir.</p></div>
+</section>
+
+<section id="kullanim">
+  <h2>Sonraki adım</h2>
+  <p class="lead">Repo oluşturma, commit, dallar, push, pull ve geri alma komutları ayrı sayfada.</p>
+  <ul class="links">
+    <li><a href="../git.html#kavramlar">Git: temel kavramlar</a></li>
+    <li><a href="../git.html#gunluk">Git: günlük iş akışı</a></li>
+    <li><a href="../git.html#uzak">Git: uzak repo (push ve pull)</a></li>
+    <li><a href="../git.html#geri-al">Git: geri alma</a></li>
+  </ul>
+</section>
+
+<section id="kaldirma">
+  <h2>Kaldırma</h2>
+  <p class="lead">Kaldırma, sunucudaki repolara, onların geçmişine ve <code>~/.ssh</code> klasöründeki anahtarlara dokunmaz.</p>
+  <p class="r"><code>sudo apt purge git</code><span>Git'i kaldırır.</span></p>
+  <p class="r"><code>sudo apt autoremove</code><span>Artık kullanılmayan bağımlılıkları kaldırır.</span></p>
+  <p class="r"><code>rm ~/.gitconfig</code><span>Kullanıcının global Git ayarlarını (ad, e-posta) siler.</span></p>
+  <div class="note warn"><p><code>rm</code> onay sormaz ve geri alınamaz. Git'i yeniden kuracaksan bu dosyayı silme, ayarların kalır.</p></div>
+</section>
+
+<section id="kaynaklar">
+  <h2>Kaynaklar</h2>
+  <ul class="links">
+    <li><a href="https://git-scm.com/install/linux">Git: Linux'a kurulum</a></li>
+    <li><a href="https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup">Pro Git kitabı: ilk ayarlar</a></li>
+    <li><a href="https://git-scm.com/docs/git-config">Git belgesi: git config</a></li>
+    <li><a href="https://packages.debian.org/trixie/git">Debian paketleri: git (trixie)</a></li>
+    <li><a href="https://packages.debian.org/bookworm/git">Debian paketleri: git (bookworm)</a></li>
+    <li><a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent">GitHub belgesi: yeni SSH anahtarı üretmek</a></li>
+    <li><a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account">GitHub belgesi: SSH anahtarını hesaba eklemek</a></li>
+    <li><a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection">GitHub belgesi: SSH bağlantısını denemek</a></li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<footer><div>git kurulumu · cep rehberi. Kişisel kullanım için hazırlandı.</div></footer>
+
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/sayfa.js" defer></script>
+</body>
+</html>

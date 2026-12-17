@@ -10,6 +10,9 @@ const SAYFALAR = [
   { ad: 'php', yol: '/debian/php.html', ara: 'restart' },
   { ad: 'python', yol: '/debian/python.html', ara: 'venv' },
   { ad: 'nodejs', yol: '/debian/nodejs.html', ara: 'npm' },
+  { ad: 'docker', yol: '/debian/docker.html', ara: 'hello-world' },
+  { ad: 'git', yol: '/debian/git.html', ara: 'config' },
+  { ad: 'rar', yol: '/debian/rar.html', ara: 'unrar' },
 ];
 
 for (const s of SAYFALAR) {

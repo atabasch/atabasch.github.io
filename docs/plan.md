@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**12. Debian, yardımcı paketler.** `public/debian/docker.html`, `public/debian/git.html` ve `public/debian/rar.html`, Debian 13 ve 12 için birlikte. Testte `tests/debian-sayfalar.spec.js` listesine üç satır eklenir. Temel kavram kuralı geçerli. Docker ve Git'in kökteki konu sayfalarıyla (`docker.html`, `git.html`) karışmaması için Debian sayfaları sadece kurulumu anlatır ve kullanım için o sayfalara link verir. RAR için `non-free` deposunu açmak gerekir.
+**13. Dokploy sayfası** (`public/dokploy.html`): Debian ve Ubuntu'da kurulum ve temel kullanım. Başlamadan önce kullanıcıya sor: özel bir senaryosu var mı (hangi uygulamalar, alan adı, veritabanı, yedek)?
 
 ## Adımlar
 
@@ -116,7 +116,15 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
     - `site.css`: renkler değişken olarak kalır (`--bg`, `--ink`, `--mut`, `--pl`, `--code`, `--line`, `--y`), sınıf adları değişmez. `:root[data-theme=light|dark]` kuralları korunur.
   - Takım: 1. dalgada tester `tests/tema.spec.js`'i yazar; lider head satırını kendi sayfalarına ekler. 2. dalgada frontend `site.css`, `nav.js`, `sablon.html`, `index.html`. Sonra `ecc:code-reviewer`.
   - Kontrol: bütün sayfalar 375, 768 ve 1280 pikselde, açık ve koyu temada.
-- [ ] 12. Debian, yardımcı paketler: `debian/docker.html`, `debian/git.html`, `debian/rar.html`
+- [x] 12. Debian, yardımcı paketler: `debian/docker.html`, `debian/git.html`, `debian/rar.html`
+  - Önce yazılacak test: `tests/debian-sayfalar.spec.js` listesine üç satır. Arama kelimeleri: Docker `hello-world`, Git `config`, RAR `unrar`.
+  - Sözleşme:
+    - Sayfalar: 6. adımla aynı yapı (`data-konu="debian"`, boş `nav.kat`, `p.surum`, canonical `https://note.atabasch.com/debian/docker.html`, `.../git.html`, `.../rar.html`). `.r` satırları: Docker'da `sudo docker run hello-world`, Git'te `git config --global user.name "Ad Soyad"`, RAR'da `sudo apt install unrar`.
+    - `nav.js`: Docker'a `yol: 'debian/docker.html'`, Git'e `yol: 'debian/git.html'`, RAR'a `yol: 'debian/rar.html'`.
+    - `public/debian/index.html` `#paketler`: `<a href="docker.html">`, `<a href="git.html">`, `<a href="rar.html">`.
+    - `sitemap.xml`: üç adres.
+  - İçerik: Docker sayfası resmi Docker deposundan Docker Engine ve Compose kurulumu, `docker` grubu ve güvenlik uyarısı; kullanım için `../docker.html`'e link. Git sayfası Debian deposundan kurulum, ilk ayarlar, SSH anahtarı; kullanım için `../git.html`'e link. RAR sayfası `non-free` deposunu açma (Debian 13 yeni biçim, Debian 12 eski biçim), `unrar`, `rar`, açık kaynak seçenekler (`7z`, `unar`).
+  - Takım: 1. dalgada tester ve frontend (`nav.js`) aynı anda, lider üç sayfayı, index listesini ve sitemap'i yazar. 2. dalgada icerik-dogrulayici üç sayfayı, `ecc:code-reviewer` `nav.js` değişikliğini okur.
 - [ ] 13. Dokploy sayfası (`public/dokploy.html`): Debian ve Ubuntu'da kurulum ve temel kullanım
   - Açık soru, bu adımdan önce cevaplanmalı: kullanıcının özel bir senaryosu var mı?
 - [ ] 14. Cloudflare sayfası (`public/cloudflare.html`): DNS, proxy/CDN, SSL modları, önbellek, kurallar, R2
@@ -146,3 +154,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-17 | 10a. Kural MySQL ve MariaDB'ye uygulandı | İki sayfaya veritabanı tanımı, 6 kavramlık kutu ve açıklamalar (depo, Docker image ve volume, utf8mb4, ufw, log) eklendi. Komutlar değişmedi. |
 | 2026-12-17 | 11. PHP, Python ve Node.js sayfaları | Debian 13'teki Node.js 20 ve Debian 12'deki 18'i Node.js ekibi artık güncellemiyor: sayfa NodeSource ile 26 LTS'i öneriyor. PHP için Sury deposu (8.6), Python için uv (3.15) anlatıldı. İçerik doğrulayıcılar komut hatası bulmadı; yanlış bir cümle (Node.js indirme sayfası NodeSource'u göstermiyor), PHP 8.4 destek türü, eksik uyarı kutuları ve açıklamalar düzeltildi. |
 | 2026-12-17 | 11b. Tema yenileme | Krem ve bal sarısı palet, ferah yazı, yuvarlak köşeler, üst menüde açık/koyu düğmesi (seçim saklanıyor). Telefonda düğme kayan menünün sağında sabit duruyor. İnceleme arama kutusu odağını, koyu temada bir bölümün soluk yazısını ve kartlardaki fazla çizgiyi buldu, düzeltildi. |
+| 2026-12-17 | 12. Docker, Git ve RAR sayfaları (Debian) | Docker resmi deposundan (Debian'ın docker.io paketi eski), Git Debian deposundan, RAR için non-free deposu. İçerik doğrulayıcılar komut hatası bulmadı; rar'ın 40 günlük deneme olduğu, 7zip-rar (sadece Debian 13), eksik uyarılar ve açıklamalar düzeltildi, açılmayan iki kılavuz linki değiştirildi. GitHub belgesi artık ecdsa anahtarı gösterdiği için kökteki Git sayfası da ecdsa'ya geçti. |

@@ -239,9 +239,9 @@ Thumbs.db
   <h2>GitHub</h2>
   <p class="lead">SSH anahtarı bir kez kurulur, sonra şifre sormadan push edersin.</p>
   <h3>SSH anahtarı</h3>
-  <p class="r"><code>ssh-keygen -t ed25519 -C "ad@ornek.com"</code><span>Yeni anahtar üretir. Sorulara Enter ile geçebilirsin.</span></p>
-  <p class="r"><code>Get-Content ~/.ssh/id_ed25519.pub | Set-Clipboard</code><span>Windows PowerShell: açık anahtarı panoya kopyalar.</span></p>
-  <p class="r"><code>pbcopy &lt; ~/.ssh/id_ed25519.pub</code><span>Mac: aynısı. Linux'ta <code>cat ~/.ssh/id_ed25519.pub</code> yazıp çıktıyı kopyala.</span></p>
+  <p class="r"><code>ssh-keygen -t ecdsa -b 384 -C "ad@ornek.com"</code><span>Yeni anahtar üretir. Sorulara Enter ile geçebilirsin.</span></p>
+  <p class="r"><code>Get-Content ~/.ssh/id_ecdsa.pub | Set-Clipboard</code><span>Windows PowerShell: açık anahtarı panoya kopyalar.</span></p>
+  <p class="r"><code>pbcopy &lt; ~/.ssh/id_ecdsa.pub</code><span>Mac: aynısı. Linux'ta <code>cat ~/.ssh/id_ecdsa.pub</code> yazıp çıktıyı kopyala.</span></p>
   <p>Sonra GitHub'da <b>Settings → SSH and GPG keys → New SSH key</b> ekranına yapıştır.</p>
   <p class="r"><code>ssh -T git@github.com</code><span>Bağlantıyı dener. "Hi kullanici!" yazıyorsa tamamdır.</span></p>
   <h3>Pull request akışı</h3>
