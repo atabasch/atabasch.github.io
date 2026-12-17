@@ -115,7 +115,7 @@ main ol li,main ul:not(.links) li{margin:6px 0;max-width:70ch}
 
 <section id="ekleme">
   <h2>Alan adını Cloudflare'e eklemek</h2>
-  <p class="lead">Alan adını nereden aldıysan (Natro, GoDaddy, Namecheap…) orada kalır; sadece DNS'ini Cloudflare yönetir. Bir kez yapılır, 10-15 dakikalık iş.</p>
+  <p class="lead">Alan adını nereden aldıysan (Natro, GoDaddy, Namecheap…) orada kalır; sadece DNS'ini Cloudflare yönetir. Bir kez yapılır. Ayarlar 10-15 dakika sürer, değişikliğin etkinleşmesi ise birkaç saati bulabilir.</p>
   <div class="note warn"><p>Alan adında DNSSEC (DNS cevaplarını imzalayan güvenlik özelliği) açıksa, nameserver'ı değiştirmeden <strong>önce</strong> alan adı firmasında kapat. Açık kalırsa site ve e-posta saatlerce çalışmayabilir. Cloudflare aktif olunca DNSSEC'i Cloudflare panelinden yeniden açarsın.</p></div>
   <p class="note">Aşağıdaki adımları sırayla uygula.</p>
   <h3>1. Hesap aç ve alan adını ekle</h3>
@@ -346,8 +346,8 @@ sudo apt-get update &amp;&amp; sudo apt-get install cloudflared</code></pre></di
   <h3>3. Anahtarı kaydet</h3>
   <p>Sana <strong>Access Key ID</strong> ve <strong>Secret Access Key</strong> verilir. Secret bir daha gösterilmez, hemen şifre yöneticine kaydet.</p>
   <h3>4. Bağlantı adresini not al</h3>
-  <p>Bağlanacağın adres (endpoint): <code>https://HESAP-ID.r2.cloudflarestorage.com</code>. Bölge (region): <code>auto</code>. <code>HESAP-ID</code> R2 ana sayfasında yazar.</p>
-  <p>Dokploy'da <a href="dokploy.html#s3">S3 Destinations</a> ekranına bu dört bilgiyi yazarsın ve veritabanı yedeklerin R2'ye gider.</p>
+  <p>Bağlanacağın adres (endpoint): <code>https://HESAP-ID.r2.cloudflarestorage.com</code>. Bölge (region): <code>auto</code>. <code>HESAP-ID</code>, Cloudflare hesabının ana sayfasındaki <b>Copy account ID</b> ile kopyalanır.</p>
+  <p>Dokploy'da <a href="dokploy.html#s3">S3 Destinations</a> ekranına bu bilgileri (iki anahtar, bucket adı, endpoint ve region) yazarsın ve veritabanı yedeklerin R2'ye gider.</p>
   <h3>Komut satırından kullanmak</h3>
   <p>Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır. Panel yerine terminalden çalışmayı tercih edenler için.</p>
   <p class="r"><code>npx wrangler r2 bucket create ornek-yedek</code><span>Bucket'ı komut satırından açar. Wrangler, Cloudflare'in resmi komut satırı aracı; ilk kullanımda tarayıcıdan giriş ister.</span></p>
@@ -436,6 +436,7 @@ no_check_bucket = true</code></pre></div>
   <ul class="links">
     <li><a href="https://developers.cloudflare.com/fundamentals/manage-domains/add-site/">Cloudflare: alan adı eklemek</a></li>
     <li><a href="https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/">Cloudflare: nameserver değiştirmek</a></li>
+    <li><a href="https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/">Cloudflare: hesap kimliğini bulmak</a></li>
     <li><a href="https://developers.cloudflare.com/dns/manage-dns-records/reference/dns-record-types/">Cloudflare: DNS kayıt türleri</a></li>
     <li><a href="https://developers.cloudflare.com/dns/proxy-status/">Cloudflare: proxy durumu (turuncu ve gri bulut)</a></li>
     <li><a href="https://developers.cloudflare.com/fundamentals/reference/network-ports/">Cloudflare: desteklenen portlar</a></li>

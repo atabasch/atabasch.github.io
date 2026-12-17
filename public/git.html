@@ -85,12 +85,12 @@
 
   <h3>1. Git'i kur</h3>
   <p>Aşağıdaki üç satırdan sadece kendi işletim sistemine uyanı çalıştır.</p>
-  <p class="r"><code>winget install --id Git.Git -e --source winget</code><span>Windows'ta (PowerShell) kurar. İstersen <a href="https://git-scm.com/install/windows">git-scm.com</a>'dan indirip de kurabilirsin.</span></p>
+  <p class="r"><code>winget install --id Git.Git -e --source winget</code><span>Windows'ta (PowerShell) kurar. Bu paketi Git'in kendi ekibi yönetmiyor, sürümü geride kalabilir. En güncelini istersen <a href="https://git-scm.com/install/windows">git-scm.com</a>'dan indirip kur.</span></p>
   <p class="r"><code>brew install git</code><span>Mac'te Homebrew ile kurar. Homebrew yoksa <code>xcode-select --install</code> de Git'i getirir.</span></p>
   <p class="r"><code>sudo apt install git</code><span>Debian ve Ubuntu'da kurar.</span></p>
 
   <h3>2. Kurulduğunu kontrol et</h3>
-  <p>Windows'ta kurulumdan sonra terminali kapatıp yeniden aç, yoksa <code>git</code> komutu bulunamaz.</p>
+  <p>Windows'ta kurulumdan sonra <code>git</code> komutu bulunamazsa terminali kapatıp yeniden aç.</p>
   <p class="r"><code>git --version</code><span>Kurulu sürümü yazar. 2.23 ya da üstü olmalı.</span></p>
   <p>Sırada <a href="#ayarlar">ilk ayarlar</a> var.</p>
 </section>
@@ -404,6 +404,7 @@ git branch -d duzeltme</code></pre></div>
   <ul class="links">
     <li><a href="https://git-scm.com/docs">Git resmi komut belgeleri</a></li>
     <li><a href="https://git-scm.com/book/tr/v2">Pro Git kitabı (Türkçe)</a></li>
+    <li><a href="https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github">GitHub: yereldeki projeyi GitHub'a eklemek</a></li>
     <li><a href="https://git-scm.com/install/windows">Git'i Windows'a kurma</a></li>
     <li><a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh">GitHub: SSH ile bağlanma</a></li>
     <li><a href="https://cli.github.com/manual/">GitHub CLI (gh) belgeleri</a></li>

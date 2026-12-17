@@ -9,7 +9,7 @@ Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları v
 - `claude/eklentiler.html`: "WSL oturumlarında plugin kullanılamaz" cümlesi son turda resmi belgede bulunamadı.
 - `dokploy.html`: hosting bölümündeki compose örneği gerçek bir Dokploy'da denenmedi.
 - `cloudflare.html`: panel menü yolları belgelerden alındı, canlı panelde tek tek tıklanmadı.
-- 18. adımdaki dört sayfanın yeni açıklama cümleleri içerik doğrulayıcıdan geçmedi.
+- 18. adımdaki dört sayfa sonradan doğrulayıcıdan geçti (2026-12-17). Kesin yanlış yok. Belgede bulunamayanlar yumuşatıldı. Dokploy S3 form alanları ve Docker Desktop'ın "Engine running" göstergesi canlı arayüzde denenmedi.
 
 ## Adımlar
 
@@ -212,3 +212,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-17 | 17. Claude Code sayfaları yeni dille | Kullanıcının Hazırlık örneği esas alındı. Doğrulayıcı `/rewind` uyarısında ve plugin kurulumunda düzeltme buldu, uygulandı. |
 | 2026-12-17 | 18. Docker, Git, Dokploy, Cloudflare yeni düzende | Bütün içerik sayfaları artık numaralı adımlı. Test `ADIMLI` listesi 17 sayfayı kapsıyor. |
 | 2026-12-17 | 19. Son kontrol | Bütün sayfalar temiz çıktı. Link testi eklendi, sitemap tarihleri güncellendi. |
+| 2026-12-17 | 18. adım sonrası doğrulama | Docker Desktop göstergesi, winget notu, Dokploy Test Connection, Cloudflare hesap kimliği ve süre çelişkisi düzeltildi, kaynak linkleri eklendi. |
