@@ -9,6 +9,7 @@ const KONULAR = [
     { ad: 'Yardımcı paketler', sayfalar: [{ ad: 'Docker', yol: 'debian/docker.html' }, { ad: 'Git', yol: 'debian/git.html' }, { ad: 'RAR', yol: 'debian/rar.html' }] },
   ] },
   { id: 'claude', ad: 'Claude Code', yol: 'claude/' },
+  { id: 'dokploy', ad: 'Dokploy', yol: 'dokploy.html' },
 ];
 
 {

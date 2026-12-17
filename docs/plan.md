@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**13. Dokploy sayfası** (`public/dokploy.html`): Debian ve Ubuntu'da kurulum ve temel kullanım. Başlamadan önce kullanıcıya sor: özel bir senaryosu var mı (hangi uygulamalar, alan adı, veritabanı, yedek)?
+**14. Cloudflare sayfası** (`public/cloudflare.html`): DNS, proxy/CDN, SSL modları, önbellek, kurallar, R2. Başlamadan önce kullanıcıya sor: özel bir senaryosu var mı (Dokploy arkasında mı, hangi SSL modu, R2 yedek için mi)?
 
 ## Adımlar
 
@@ -125,8 +125,17 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
     - `sitemap.xml`: üç adres.
   - İçerik: Docker sayfası resmi Docker deposundan Docker Engine ve Compose kurulumu, `docker` grubu ve güvenlik uyarısı; kullanım için `../docker.html`'e link. Git sayfası Debian deposundan kurulum, ilk ayarlar, SSH anahtarı; kullanım için `../git.html`'e link. RAR sayfası `non-free` deposunu açma (Debian 13 yeni biçim, Debian 12 eski biçim), `unrar`, `rar`, açık kaynak seçenekler (`7z`, `unar`).
   - Takım: 1. dalgada tester ve frontend (`nav.js`) aynı anda, lider üç sayfayı, index listesini ve sitemap'i yazar. 2. dalgada icerik-dogrulayici üç sayfayı, `ecc:code-reviewer` `nav.js` değişikliğini okur.
-- [ ] 13. Dokploy sayfası (`public/dokploy.html`): Debian ve Ubuntu'da kurulum ve temel kullanım
-  - Açık soru, bu adımdan önce cevaplanmalı: kullanıcının özel bir senaryosu var mı?
+- [x] 13. Dokploy sayfası (`public/dokploy.html`): Debian ve Ubuntu'da kurulum ve temel kullanım
+  - Kullanıcının senaryosu (2026-12-17): Laravel ve Node.js siteleri, Docker ile çalışan projeler, veritabanı açmak, alan adı bağlamak, GitHub'da belli bir dala push edilince otomatik güncelleme. Ayrıca sorduğu: Dokploy paylaşımlı hosting gibi (proje + veritabanı + FTP ile dosya atılan bir yer) kullanılabilir mi; Remote Servers, Users, DNS Providers, S3 Destinations, Certificates, Schedules ve SSH Keys ne işe yarar, nasıl kullanılır, 5 farklı site ve SaaS için örnek kullanım.
+  - Dil: doğal, sohbet eder gibi Türkçe. İlk kez Dokploy'a bakan 1-2 yıllık yazılımcı da anlamalı, 10-15 yıllık biri de işine yarayanı bulmalı.
+  - Önce yazılacak test (`tests/dokploy.spec.js`): sayfa açılır, menüde Dokploy işaretli, canonical doğru, `noindex` yok, `.hero p.surum` var; üst menü sırası docker, git, debian, claude, dokploy; sol bölüm menüsünde en az 8 bağlantı ve hedefleri sayfada var; arama `curl` süzer; 375 pikselde taşma yok; yerel sunucudan 400+ dönmez; ana sayfada kart var, Yakında listesinde Dokploy yok; sitemap kaydı var.
+  - Sözleşme:
+    - Sayfa: `public/dokploy.html`, `<body data-konu="dokploy">`, canonical `https://note.atabasch.com/dokploy.html`, sol menü `.wrap > nav` içinde `#` bağlantıları. En az bir `.r` satırında `curl -sSL https://dokploy.com/install.sh | sh`.
+    - `nav.js`: `KONULAR` sonuna `{ id: 'dokploy', ad: 'Dokploy', yol: 'dokploy.html' }`.
+    - `public/index.html`: `.kartlar` sonuna `<a class="kart" data-id="dokploy" href="dokploy.html">`, `.yakinda` listesinden Dokploy satırı çıkar.
+    - `sitemap.xml`: `https://note.atabasch.com/dokploy.html`.
+  - Takım: 1. dalgada tester ve frontend aynı anda, lider resmi belgeden bilgileri toplar ve sayfayı, sitemap'i yazar. 2. dalgada icerik-dogrulayici sayfayı, `ecc:code-reviewer` `nav.js` ve `index.html` değişikliğini okur.
+  - Açık kalan: hosting bölümündeki compose örneği (`dockerfile_inline` ile build, Raw modda) gerçek bir Dokploy'da denenmedi; resmi belgede Raw modda build anlatılmıyor. Kullanıcı denerse sonucu sayfaya yansıt.
 - [ ] 14. Cloudflare sayfası (`public/cloudflare.html`): DNS, proxy/CDN, SSL modları, önbellek, kurallar, R2
   - Açık soru, bu adımdan önce cevaplanmalı: kullanıcının özel bir senaryosu var mı?
 - [ ] 15. Son kontrol
