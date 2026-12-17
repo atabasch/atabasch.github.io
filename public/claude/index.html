@@ -36,8 +36,8 @@ main ol li,main ul:not(.links) li{margin:6px 0;max-width:70ch}
   <div>
     <div>
       <h1>claude code ile proje · cep rehberi</h1>
-      <p>Boş klasörden yayına kadar: ilk konuşma, plan, takım lideri ve agent'lar. Az token (Claude'un okuyup yazdığı metin miktarı) harcayarak ve kodu dağıtmadan.</p>
-      <p class="surum">Claude Code (terminal ve masaüstü uygulaması) için yazıldı. Son kontrol: 2026-12-16.</p>
+      <p>Bu rehber, Claude Code ile boş bir klasörden başlayıp yayına hazır bir projeye nasıl gidileceğini adım adım anlatır. Claude'a önce soru sordurursun, kararları dosyalara yazdırırsın, işi küçük adımlara bölersin ve her adımı bir takım lideriyle yardımcı agent'lara yaptırırsın. Böylece az token (Claude'un okuyup yazdığı metin miktarı) harcanır ve proje büyüdükçe kod dağılmaz.</p>
+      <p class="surum">Claude Code (terminal ve masaüstü uygulaması) için yazıldı. Son kontrol: 2026-12-17.</p>
     </div>
     <svg viewBox="0 0 800 340" role="img" aria-label="Claude Code penceresinde bana tek tek soru sor ve plan.md'yi oku istekleri, yanında lider Fable ve üyeler Sonnet etiketleri">
       <rect width="800" height="340" fill="#efeee9"/>
@@ -87,7 +87,7 @@ main ol li,main ul:not(.links) li{margin:6px 0;max-width:70ch}
 
 <section id="yol">
   <h2>Yol haritası</h2>
-  <p class="lead">Proje dört evreden geçer. İlk üçü bir kez yapılır, dördüncüsü her adımda tekrar eder.</p>
+  <p class="lead">Bir proje dört evreden geçer. Önce Claude ile konuşulur ve ne yapılacağı bir tasarım belgesine yazılır. Sonra Claude'un her oturumda okuyacağı kurallar ve takım kurulur. Ardından iş küçük adımlara bölünüp plana yazılır. İlk üç evre bir kez yapılır. Dördüncü evre olan döngü ise planın her adımında tekrar eder: test, kod, kontrol, commit.</p>
   <figure class="fig">
     <svg viewBox="0 0 700 190" role="img" aria-label="Konuş: tasarım belgesi. Kur: CLAUDE.md ve agent'lar. Planla: plan.md. Döngü: test, kod, commit; her adımda tekrar eder.">
       <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
@@ -106,50 +106,77 @@ main ol li,main ul:not(.links) li{margin:6px 0;max-width:70ch}
 
 <section id="hazirlik">
   <h2>Hazırlık</h2>
-  <p class="lead">Boş bir klasör, git ve doğru model. Claude Code terminalde, masaüstü uygulamasının Code sekmesinde ve VS Code'da aynı ayar dosyalarını okur.</p>
-  <p class="r"><code>git init</code><span>Klasörü git deposu yapar, her adım commit (git'e kayıt) olur ve geri alınabilir.</span></p>
+  <p class="lead">Proje için bilgisayarda boş bir klasör oluşturulur. Her adımda geri dönebilmek için projeye git eklenir. Proje klasörü Claude Code'un terminalinde ya da Claude masaüstü uygulamasının "Code" sekmesinde açılır. Proje kodlanırken doğru yapay zekâ modelini seçmek önemlidir. Son olarak Claude'un neyi sormadan yapabileceği (izin modu) belirlenir.</p>
+  <p>Claude Code terminalde, masaüstü uygulamasının Code sekmesinde ve VS Code'da aynı ayar dosyalarını okur. Hangisinde başlarsan başla, sonradan ötekine geçebilirsin.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula. Her adımın altında ne işe yaradığı ve neden yapıldığı yazıyor.</p>
+
+  <h3>1. Proje klasörünü oluştur</h3>
+  <p>Her projenin kendi klasörü olur. Claude sadece açıldığı klasörün içinde çalışır, bu yüzden projeyi başka dosyalarla karıştırmamak için boş bir klasörle başla. Komutlar Windows'ta PowerShell'de, macOS ve Linux'ta Terminal'de aynıdır. <code>blog</code> yerine projenin adını yaz.</p>
+  <p class="r"><code>mkdir blog</code><span>Bulunduğun yerde <code>blog</code> adında boş bir klasör oluşturur.</span></p>
+  <p class="r"><code>cd blog</code><span>Yeni klasörün içine geçer.</span></p>
+
+  <h3>2. Projeye git ekle</h3>
+  <p>Git, projedeki her değişikliği kaydeden programdır. Claude her adımı bitirdiğinde bir commit (kayıt) atar. Bir şey bozulursa bir önceki kayda dönersin. Git kurulu değilse önce <a href="../git.html#kurulum">Git sayfasındaki kurulum adımlarına</a> bak.</p>
+  <p class="r"><code>git init</code><span>Klasörü git deposu yapar. Bundan sonraki her adım kaydedilebilir ve geri alınabilir.</span></p>
+
+  <h3>3. Claude Code'u proje klasöründe aç</h3>
+  <p>Terminal kullanıyorsan proje klasöründeyken aşağıdaki komutu yaz. Masaüstü uygulamasını kullanıyorsan Code sekmesine geç ve proje klasörünü seç. İkisinde de Claude artık sadece bu klasörün içinde çalışır.</p>
   <p class="r"><code>claude</code><span>Terminalde, bulunduğun klasörde Claude Code'u açar.</span></p>
-  <p class="r"><code>/model fable</code><span>Modeli Fable yapar ve sonraki oturumlar için de kaydeder (sadece bu oturum için: <code>/model</code> yaz, seçicide <code>s</code> tuşuna bas).</span></p>
-  <p>Lider için modeli projede sabitlemek istersen bu dosyayı yaz. Git'e girer, ekipteki herkes aynı modelle başlar:</p>
+
+  <h3>4. Modeli seç</h3>
+  <p>Model, Claude'un hangi sürümünün çalışacağıdır. Projeyi planlayan ve işi dağıtan ana oturum (takım lideri) için en yetenekli model seçilir. Bu rehberde lider Fable'dır, nedeni <a href="#takim">takım bölümünde</a> anlatılıyor.</p>
+  <p class="r"><code>/model fable</code><span>Modeli Fable yapar ve sonraki oturumlar için de kaydeder. Sadece bu oturum için seçmek istersen <code>/model</code> yaz, seçicide <code>s</code> tuşuna bas.</span></p>
+  <p>Modeli bu projeye sabitlemek istersen proje klasöründe aşağıdaki dosyayı oluştur. Dosya git'e girer, böylece projeyi açan herkes aynı modelle başlar:</p>
   <div class="blk"><div class="bh"><span>.claude/settings.json</span></div><pre><code>{
   "model": "fable"
 }</code></pre></div>
-  <h3>İzin modu</h3>
-  <p>Claude'un neyi sormadan yapacağını belirler. Terminalde Shift+Tab ile, masaüstünde istem kutusunun altındaki mod seçiciyle değişir.</p>
+
+  <h3>5. İzin modunu seç</h3>
+  <p>İzin modu, Claude'un neyi sana sormadan yapabileceğini belirler. Terminalde Shift+Tab ile, masaüstünde istem kutusunun altındaki mod seçiciyle değiştirilir. O anki mod istem kutusunun altında yazar. İlk projende Manual ile başla, Claude'un ne yaptığını gördükçe gevşetebilirsin.</p>
   <dl class="terms">
     <div><dt>Manual</dt><dd>Dosya değiştirmeden ve komut çalıştırmadan önce sorar. Başlangıç için en güvenlisi.</dd></div>
     <div><dt>Accept edits</dt><dd>Dosya düzenlemelerini ve çalışma klasöründeki <code>mkdir</code>, <code>mv</code>, <code>cp</code>, <code>rm</code> gibi dosya komutlarını sormadan yapar, diğer komutlarda sorar.</dd></div>
-    <div><dt>Plan</dt><dd>Önce araştırır ve plan önerir, dosya düzenlemesi sen onaylayana kadar engellenir. Büyük işlerden önce.</dd></div>
+    <div><dt>Plan</dt><dd>Önce araştırır ve plan önerir, dosya düzenlemesi sen onaylayana kadar engellenir. Büyük işlerden önce kullanılır.</dd></div>
     <div><dt>Auto</dt><dd>Ayrı bir model her işlemi inceler, riskli olmayanları sormadan geçirir.</dd></div>
   </dl>
-  <p>Hangi modla başlanacağı ayara göre değişir. O anki mod istem kutusunun altında yazar.</p>
-  <div class="note warn"><p>Accept edits modunda Claude dosya silen <code>rm</code> komutunu da sormadan çalıştırabilir. Başlamadan önce son durumu commit'le. "Bypass permissions" (<code>--dangerously-skip-permissions</code>) her şeyi sormadan çalıştırır. Resmi belge bunu sadece konteyner ya da sanal makine gibi yalıtılmış ortamlarda önerir. Kendi bilgisayarında açma.</p></div>
+  <div class="note warn"><p>Accept edits modunda Claude dosya silen <code>rm</code> komutunu da sormadan çalıştırabilir. Bu modu açmadan önce son durumu commit'le. "Bypass permissions" (<code>--dangerously-skip-permissions</code>) her şeyi sormadan çalıştırır. Resmi belge bunu sadece konteyner ya da sanal makine gibi yalıtılmış ortamlarda önerir. Kendi bilgisayarında açma.</p></div>
 </section>
 
 <section id="ilk-konusma">
   <h2>İlk konuşma: önce Claude sorsun</h2>
-  <p class="lead">İlk mesajda kod istenmez. Fikir anlatılır ve Claude'dan soru sorması istenir. Cevaplardan tasarım belgesi çıkar.</p>
-  <p>Claude soruları seçenekli kutularla sorabilir. Bilmediğin yerde "sen seç, nedenini yaz" demek yeterli.</p>
+  <p class="lead">İlk mesajda Claude'dan kod istenmez. Önce fikir birkaç cümleyle anlatılır ve Claude'dan soru sorması istenir. Claude sorar, sen cevaplarsın. Cevaplardan bir tasarım belgesi çıkar ve proje bundan sonra hep bu belgeye göre ilerler. Böylece Claude senin aklındakini tahmin etmek zorunda kalmaz.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Fikrini anlat ve soru sormasını iste</h3>
+  <p>Aşağıdaki kalıbı kopyala, <code>&lt;&gt;</code> içini kendi projenle değiştir ve Claude'a gönder.</p>
   <div class="blk"><div class="bh"><span>İlk mesaj (kalıp)</span></div><pre><code>Bir proje yapmak istiyorum: &lt;projeyi 2-3 cümleyle anlat&gt;.
 Kod yazma. Önce bana tek tek soru sor, her soruda seçenekleri ve önerini yaz.
 Şunları netleştir: kim kullanacak, ilk sürümde neler olacak, neler olmayacak,
 teknoloji, nerede yayınlanacak, süre ve bütçe.
 Bitince cevaplarımdan docs/tasarim.md yaz ve onayımı bekle.</code></pre></div>
-  <h3>Tasarım belgesinde ne olur?</h3>
+
+  <h3>2. Soruları cevapla</h3>
+  <p>Claude soruları çoğu zaman seçenekli kutularla sorar ve genelde hangi seçeneği önerdiğini de söyler. Seçeneklerin hiçbiri uymuyorsa kendi cevabını yazabilirsin. Bilmediğin bir konuda "sen seç, nedenini yaz" demen yeterli. Teknik bir terim anlamadıysan sormaktan çekinme: "Bunu kod bilmeyen birine anlatır gibi açıkla."</p>
+
+  <h3>3. Tasarım belgesini oku ve onayla</h3>
+  <p>Sorular bitince Claude <code>docs/tasarim.md</code> dosyasını yazar. Dosyayı aç ve oku. Yanlış ya da eksik bir şey varsa söyle, düzeltsin. İyi bir tasarım belgesinde şu başlıklar bulunur:</p>
   <ul>
-    <li><strong>Ne yapıyoruz:</strong> iki üç cümle.</li>
+    <li><strong>Ne yapıyoruz:</strong> projenin iki üç cümlelik özeti.</li>
     <li><strong>Kim kullanacak:</strong> kullanıcılar ve ne istedikleri.</li>
-    <li><strong>İlk sürümde olacaklar:</strong> kullanıcının göreceği cümlelerle ("Ziyaretçi görev ekler ve listede görür").</li>
-    <li><strong>Şimdilik yapılmayacaklar:</strong> en çok token kurtaran liste. Claude kapsam dışı işe girişmez.</li>
-    <li><strong>Kararlar:</strong> konu, karar, neden, kimin kararı. Bir ay sonra "neden böyle yapmıştık?" sorusunun cevabı.</li>
+    <li><strong>İlk sürümde olacaklar:</strong> kullanıcının göreceği cümlelerle, örneğin "Ziyaretçi görev ekler ve listede görür".</li>
+    <li><strong>Şimdilik yapılmayacaklar:</strong> en çok token kurtaran liste. Burada yazan işlere Claude girişmez.</li>
+    <li><strong>Kararlar:</strong> konu, karar, neden ve kimin kararı. Bir ay sonra "neden böyle yapmıştık?" sorusunun cevabı burada durur.</li>
     <li><strong>Riskler ve açık sorular.</strong></li>
   </ul>
-  <p>Belge onaylanınca <code>/clear</code> ile temiz başla. Her şey dosyada, uzun soru-cevap konuşmasını taşımaya gerek yok.</p>
+
+  <h3>4. Temiz bir konuşmayla devam et</h3>
+  <p>Belge onaylandıktan sonra uzun soru-cevap konuşmasını taşımaya gerek yoktur, çünkü bütün kararlar artık dosyada. Yeni ve temiz bir konuşma açmak hem token harcamasını azaltır hem de Claude'un eski ayrıntıları karıştırmasını önler.</p>
+  <p class="r"><code>/clear</code><span>Konuşmayı temizler ve yeni bir konuşma açar. Dosyalar olduğu gibi kalır.</span></p>
 </section>
 
 <section id="dosyalar">
   <h2>Hangi .md dosyası ne işe yarar?</h2>
-  <p class="lead">Claude her oturumda sıfırdan başlar. Projeyi hatırlaması gereken her şey bu dosyalarda durur.</p>
+  <p class="lead">Claude her oturumda sıfırdan başlar ve önceki konuşmaları hatırlamaz. Projeyi hatırlaması gereken her şey bu yüzden dosyalara yazılır. Claude bazı dosyaları her oturumun başında kendiliğinden okur, bazılarını gerektiğinde açar. Aşağıdaki tablo hangi dosyanın kim tarafından ve ne zaman okunduğunu gösterir.</p>
   <table class="stack">
     <thead><tr><th>Dosya</th><th>Kim okur</th><th>İçinde ne var</th></tr></thead>
     <tbody>
@@ -158,7 +185,7 @@ Bitince cevaplarımdan docs/tasarim.md yaz ve onayımı bekle.</code></pre></div
       <tr><td><code>AGENTS.md</code></td><td>Claude Code ve diğer yapay zekâ araçları</td><td>Araçtan bağımsız ortak bilgiler: teknolojiler, komutlar, çalışma döngüsü.</td></tr>
       <tr><td><code>CLAUDE.local.md</code></td><td>Sadece sen (<code>.gitignore</code>'a ekle)</td><td>Kişisel tercihler, yerel adresler.</td></tr>
       <tr><td><code>~/.claude/CLAUDE.md</code></td><td>Bütün projelerinde</td><td>Her projede geçerli alışkanlıkların.</td></tr>
-      <tr><td><code>.claude/rules/*.md</code></td><td>Claude, açılışta; <code>paths</code> yazılıysa sadece ilgili dosyalara dokununca</td><td>Bir alana özel kurallar (ör. sadece API dosyaları için).</td></tr>
+      <tr><td><code>.claude/rules/*.md</code></td><td>Claude, açılışta; <code>paths</code> yazılıysa sadece ilgili dosyalara dokununca</td><td>Bir alana özel kurallar (örnek: sadece API dosyaları için).</td></tr>
       <tr><td><code>docs/tasarim.md</code></td><td>Lider, kapsam konuşulurken</td><td>Ne yapıyoruz, ne yapmıyoruz, kararlar.</td></tr>
       <tr><td><code>docs/plan.md</code></td><td>Her işin başında</td><td>Adımlar, sıradaki adım, yapılanlar.</td></tr>
       <tr><td><code>docs/kurallar.md</code></td><td>Herkes (<code>@</code> ile yüklenir)</td><td>Kod ve yazım kuralları, her birinin nedeniyle.</td></tr>
@@ -167,12 +194,15 @@ Bitince cevaplarımdan docs/tasarim.md yaz ve onayımı bekle.</code></pre></div
       <tr><td><code>.claude/skills/*/SKILL.md</code></td><td>Claude, gerektiğinde</td><td>Tekrar eden bir işin tarifi.</td></tr>
     </tbody>
   </table>
+  <p>Bu dosyaları elle yazmana gerek yok. Tasarım belgesi onaylandıktan sonra Claude'a şunu söylemen yeterli: "Tasarım belgesine göre CLAUDE.md, AGENTS.md, docs/kurallar.md, docs/tuzaklar.md ve docs/plan.md dosyalarını oluştur, bitince göster." Sonra dosyaları okuyup gerekirse düzelttirirsin.</p>
+  <h3>Dikkat edilecekler</h3>
   <ul>
-    <li><code>CLAUDE.md</code> 200 satırın altında kalsın. Sadece Claude'un koddan çıkaramayacaklarını yaz: komutlar, kararlar, tuzaklar.</li>
-    <li>Claude Code <code>AGENTS.md</code>'yi doğrudan okuyabilir (2.1.277 ve üstü sürüm), ama klasörde <code>CLAUDE.md</code> ya da <code>CLAUDE.local.md</code> varsa okumaz. En güvenlisi <code>CLAUDE.md</code>'nin başına <code>@AGENTS.md</code> yazmaktır.</li>
-    <li><code>@</code> ile bağlanan yolda Windows'ta da <code>/</code> kullan.</li>
-    <li><code>CLAUDE.md</code> bir talimattır, zorunluluk değildir. "Testler geçmeden commit yok" gibi mutlaka olması gerekeni hook'a (belli bir anda kendiliğinden çalışan komut) ya da git kancasına bağla.</li>
+    <li><code>CLAUDE.md</code> 200 satırın altında kalsın, çünkü her istekte baştan okunur. İçine sadece Claude'un koddan kendisi çıkaramayacaklarını yaz: komutlar, kararlar, tuzaklar.</li>
+    <li>Claude Code <code>AGENTS.md</code>'yi doğrudan okuyabilir (2.1.277 ve üstü sürüm), ama çalışma klasöründe ya da üstündeki klasörlerde <code>CLAUDE.md</code> ya da <code>CLAUDE.local.md</code> varsa okumaz. En güvenlisi <code>CLAUDE.md</code>'nin başına <code>@AGENTS.md</code> yazmaktır.</li>
+    <li><code>@</code> ile bağlanan dosya yolunda Windows'ta da <code>/</code> kullan.</li>
+    <li><code>CLAUDE.md</code> bir talimattır, zorunluluk değildir. Claude çoğu zaman uyar ama her zaman değil. "Testler geçmeden commit yok" gibi mutlaka olması gereken bir kuralı hook'a (belli bir anda kendiliğinden çalışan komut) ya da git kancasına bağla.</li>
   </ul>
+  <p>Örnek bir <code>CLAUDE.md</code> şöyle görünür. <code>@</code> ile başlayan satırlar o dosyaları da her oturumda yükletir:</p>
   <div class="blk"><div class="bh"><span>CLAUDE.md (örnek)</span></div><pre><code># Proje adı — Claude Code
 
 @AGENTS.md
@@ -185,12 +215,24 @@ docs/plan.md her işin başında okunur.
 Ana oturum takım lideridir (Fable). Lider planlar, işi böler,
 üyelere dağıtır, testleri çalıştırır ve commit atar.
 Üyeler .claude/agents/ içinde: backend, frontend, tester.</code></pre></div>
+  <p>Claude'un o an hangi <code>CLAUDE.md</code> dosyalarını okuduğunu görmek istersen:</p>
   <p class="r"><code>/memory</code><span>Yüklenen <code>CLAUDE.md</code> dosyalarını listeler ve düzenlemek için açar.</span></p>
 </section>
 
 <section id="plan">
   <h2>Plan: küçük adımlar, tek sıradaki adım</h2>
-  <p class="lead">Her adım tek başına çalışan ve denenebilen bir şey bırakır. Bir adım bir commit olur.</p>
+  <p class="lead">Proje tek seferde yazdırılmaz, küçük adımlara bölünür. Her adım tek başına çalışan ve denenebilen bir şey bırakır, örneğin "üye olma ve giriş çalışıyor". Her adım bitince bir commit atılır. Böylece bir adım kötü giderse sadece o adım geri alınır ve Claude her seferinde küçük, kontrol edilebilir bir işe odaklanır.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Planı Claude'a yazdır</h3>
+  <div class="blk"><div class="bh"><span>İstek</span></div><pre><code>docs/tasarim.md'ye göre projeyi küçük adımlara böl ve docs/plan.md'ye yaz.
+Her adım tek başına çalışan ve denenebilen bir şey bıraksın.
+Her adımın altına önce yazılacak testi ve gerekiyorsa sözleşmeyi yaz.
+En üste "Sıradaki adım" başlığı koy.</code></pre></div>
+
+  <h3>2. Planı oku ve onayla</h3>
+  <p>Adımların sırası mantıklı mı, ilk sürümde olmayacak bir iş araya girmiş mi, bir adım çok mu büyük? Bunlara bak ve gerekirse düzelttir. Bir adımı tarif ederken bir paragraftan fazlası gerekiyorsa o adım bölünmelidir.</p>
+  <p>Onaylanmış bir plan aşağıdakine benzer:</p>
   <div class="blk"><div class="bh"><span>docs/plan.md (örnek)</span></div><pre><code># Plan
 
 ## Sıradaki adım
@@ -207,22 +249,24 @@ Ana oturum takım lideridir (Fable). Lider planlar, işi böler,
 ## Yapılanlar
 | Tarih | Adım | Not |</code></pre></div>
   <ul>
-    <li><strong>Sözleşme:</strong> agent'lar arasındaki arayüzdür: API adresleri, alan adları, sınıf adları, test seçicileri. Sözleşme yazılınca agent'lar birbirini görmeden aynı anda çalışabilir.</li>
-    <li><strong>Plan modu:</strong> büyük adımda önce Plan moduna geç. Claude sadece okur ve plan yazar, sen onaylarsın, sonra kod başlar.</li>
+    <li><strong>Sözleşme</strong>, aynı anda çalışacak agent'ların ortak dilidir: API adresleri, alan adları, sınıf adları, test seçicileri. Sözleşme önceden yazılınca agent'lar birbirini görmeden aynı anda çalışabilir ve parçalar birbirine uyar.</li>
+    <li><strong>Plan modu:</strong> büyük bir adıma başlamadan önce Plan moduna geç (terminalde Shift+Tab). Claude bu modda sadece okur ve plan yazar. Sen onaylayınca kod yazmaya başlar.</li>
   </ul>
+
   <h3>Planı bozmamak</h3>
+  <p>Plan ancak her oturumda okunursa işe yarar. Şu alışkanlıklar planla kodun ayrışmasını önler:</p>
   <ul>
-    <li>Her oturumun ilk isteği: "docs/plan.md'yi oku, sıradaki adımı tek cümleyle söyle."</li>
-    <li>Plan dışı bir istek gelince Claude önce plana ekler ve onay ister. Bu kuralı <code>AGENTS.md</code>'ye yaz.</li>
-    <li>Araya iş sıkıştırmak için: "Bunu 6. adımdan sonra plana ekle, sonrakileri kaydır."</li>
-    <li>Adım bitince plan işaretlenir ve aynı commit'e girer. Plan ile kod hiç ayrışmaz.</li>
+    <li>Her oturuma şu istekle başla: "docs/plan.md'yi oku, sıradaki adımı tek cümleyle söyle."</li>
+    <li>Plan dışı bir istek geldiğinde Claude önce onu plana eklesin ve onay istesin. Bu kuralı <code>AGENTS.md</code>'ye yaz.</li>
+    <li>Araya bir iş sıkıştırmak istersen bunu açıkça söyle: "Bunu 6. adımdan sonra plana ekle, sonrakileri kaydır."</li>
+    <li>Adım bitince planda işaretlensin ve plan değişikliği aynı commit'e girsin. Böylece plan her zaman kodun gerçek durumunu gösterir.</li>
   </ul>
 </section>
 
 <section id="takim">
   <h2>Takım lideri ve agent'lar</h2>
-  <p class="lead">Ana oturum lider olur (Fable). Agent'lar (subagent, alt ajan) kendi bağlamında çalışan yardımcılardır. Konuşmayı görmezler, sadece liderin görev yazısını ve <code>CLAUDE.md</code>'yi görürler. Yerleşik Explore ve Plan agent'ları <code>CLAUDE.md</code>'yi de görmez; kendi agent'ında <code>omitClaudeMd: true</code> aynısını yapar.</p>
-  <p><strong>Lider:</strong> planlar, işi böler, sözleşmeyi yazar, üyelere dağıtır, sonuçları birleştirir, testleri çalıştırır, tarayıcıda dener, commit atar ve sade dille rapor yazar. Tek dosyalık küçük işi kendisi yapar, çünkü her agent ayrı maliyettir.</p>
+  <p class="lead">Büyük bir projede bütün işi tek bir konuşmada yaptırmak hem pahalıdır hem de konuşma uzadıkça Claude'un dikkati dağılır. Bunun yerine bir takım kurulur. Seninle konuştuğun ana oturum takım lideri olur (Fable). Lider işi böler ve parçaları agent'lara (subagent, alt ajan) verir. Agent'lar kendi bağlamında çalışan yardımcılardır: senin konuşmanı görmezler, sadece liderin yazdığı görev yazısını ve <code>CLAUDE.md</code>'yi görürler. Yerleşik Explore ve Plan agent'ları <code>CLAUDE.md</code>'yi de görmez; kendi agent'ında <code>omitClaudeMd: true</code> aynısını yapar.</p>
+  <p><strong>Liderin işi:</strong> planlamak, işi bölmek, sözleşmeyi yazmak, parçaları üyelere dağıtmak, sonuçları birleştirmek, testleri çalıştırmak, tarayıcıda denemek, commit atmak ve sana sade dille rapor vermek. Tek dosyalık küçük bir işi lider kendisi yapar, çünkü her agent ayrı bir maliyettir.</p><p>Aşağıdaki tablo sık kullanılan üyeleri gösterir. Her projede hepsi gerekmez: basit bir sitede frontend ve tester yeter, sunucusu olan bir uygulamada backend ve database de eklenir.</p>
   <table class="stack">
     <thead><tr><th>Agent</th><th>Ne yapar</th><th>Ne zaman</th></tr></thead>
     <tbody>
@@ -257,7 +301,7 @@ Ana oturum takım lideridir (Fable). Lider planlar, işi böler,
     <figcaption>Aynı dosyaya iki agent yazmaz. Her üyenin sahip olduğu klasör agent dosyasında yazılıdır.</figcaption>
   </figure>
   <h3>Görev yazısı: beş başlık</h3>
-  <p>Üye konuşmayı görmediği için görev yazısında olmayanı bilemez. Lider her görevi bu beş başlıkla yazar:</p>
+  <p>Üye senin konuşmanı görmediği için görev yazısında olmayanı bilemez. Bu yüzden lider her görevi aynı beş başlıkla yazar: amaç, sözleşme, dokunulacak dosyalar, kontrol komutu ve dokunulmayacaklar. Bu kuralı <code>CLAUDE.md</code>'ye yazarsan lider her seferinde uygular.</p>
   <div class="blk"><div class="bh"><span>Görev yazısı (örnek)</span></div><pre><code>## Amaç
 3. adım: kullanıcı görev ekleyebilsin.
 ## Sözleşme
@@ -273,13 +317,23 @@ src/arayuz/, tests/, docs/. Commit atma.</code></pre></div>
 
 <section id="agent-yazmak">
   <h2>Agent dosyası nasıl yazılır?</h2>
-  <p class="lead">Her agent bir Markdown dosyasıdır. Projeye özelse <code>.claude/agents/</code> içine, bütün projelerde kullanılacaksa <code>~/.claude/agents/</code> içine konur.</p>
+  <p class="lead">Her agent, başında birkaç ayar satırı olan bir Markdown dosyasıdır. Dosyada agent'ın adı, ne zaman kullanılacağı, hangi modelle çalışacağı ve nelere dokunabileceği yazar. Lider bir işi devrederken bu dosyaya bakarak doğru üyeyi seçer.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Dosyanın yerine karar ver</h3>
+  <p>Agent sadece bu projeye özelse proje klasöründe <code>.claude/agents/</code> içine konur ve git'e girer. Bütün projelerinde kullanacağın bir agent'sa kendi kullanıcı klasöründe <code>~/.claude/agents/</code> içine konur.</p>
+
+  <h3>2. Ayar satırlarını yaz</h3>
+  <p>Dosyanın başında iki <code>---</code> çizgisi arasında şu bilgiler bulunur:</p>
   <dl class="terms">
-    <div><dt>name</dt><dd>Agent'ın adı (ör. <code>backend</code>). Görevi verirken bu adla çağrılır.</dd></div>
-    <div><dt>description</dt><dd>Ne zaman kullanılacağı. Claude işi kime vereceğine buradan karar verir.</dd></div>
+    <div><dt>name</dt><dd>Agent'ın adı (örnek: <code>backend</code>). Görev verilirken bu adla çağrılır.</dd></div>
+    <div><dt>description</dt><dd>Ne zaman kullanılacağı. Claude işi kime vereceğine buradan karar verir, bu yüzden açık yaz.</dd></div>
     <div><dt>model</dt><dd><code>sonnet</code>, <code>opus</code>, <code>haiku</code>, <code>fable</code> ya da liderinkini kullanmak için <code>inherit</code>.</dd></div>
-    <div><dt>tools</dt><dd>Kullanabileceği araçlar. Sadece okuyacaksa: <code>Read, Grep, Glob</code>.</dd></div>
+    <div><dt>tools</dt><dd>Kullanabileceği araçlar. Sadece okuyacaksa <code>Read, Grep, Glob</code> yazılır, böylece hiçbir dosyayı değiştiremez.</dd></div>
   </dl>
+
+  <h3>3. Talimatları yaz</h3>
+  <p>Çizgilerin altına agent'ın nasıl çalışacağını düz cümlelerle yaz: hangi klasörün sahibi olduğu, neye dokunmaması gerektiği, işe başlamadan önce neye bakacağı ve bitince lidere ne rapor edeceği. Agent konuşmayı görmediği için talimatlar kendi başına anlaşılır olmalı.</p>
   <div class="blk"><div class="bh"><span>.claude/agents/backend.md</span></div><pre><code>---
 name: backend
 description: API ve iş kurallarını yazar. Lider sunucu tarafı bir görevi devrederken kullanılır.
@@ -302,19 +356,26 @@ Başka bir dosya değişmeliyse değiştirme, raporunda söyle.
 
 ## Lidere raporun
 Yaptığım, değişen dosyalar, kontrol komutu ve sonucu, lidere not.</code></pre></div>
-  <p>Dosyayı Claude'a da yazdırabilirsin: "src/api klasörünün sahibi olacak bir backend agent dosyası yaz, model sonnet olsun." Sadece okuyan bir inceleme agent'ı için <code>tools: Read, Grep, Glob</code> satırını eklemeyi unutma.</p>
+  <p>Bu dosyayı Claude'a da yazdırabilirsin: "src/api klasörünün sahibi olacak bir backend agent dosyası yaz, model sonnet olsun." Sadece okuyan bir inceleme agent'ı istiyorsan isteğe <code>tools: Read, Grep, Glob</code> satırını eklemesini de söyle.</p>
 </section>
 
 <section id="skill">
   <h2>Skill, hook ve plugin</h2>
-  <p class="lead">Agent işi kimin yapacağını, skill nasıl yapılacağını, hook neyin her zaman olacağını belirler. Plugin bunları tek pakette getirir.</p>
+  <p class="lead">Bu üç kavram sık karıştırılır. Kısaca: agent işi <strong>kimin</strong> yapacağını, skill işin <strong>nasıl</strong> yapılacağını, hook neyin <strong>her zaman</strong> olacağını belirler. Plugin ise bunları tek pakette getirir.</p>
   <dl class="terms">
     <div><dt>Skill</dt><dd>Tekrar eden bir işin tarifi (<code>.claude/skills/ad/SKILL.md</code>). <code>/ad</code> yazınca ya da Claude açıklamasına bakıp gerekli gördüğünde açılır.</dd></div>
-    <div><dt>Hook</dt><dd>Belli bir anda kendiliğinden çalışan komut. Örnek: Claude dosya düzenleyince biçimlendirici çalışsın.</dd></div>
-    <div><dt>Plugin</dt><dd>Skill, agent, hook ve MCP sunucusunu tek kurulumla getiren paket. En bilinenler ve kurulumu: <a href="eklentiler.html">plugin ve skill'ler</a>.</dd></div>
+    <div><dt>Hook</dt><dd>Belli bir anda kendiliğinden çalışan komut. Örnek: Claude bir dosyayı düzenleyince biçimlendirici çalışsın.</dd></div>
+    <div><dt>Plugin</dt><dd>Skill, agent, hook ve MCP sunucusunu tek kurulumla getiren paket. En bilinenleri ve kurulumu: <a href="eklentiler.html">plugin ve skill'ler</a>.</dd></div>
     <div><dt>MCP sunucusu</dt><dd>Claude'a dış bir sistemi bağlar: GitHub, veritabanı, tarayıcı.</dd></div>
   </dl>
-  <p>Skill'in sadece adı ve açıklaması bağlamda durur, tarifin tamamı çağrılınca okunur. Bu yüzden çok skill olması az token harcar. Aynı tarifi üçüncü kez anlatıyorsan skill yazma zamanı gelmiştir.</p>
+  <p>Aynı tarifi Claude'a üçüncü kez anlatıyorsan skill yazma zamanı gelmiştir. Çok sayıda skill olması sorun değildir: bağlamda sadece adı ve açıklaması durur, tarifin tamamı ancak çağrılınca okunur.</p>
+
+  <h3>Skill yazmak</h3>
+  <p class="note">Aşağıdaki adımları sırayla uygula. Örnek, siteye yeni sayfa ekleyen bir skill.</p>
+  <h3>1. Skill klasörünü oluştur</h3>
+  <p>Her skill kendi klasöründe durur ve klasörün adı skill'in adı olur. Proje klasöründe <code>.claude/skills/yeni-sayfa/</code> klasörünü oluştur.</p>
+  <h3>2. SKILL.md dosyasını yaz</h3>
+  <p>Ayar satırlarında adı ve ne zaman kullanılacağını, altında da adımları yaz. Açıklama ne kadar netse Claude skill'i o kadar doğru anda kullanır.</p>
   <div class="blk"><div class="bh"><span>.claude/skills/yeni-sayfa/SKILL.md</span></div><pre><code>---
 name: yeni-sayfa
 description: Siteye yeni konu sayfası ekler. Kullanıcı "yeni sayfa" ya da "konu ekle" dediğinde kullanılır.
@@ -323,64 +384,72 @@ description: Siteye yeni konu sayfası ekler. Kullanıcı "yeni sayfa" ya da "ko
 1. public/assets/sablon.html dosyasını kopyala.
 2. Konuyu nav.js dizisine, index.html kartlarına ve sitemap.xml'e ekle.
 3. npm test çalıştır, kırmızı test varsa düzelt.</code></pre></div>
-  <p>Bu rehberdeki ilk konuşmayı ve dosya kurulumunu yapan bir skill de yazılabilir (ör. <code>/proje-baslat</code>): yeni projede soruları sorar, onay alır ve dosyaları doldurur.</p>
+  <h3>3. Skill'i çağır</h3>
+  <p>Claude Code'da <code>/yeni-sayfa</code> yaz ya da "yeni sayfa ekle" de. Claude tarifi okur ve adımları uygular.</p>
+  <p>Bu rehberdeki ilk konuşmayı ve dosya kurulumunu yapan bir skill de yazılabilir (örnek: <code>/proje-baslat</code>): yeni bir projede soruları sorar, onay alır ve dosyaları doldurur.</p>
+
+  <h3>Hook ve MCP'yi görmek</h3>
+  <p>Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır.</p>
   <p class="r"><code>/hooks</code><span>Tanımlı hook'ları ve nereden geldiklerini (kullanıcı, proje, plugin) gösterir.</span></p>
   <p class="r"><code>/mcp</code><span>MCP bağlantılarını ve oturum açmayı (OAuth) yönetir.</span></p>
 </section>
 
 <section id="dongu">
   <h2>Her adımın döngüsü</h2>
-  <p class="lead">Plan kurulduktan sonra her adım bu sırayla ilerler. Bu sırayı <code>AGENTS.md</code>'ye yaz, Claude her oturumda okusun.</p>
+  <p class="lead">Plan hazır olduktan sonra planın her adımı aynı sırayla ilerler. Bu sıra hataları erken yakalar: test koddan önce yazıldığı için ne beklendiği bellidir, inceleme commit'ten önce yapıldığı için hatalı kod kayda girmez. Bu sırayı <code>AGENTS.md</code>'ye yaz ki Claude her oturumda okusun.</p>
+  <p>Her adımda şunlar sırayla yapılır:</p>
   <ol>
-    <li><strong>Sıradaki adımı belirle:</strong> <code>docs/plan.md</code> okunur, adım tek cümleyle söylenir.</li>
-    <li><strong>Büyük işse önce plan:</strong> Plan modunda plan yazılır, onaylanır.</li>
+    <li><strong>Sıradaki adımı belirle:</strong> <code>docs/plan.md</code> okunur ve adım tek cümleyle söylenir.</li>
+    <li><strong>Büyük işse önce plan:</strong> Plan modunda plan yazılır ve onaylanır.</li>
     <li><strong>Böl ve sözleşmeyi yaz:</strong> her parça tek başına denenebilir olsun.</li>
-    <li><strong>Önce test:</strong> yazılır, çalıştırılır, başarısız olduğu görülür.</li>
-    <li><strong>Kod:</strong> üyeler aynı anda, her biri kendi klasöründe.</li>
-    <li><strong>Bütün testler:</strong> kırmızı varsa kod düzeltilir. Testi silerek ya da gevşeterek yeşile çevirmek yasak.</li>
-    <li><strong>Gerçek ortamda dene:</strong> tarayıcıda, telefonda, farklı genişliklerde.</li>
+    <li><strong>Önce test:</strong> test yazılır, çalıştırılır ve başarısız olduğu görülür. Başarısız olduğu görülmeyen test bir şey ölçmüyor olabilir.</li>
+    <li><strong>Kod:</strong> üyeler aynı anda, her biri kendi klasöründe çalışır.</li>
+    <li><strong>Bütün testler:</strong> kırmızı test varsa kod düzeltilir. Testi silerek ya da gevşeterek yeşile çevirmek yasaktır.</li>
+    <li><strong>Gerçek ortamda dene:</strong> tarayıcıda, telefonda, farklı ekran genişliklerinde.</li>
     <li><strong>Gözden geçirt:</strong> kodu yazmayan bir inceleme agent'ı baksın.</li>
     <li><strong>Planı güncelle ve commit at:</strong> plan değişikliği aynı commit'e girer.</li>
     <li><strong>Sade dille rapor:</strong> ne yapıldı, ne değişti, nasıl kontrol edildi, sırada ne var.</li>
   </ol>
-  <div class="note"><p><strong>Kanıt kuralı:</strong> "Bitti" ya da "testler geçti" demeden önce komut yeniden çalıştırılır ve sonucu rapora yazılır. "Çalışması lazım" kanıt değildir.</p></div>
-  <p>Aynı hata iki denemede çözülmediyse üçüncü kez deneme. Öğrendiğini <code>docs/tuzaklar.md</code>'ye yazdır, <code>/clear</code> ile temiz başla ve isteği daha net yaz.</p>
+  <div class="note"><p><strong>Kanıt kuralı:</strong> Claude "bitti" ya da "testler geçti" demeden önce komutu yeniden çalıştırır ve sonucunu rapora yazar. "Çalışması lazım" kanıt değildir. Bu kuralı da <code>AGENTS.md</code>'ye yaz.</p></div>
+  <p>Aynı hata iki denemede çözülmediyse üçüncü kez deneme. Claude'a öğrendiklerini <code>docs/tuzaklar.md</code>'ye yazdır, <code>/clear</code> ile temiz bir konuşma aç ve isteği daha net yaz. Uzayan bir konuşmada Claude eski yanlış denemeleri tekrarlamaya başlar.</p>
 </section>
 
 <section id="token">
   <h2>Az token harcamak</h2>
-  <p class="lead">Token, Claude'un okuduğu ve yazdığı metnin ölçüsüdür. Konuşma uzadıkça her istek pahalılaşır ve Claude eski ayrıntıları karıştırmaya başlar.</p>
-  <p class="r"><code>/clear</code><span>Konu değişince yeni konuşma açar, kaldığın yer <code>plan.md</code>'de olduğu için bir şey kaybolmaz.</span></p>
-  <p class="r"><code>/compact sıradaki adım ve test komutları kalsın</code><span>Uzun konuşmayı özetler, neyin kalacağını sen söylersin.</span></p>
-  <p class="r"><code>/context</code><span>Bağlamda neyin ne kadar yer kapladığını gösterir.</span></p>
+  <p class="lead">Token, Claude'un okuduğu ve yazdığı metnin ölçüsüdür ve kullanım sınırın buna göre dolar. Konuşma uzadıkça her yeni istek bütün geçmişi tekrar taşıdığı için pahalılaşır. Üstelik Claude eski ayrıntıları karıştırmaya başlar. Az token harcamak hem daha ucuz hem daha isabetli çalışmak demektir.</p>
+  <h3>İşe yarayan komutlar</h3>
+  <p>Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır.</p>
+  <p class="r"><code>/clear</code><span>Konu değişince yeni bir konuşma açar. Kaldığın yer <code>plan.md</code>'de olduğu için bir şey kaybolmaz.</span></p>
+  <p class="r"><code>/compact sıradaki adım ve test komutları kalsın</code><span>Uzun konuşmayı özetleyip küçültür. Özette neyin kalacağını sen söylersin.</span></p>
+  <p class="r"><code>/context</code><span>Bağlamda (Claude'un o an aklında tuttuğu metin) neyin ne kadar yer kapladığını gösterir.</span></p>
   <p class="r"><code>/usage</code><span>Oturumun kullanımını ve tahmini maliyetini gösterir.</span></p>
-  <p class="r"><code>/rewind</code><span>Konuşmayı ve Claude'un dosya düzenlemelerini önceki bir noktaya geri sarar (Esc'e iki kez basmak da açar).</span></p>
-  <div class="note warn"><p><code>/rewind</code> dosyaları geri sararken seçtiğin noktadan sonra o dosyalara yapılan başka değişiklikleri de siler. Bash komutlarıyla ve agent'ların yaptığı değişiklikleri ise geri almaz. Asıl güvence git commit'idir.</p></div>
-  <p class="r"><code>/effort low</code><span>Basit işte modelin düşünme çabasını azaltır (geçerli düzeyler modele göre değişir).</span></p>
+  <p class="r"><code>/rewind</code><span>Konuşmayı ve Claude'un dosya düzenlemelerini önceki bir noktaya geri sarar. İstem kutusu boşken Esc'e iki kez basmak da açar.</span></p>
+  <div class="note warn"><p><code>/rewind</code> dosyaları geri sararken seçtiğin noktadan sonra o dosyalara yapılan başka değişiklikleri de siler. Claude'un hiç düzenlemediği ve sadece Bash komutlarıyla değişen dosyaları ve agent'ların çoğu değişikliğini ise geri almaz. Asıl güvence git commit'idir.</p></div>
+  <p class="r"><code>/effort low</code><span>Basit işlerde modelin düşünme çabasını azaltır. Geçerli düzeyler modele göre değişir.</span></p>
   <h3>Alışkanlıklar</h3>
   <ul>
-    <li><strong>Yeri söyle:</strong> "src/servisler/gorev.js içindeki ekle fonksiyonu" de. Claude bütün depoyu taramaz.</li>
-    <li><strong>Geniş aramayı Explore'a ver:</strong> okuma onun bağlamında kalır, sana sadece sonuç gelir.</li>
-    <li><strong>Üyelere küçük model:</strong> kod yazan üyeye Sonnet, sadece arayan işe Haiku. Büyük model liderde kalsın.</li>
-    <li><strong>Küçük işe agent çağırma:</strong> her agent görev yazısını ve dosyaları baştan okur.</li>
-    <li><strong>CLAUDE.md kısa olsun:</strong> her istekte bağlamda durur.</li>
-    <li><strong>Kullanmadığını kapat:</strong> gereksiz MCP sunucusu ve plugin bağlamı doldurur.</li>
-    <li><strong>Yanlış yöne gidince durdur:</strong> Esc ile kes, düzelt, devam ettir. Yanlış kodu sonradan geri aldırmak daha pahalıdır.</li>
-    <li><strong>Hata çıktısını kısalt:</strong> bin satır log yerine hatanın geçtiği satırları yapıştır.</li>
+    <li><strong>Yeri söyle:</strong> "src/servisler/gorev.js içindeki ekle fonksiyonu" de. Claude aradığını bulmak için bütün projeyi taramak zorunda kalmaz.</li>
+    <li><strong>Geniş aramayı Explore'a ver:</strong> Explore'un okudukları onun bağlamında kalır, sana sadece sonuç gelir.</li>
+    <li><strong>Üyelere küçük model ver:</strong> kod yazan üyeye Sonnet, sadece arayan işe Haiku yeter. Büyük model liderde kalsın.</li>
+    <li><strong>Küçük işe agent çağırma:</strong> her agent görev yazısını ve dosyaları baştan okur. Tek dosyalık bir düzeltmeyi lider kendisi yapsın.</li>
+    <li><strong>CLAUDE.md'yi kısa tut:</strong> her istekte bağlamda durur.</li>
+    <li><strong>Kullanmadığını kapat:</strong> gereksiz MCP sunucuları ve plugin'ler bağlamı doldurur.</li>
+    <li><strong>Yanlış yöne gidince hemen durdur:</strong> Esc ile kes, ne istediğini düzelt, devam ettir. Yanlış yazılmış kodu sonradan geri aldırmak daha pahalıdır.</li>
+    <li><strong>Hata çıktısını kısalt:</strong> bin satırlık kayıt yerine hatanın geçtiği satırları yapıştır.</li>
   </ul>
 </section>
 
 <section id="sureklilik">
   <h2>Kod sürekliliği: bir ay sonra</h2>
-  <p class="lead">Bir ay sonra yeni özellik eklerken Claude eski konuşmayı hatırlamaz. Var olan sınıf ve fonksiyonları kullanması için gereken her şey dosyalarda durmalı.</p>
+  <p class="lead">Bir ay sonra projeye yeni bir özellik eklemek için döndüğünde Claude eski konuşmaları hatırlamaz. Var olan sınıf ve fonksiyonları bilmezse aynı işi yapan yeni bir kod yazar ve proje zamanla dağılır. Bunu önlemek için Claude'un ihtiyaç duyacağı her bilgi dosyalarda durmalı.</p>
   <ul>
-    <li><strong>Ortak kodun yeri kurallarda yazılı olsun:</strong> "Tarih işlemleri src/lib/tarih.js içinde. Yeni yardımcı fonksiyon yazmadan önce src/lib/ içinde ara."</li>
-    <li><strong>Alana özel kurallar:</strong> <code>.claude/rules/api.md</code> dosyasının başına <code>paths</code> listesi yazılırsa bu kurallar sadece API dosyalarına dokunulunca yüklenir (örnek aşağıda).</li>
-    <li><strong>Agent dosyasında "önce ara, varsa kullan" maddesi</strong> bulunsun (yukarıdaki backend örneği gibi).</li>
+    <li><strong>Ortak kodun yerini kurallara yaz:</strong> örneğin "Tarih işlemleri src/lib/tarih.js içinde. Yeni yardımcı fonksiyon yazmadan önce src/lib/ içinde ara."</li>
+    <li><strong>Alana özel kurallar kullan:</strong> <code>.claude/rules/api.md</code> dosyasının başına <code>paths</code> listesi yazılırsa bu kurallar sadece API dosyalarına dokunulunca yüklenir (örnek aşağıda).</li>
+    <li><strong>Agent dosyasına "önce ara, varsa kullan" maddesi koy</strong>, <a href="#agent-yazmak">backend örneğindeki</a> gibi.</li>
     <li><strong>Görev yazısında var olanı göster:</strong> "Liste için GorevServisi sınıfını kullan, yeni sınıf açma."</li>
-    <li><strong>Kararlar nedeniyle yazılı olsun:</strong> <code>tasarim.md</code> ve <code>kurallar.md</code> "çünkü" ile biter. Claude kuralın amacını bilince bozmaz.</li>
-    <li><strong>Testler eski davranışı korur:</strong> yeni kod eskisini bozarsa test kırmızı olur.</li>
-    <li><strong>Commit'ten önce inceleme:</strong> "Tekrar eden kod var mı, var olan bir fonksiyon kullanılabilir miydi?" diye sor. Claude Code'un yerleşik <code>/simplify</code> komutu değişen kodu yeniden kullanım ve sadelik için gözden geçirir ve düzeltmeleri uygular; commit'ten önce <code>git diff</code> ile bak.</li>
+    <li><strong>Kararları nedeniyle yaz:</strong> <code>tasarim.md</code> ve <code>kurallar.md</code> maddeleri "çünkü" ile bitsin. Claude bir kuralın amacını bilince onu bozmaz.</li>
+    <li><strong>Testlere güven:</strong> yeni kod eski bir davranışı bozarsa test kırmızı olur ve hata hemen görünür.</li>
+    <li><strong>Commit'ten önce incelet:</strong> "Tekrar eden kod var mı, var olan bir fonksiyon kullanılabilir miydi?" diye sor. Claude Code'un yerleşik <code>/simplify</code> komutu değişen kodu yeniden kullanım ve sadelik için gözden geçirir ve düzeltmeleri uygular. Uyguladıklarını commit'ten önce <code>git diff</code> ile kontrol et.</li>
   </ul>
   <div class="blk"><div class="bh"><span>.claude/rules/api.md</span></div><pre><code>---
 paths:
@@ -389,6 +458,7 @@ paths:
 
 - Yeni adres eklemeden önce src/api/ içindeki benzer adrese bak, aynı yapıyı kullan.
 - Veritabanına sadece src/servisler/ üzerinden erişilir.</code></pre></div>
+  <p>Bir ay sonra projeye döndüğünde ilk mesajın şöyle olabilir:</p>
   <div class="blk"><div class="bh"><span>Bir ay sonra ilk mesaj</span></div><pre><code>docs/plan.md ve docs/tasarim.md dosyalarını oku. Sıradaki adımı tek cümleyle söyle.
 Kod yazmadan önce bu işte kullanılabilecek var olan sınıf ve fonksiyonları
 dosya yollarıyla listele. Yenisini ancak var olan yetmiyorsa yaz.</code></pre></div>
@@ -396,31 +466,36 @@ dosya yollarıyla listele. Yenisini ancak var olan yetmiyorsa yaz.</code></pre><
 
 <section id="yardim">
   <h2>Claude'dan nasıl yardım istenir?</h2>
-  <p class="lead">İyi istek kısa, net ve kontrol edilebilir olur. İşe yarayan kalıplar:</p>
+  <p class="lead">İyi bir istek kısa, net ve sonucu kontrol edilebilir olur. Claude'a ne istediğini, nerede istediğini ve işin bittiğini nasıl anlayacağını söylersen ilk denemede doğru sonuca çok daha sık ulaşırsın. Aşağıdaki kalıplar sık işe yarar.</p>
   <div class="it"><h3>"Bana tek tek soru sor, her soruda önerini yaz."</h3><p>Ne istediğini tam bilmediğin her işte. Soruları Claude düşünür, sen seçersin.</p></div>
-  <div class="it"><h3>"Üç seçenek sun, artısını eksisini yaz, hangisini önerdiğini söyle."</h3><p>Teknoloji ya da yöntem seçerken.</p></div>
-  <div class="it"><h3>"Kod yazma, önce hangi dosyalara dokunacağını listele."</h3><p>Büyük bir değişiklikten önce yön kontrolü için.</p></div>
-  <div class="it"><h3>"Bu planda neyi atladım?"</h3><p>Plan bitince kör noktaları buldurmak için.</p></div>
+  <div class="it"><h3>"Üç seçenek sun, artısını eksisini yaz, hangisini önerdiğini söyle."</h3><p>Bir teknoloji ya da yöntem seçerken.</p></div>
+  <div class="it"><h3>"Kod yazma, önce hangi dosyalara dokunacağını listele."</h3><p>Büyük bir değişiklikten önce Claude'un doğru yöne gittiğini görmek için.</p></div>
+  <div class="it"><h3>"Bu planda neyi atladım?"</h3><p>Plan bitince gözden kaçan noktaları buldurmak için.</p></div>
   <div class="it"><h3>"Emin olmadığın yere 'doğrulanamadı' yaz."</h3><p>Uydurma bilgiyi azaltır, özellikle sürüm ve komut sorularında.</p></div>
-  <div class="it"><h3>"Önce bu hatayı gösteren bir test yaz, sonra düzelt."</h3><p>Hata düzeltirken. Test aynı hatanın geri gelmesini engeller.</p></div>
+  <div class="it"><h3>"Önce bu hatayı gösteren bir test yaz, sonra düzelt."</h3><p>Hata düzeltirken. Test aynı hatanın ileride geri gelmesini engeller.</p></div>
   <div class="it"><h3>"Kod bilmeyen birine anlatır gibi yaz."</h3><p>Rapor ve açıklamalar için.</p></div>
   <div class="it"><h3>"Ne öğrendiysen docs/tuzaklar.md'ye tek satır ekle."</h3><p>Uzun süren bir hata çözülünce. Aynı hataya ikinci kez zaman harcanmaz.</p></div>
-  <p>Ekran görüntüsü ve hata çıktısı doğrudan yapıştırılabilir. "Bu ekranda düğme sağa kaymış" demek uzun bir tariften iyidir.</p>
+  <p>Ekran görüntüsünü ve hata çıktısını doğrudan konuşmaya yapıştırabilirsin. "Bu ekranda düğme sağa kaymış" diyip görüntüyü eklemek, sorunu uzun uzun tarif etmekten daha iyi sonuç verir.</p>
 </section>
 
 <section id="ornek-blog">
   <h2>Örnek 1: Kişisel blog sitesi</h2>
-  <p class="lead">Yazı listesi, yazı sayfası, etiketler ve hakkımda sayfası. Sunucu ve veritabanı yok, en küçük takım.</p>
+  <p class="lead">Bu örnekte yazı listesi, yazı sayfası, etiketler ve hakkımda sayfası olan kişisel bir blog yapılır. Sunucu ve veritabanı gerekmediği için en küçük takımla yürür. İlk projen için iyi bir başlangıçtır.</p>
   <dl class="terms">
-    <div><dt>Teknoloji</dt><dd>Statik site: düz HTML ya da Astro gibi bir site üretici. Yazılar Markdown dosyası, yayın GitHub Pages.</dd></div>
-    <div><dt>Takım</dt><dd>Lider (Fable), frontend ve tester (Sonnet). Yazılar dosyada durduğu için backend ve database agent'ı yok.</dd></div>
-    <div><dt>Kontrol</dt><dd>Tarayıcıda 375, 768 ve 1280 piksel genişlik, açık ve koyu tema.</dd></div>
+    <div><dt>Teknoloji</dt><dd>Statik site: düz HTML ya da Astro gibi bir site üretici. Yazılar Markdown dosyası olarak yazılır, site GitHub Pages'te yayınlanır.</dd></div>
+    <div><dt>Takım</dt><dd>Lider (Fable), frontend ve tester (Sonnet). Yazılar dosyada durduğu için backend ve database agent'ı gerekmez.</dd></div>
+    <div><dt>Kontrol</dt><dd>Tarayıcıda 375, 768 ve 1280 piksel genişlikte, açık ve koyu temada bakılır.</dd></div>
   </dl>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Hazırlığı yap</h3>
+  <p><a href="#hazirlik">Hazırlık bölümündeki</a> gibi boş bir klasör aç, git ekle ve Claude Code'u o klasörde başlat.</p>
+  <h3>2. İlk mesajı gönder</h3>
   <div class="blk"><div class="bh"><span>İlk mesaj</span></div><pre><code>Kişisel bir blog sitesi yapmak istiyorum, yazılarımı Markdown ile yazacağım.
 Kod yazma. Önce bana tek tek soru sor (görünüm, yorum olacak mı, etiketler,
 nerede yayınlanacak) ve her soruda önerini yaz.
 Sonra docs/tasarim.md yaz ve onayımı bekle.</code></pre></div>
-  <h3>Plan</h3>
+  <h3>3. Planı onayla</h3>
+  <p>Tasarım belgesi onaylandıktan sonra Claude'dan <a href="#plan">planı yazmasını</a> iste. Bu proje için plan aşağı yukarı şöyle olur:</p>
   <ol>
     <li>İskelet, test ve yayın: boş sayfa canlı adreste açılıyor.</li>
     <li>Ortak şablon: üst menü, alt bilgi, stil.</li>
@@ -430,33 +505,24 @@ Sonra docs/tasarim.md yaz ve onayımı bekle.</code></pre></div>
     <li>SEO (arama motoru ayarları): sitemap, RSS (yazı akışı), paylaşım etiketleri.</li>
     <li>Son kontrol.</li>
   </ol>
-  <p>Adımların çoğu tek dosyalık olduğu için lider çoğunu kendisi yazar. Frontend ve tester sadece ortak şablon gibi büyük adımlarda çağrılır.</p>
+  <h3>4. Adımları döngüyle ilerlet</h3>
+  <p>Her adım <a href="#dongu">döngüdeki sırayla</a> yapılır. Bu projede adımların çoğu tek dosyalık olduğu için lider çoğunu kendisi yazar. Frontend ve tester sadece ortak şablon gibi büyük adımlarda çağrılır.</p>
 </section>
 
 <section id="ornek-gorev">
   <h2>Örnek 2: Yapılacaklar listesi</h2>
-  <p class="lead">Üye olunur, görev eklenir, tamamlanır ve silinir. Sunucu, veritabanı ve arayüz var: tam takım örneği.</p>
+  <p class="lead">Bu örnekte kullanıcılar üye olur, kendi görevlerini ekler, tamamlar ve siler. Sunucu, veritabanı ve arayüz bir arada olduğu için takımın tamamı çalışır. Agent'ların aynı anda nasıl çalıştığını görmek için iyi bir örnektir.</p>
   <dl class="terms">
     <div><dt>Teknoloji</dt><dd>Örnek seçim: Node.js ile API, PostgreSQL veritabanı, Vue ile arayüz, yerelde Docker Compose.</dd></div>
     <div><dt>Takım</dt><dd>Lider (Fable). Backend, frontend, database ve tester (Sonnet). Sadece okuyan bir güvenlik incelemesi.</dd></div>
     <div><dt>Kontrol</dt><dd>API testleri, tarayıcıda üye olma ve görev ekleme, telefon genişliği.</dd></div>
   </dl>
+  <p>İlk mesaj diğer örneklerle aynı kalıptadır, sorular projeye göre değişir:</p>
   <div class="blk"><div class="bh"><span>İlk mesaj</span></div><pre><code>Üyelerin kendi yapılacaklar listesini tuttuğu bir web uygulaması yapmak istiyorum.
 Kod yazma. Önce bana tek tek soru sor (giriş yöntemi, görevde hangi alanlar olacak,
 paylaşım olacak mı, teknoloji, nerede çalışacak) ve her soruda önerini yaz.
 Sonra docs/tasarim.md yaz ve onayımı bekle.</code></pre></div>
-  <div class="blk"><div class="bh"><span>3. adımın sözleşmesi</span></div><pre><code>POST /api/gorevler   gövde: { "baslik": "Süt al" }
-  → 201 { "id": 7, "baslik": "Süt al", "bitti": false }
-  → 400 başlık boşsa
-Tablo: gorevler (id, kullanici_id, baslik, bitti, olusturma)
-Arayüz: form#gorev-ekle, liste ul#gorevler &gt; li[data-id]</code></pre></div>
-  <ol>
-    <li><strong>1. dalga:</strong> tester API ve arayüz testlerini sözleşmeye göre yazar, kırmızı olduklarını gösterir.</li>
-    <li><strong>2. dalga:</strong> database tabloyu, backend API'yi, frontend formu aynı anda yazar.</li>
-    <li><strong>3. dalga:</strong> güvenlik incelemesi giriş ve yetkiye bakar (bir üye başkasının görevini silebiliyor mu?).</li>
-    <li><strong>Lider:</strong> bütün testleri çalıştırır, tarayıcıda dener, tek commit atar.</li>
-  </ol>
-  <h3>Plan</h3>
+  <p>Plan aşağı yukarı şöyle olur:</p>
   <ol>
     <li>İskelet: Docker Compose, test altyapısı, boş API.</li>
     <li>Veritabanı şeması.</li>
@@ -466,22 +532,36 @@ Arayüz: form#gorev-ekle, liste ul#gorevler &gt; li[data-id]</code></pre></div>
     <li>Yayın: sunucu ve HTTPS (şifreli bağlantı).</li>
     <li>Son kontrol.</li>
   </ol>
+  <h3>Bir adım nasıl yürür: görev ekleme</h3>
+  <p>Görev ekleme adımı üç agent'ın birlikte çalıştığı bir adımdır. Önce lider sözleşmeyi yazar, böylece herkes aynı adları kullanır:</p>
+  <div class="blk"><div class="bh"><span>Görev ekleme adımının sözleşmesi</span></div><pre><code>POST /api/gorevler   gövde: { "baslik": "Süt al" }
+  → 201 { "id": 7, "baslik": "Süt al", "bitti": false }
+  → 400 başlık boşsa
+Tablo: gorevler (id, kullanici_id, baslik, bitti, olusturma)
+Arayüz: form#gorev-ekle, liste ul#gorevler &gt; li[data-id]</code></pre></div>
+  <p>Sonra iş dalgalar halinde ilerler:</p>
+  <ol>
+    <li><strong>1. dalga:</strong> tester API ve arayüz testlerini sözleşmeye göre yazar ve kırmızı olduklarını gösterir.</li>
+    <li><strong>2. dalga:</strong> database tabloyu, backend API'yi, frontend formu aynı anda yazar.</li>
+    <li><strong>3. dalga:</strong> güvenlik incelemesi giriş ve yetkiye bakar: bir üye başkasının görevini silebiliyor mu?</li>
+    <li><strong>Lider:</strong> bütün testleri çalıştırır, tarayıcıda dener ve tek commit atar.</li>
+  </ol>
 </section>
 
 <section id="ornek-kitap">
   <h2>Örnek 3: Kitap okuma mobil uygulaması</h2>
-  <p class="lead">Okuduğun kitapları ekler, kaldığın sayfayı ve okuma süresini kaydeder, aylık hedef ve istatistik gösterir.</p>
+  <p class="lead">Bu örnekte telefona kurulan bir uygulama yapılır: okuduğun kitapları ekler, kaldığın sayfayı ve okuma süresini kaydeder, aylık hedef ve istatistik gösterir. Mobil projede de aynı yöntem geçerlidir, sadece takım ve kontrol yöntemi değişir.</p>
   <dl class="terms">
-    <div><dt>Teknoloji</dt><dd>Örnek seçim: React Native (Expo). Veriler telefonda (SQLite).</dd></div>
+    <div><dt>Teknoloji</dt><dd>Örnek seçim: React Native (Expo). Veriler telefonda (SQLite) durur.</dd></div>
     <div><dt>Takım</dt><dd>Lider (Fable). Mobil, veri (SQLite tabloları ve sorgular) ve tester (Sonnet).</dd></div>
-    <div><dt>Kontrol</dt><dd>Kendi telefonunda Expo Go (uygulamayı telefonda deneme aracı) ile; küçük ve büyük ekran, açık ve koyu tema.</dd></div>
+    <div><dt>Kontrol</dt><dd>Kendi telefonunda Expo Go (uygulamayı telefonda deneme aracı) ile; küçük ve büyük ekranda, açık ve koyu temada.</dd></div>
   </dl>
   <div class="blk"><div class="bh"><span>İlk mesaj</span></div><pre><code>Okuduğum kitapları ve okuma sürelerimi takip eden bir mobil uygulama yapmak istiyorum.
 Kod yazma. Önce bana tek tek soru sor (iOS mu Android mi, hesap gerekir mi,
 veriler nerede durur, bildirim olacak mı, teknoloji) ve her soruda önerini yaz.
 Sonra docs/tasarim.md yaz ve onayımı bekle.</code></pre></div>
-  <p><strong>Şimdilik yapılmayacaklar</strong> burada çok önemli: hesap, bulut eşitleme ve arkadaşlarla paylaşım ilk sürüme girmez. Bu üç madde yazılmazsa Claude sunucu ve veritabanı kurmaya kalkabilir.</p>
-  <h3>Plan</h3>
+  <p>Bu projede tasarım belgesindeki <strong>şimdilik yapılmayacaklar</strong> listesi çok önemlidir. Hesap, bulut eşitleme ve arkadaşlarla paylaşım ilk sürüme girmez. Bu üç madde yazılmazsa Claude bir sunucu ve veritabanı kurmaya kalkabilir ve proje gereksiz yere büyür.</p>
+  <p>Plan aşağı yukarı şöyle olur:</p>
   <ol>
     <li>İskelet: Expo, test altyapısı, telefonda boş ekran.</li>
     <li>Kitap ekleme: ad, yazar, sayfa sayısı.</li>
@@ -495,13 +575,13 @@ Sonra docs/tasarim.md yaz ve onayımı bekle.</code></pre></div>
 
 <section id="komutlar">
   <h2>Komut özeti</h2>
-  <p class="lead">Bölümlerde geçmeyen sık kullanılanlar.</p>
-  <p class="r"><code>/init</code><span>Var olan kodu inceleyip başlangıç <code>CLAUDE.md</code> dosyası yazar.</span></p>
+  <p class="lead">Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır. Yukarıdaki bölümlerde geçmeyen ama sık işe yarayanlar burada.</p>
+  <p class="r"><code>/init</code><span>Var olan bir projede kodu inceleyip başlangıç <code>CLAUDE.md</code> dosyası yazar.</span></p>
   <p class="r"><code>/model</code><span>Model seçiciyi açar.</span></p>
   <p class="r"><code>/plugin</code><span>Plugin kurma ve yönetme panelini açar.</span></p>
-  <p class="r"><code>Shift+Tab</code><span>Terminalde izin modunu değiştirir (Plan moduna geçmenin kısa yolu).</span></p>
+  <p class="r"><code>Shift+Tab</code><span>Terminalde izin modunu değiştirir. Plan moduna geçmenin kısa yoludur.</span></p>
   <p class="r"><code>Esc</code><span>Claude'u o anki işinde durdurur, konuşma kaybolmaz.</span></p>
-  <p class="r"><code>claude --continue</code><span>Bu klasördeki son konuşmaya devam eder.</span></p>
+  <p class="r"><code>claude --continue</code><span>Bu klasördeki son konuşmaya kaldığı yerden devam eder.</span></p>
 </section>
 
 <section id="kaynaklar">

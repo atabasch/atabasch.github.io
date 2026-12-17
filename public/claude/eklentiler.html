@@ -35,8 +35,8 @@ main ol li,main ul:not(.links) li{margin:6px 0;max-width:70ch}
   <div>
     <div>
       <h1>claude code eklentileri · cep rehberi</h1>
-      <p>Plugin, skill ve MCP ne demek, hangisi ne işe yarar, terminalde ve masaüstü uygulamasında nasıl kurulur.</p>
-      <p class="surum">Claude Code (terminal ve masaüstü uygulaması) için yazıldı. Son kontrol: 2026-12-16.</p>
+      <p>Claude Code'a yeni yetenekler plugin, skill ve MCP sunucusu olarak eklenir. Bu sayfa bunların ne olduğunu, hangisinin ne işe yaradığını ve terminalde ya da masaüstü uygulamasında adım adım nasıl kurulduğunu anlatır. Sonunda hangi plugin'i ne zaman kurman gerektiğine dair kısa bir öneri listesi var.</p>
+      <p class="surum">Claude Code (terminal ve masaüstü uygulaması) için yazıldı. Son kontrol: 2026-12-17.</p>
     </div>
     <svg viewBox="0 0 800 340" role="img" aria-label="Claude Code penceresinde /plugin komutu ve kurulum, yanında plugin paket ve skill tarif etiketleri">
       <rect width="800" height="340" fill="#efeee9"/>
@@ -79,33 +79,49 @@ main ol li,main ul:not(.links) li{margin:6px 0;max-width:70ch}
 
 <section id="farklar">
   <h2>Skill, plugin, MCP: fark ne?</h2>
-  <p class="lead">Beşi de Claude'a yeni bir yetenek ekler, ama farklı yoldan. Proje düzeni (lider, agent'lar, plan) <a href="./">proje geliştirme rehberinde</a>.</p>
+  <p class="lead">Claude Code kurulduğu haliyle de çok iş yapar, ama ona yeni yetenekler eklenebilir. Bunun beş yolu vardır ve hepsi farklı bir işe yarar. Aşağıdaki liste hangisinin ne olduğunu kısaca anlatır. Takım lideri, agent'lar ve plan gibi proje düzeni ise <a href="./">proje geliştirme rehberinde</a>.</p>
   <dl class="terms">
-    <div><dt>Skill</dt><dd>Bir işin tarifi (<code>SKILL.md</code>). <code>/ad</code> ile ya da Claude gerekli gördüğünde açılır. Sadece açıklaması bağlamda (Claude'un o an aklında tuttuğu metin) durur.</dd></div>
-    <div><dt>Agent</dt><dd>Kendi bağlamında çalışan yardımcı. İşi devralır, sonucu lidere döner.</dd></div>
-    <div><dt>Hook</dt><dd>Belli bir anda kendiliğinden çalışan komut (dosya kaydedilince, oturum açılınca).</dd></div>
-    <div><dt>MCP sunucusu</dt><dd>Claude'a dış bir sistemin araçlarını açar: GitHub, veritabanı, tarayıcı.</dd></div>
-    <div><dt>Plugin</dt><dd>Bunların birkaçını tek kurulumla getiren paket. Kaldırınca hepsi birlikte gider.</dd></div>
+    <div><dt>Skill</dt><dd>Bir işin tarifi (<code>SKILL.md</code>). <code>/ad</code> yazınca ya da Claude gerekli gördüğünde açılır. Kullanılmadığı sürece sadece kısa açıklaması bağlamda (Claude'un o an aklında tuttuğu metin) durur.</dd></div>
+    <div><dt>Agent</dt><dd>Kendi bağlamında çalışan yardımcı. Bir işi devralır, bitince sonucu lidere döner.</dd></div>
+    <div><dt>Hook</dt><dd>Belli bir anda kendiliğinden çalışan komut, örneğin bir dosya kaydedilince ya da oturum açılınca.</dd></div>
+    <div><dt>MCP sunucusu</dt><dd>Claude'a dış bir sistemin araçlarını açar: GitHub, veritabanı, tarayıcı gibi.</dd></div>
+    <div><dt>Plugin</dt><dd>Bunların birkaçını tek kurulumla getiren paket. Kaldırınca içindekilerin hepsi birlikte gider.</dd></div>
   </dl>
-  <p>Bir plugin klasöründe şunlar bulunabilir: <code>skills/</code>, <code>agents/</code>, <code>commands/</code>, <code>hooks/hooks.json</code>, <code>.mcp.json</code> (MCP sunucuları) ve <code>.lsp.json</code> (dil sunucusu: tanıma git, hata göster).</p>
+  <p>Çoğu zaman tek tek skill ya da MCP aramak yerine bir plugin kurarsın, çünkü plugin gereken parçaları birlikte getirir. Bir plugin klasöründe şunlar bulunabilir: <code>skills/</code>, <code>agents/</code>, <code>commands/</code>, <code>hooks/hooks.json</code>, <code>.mcp.json</code> (MCP sunucuları) ve <code>.lsp.json</code> (dil sunucusu: koddaki bir adın tanımına gitmek ve hataları görmek için).</p>
 </section>
 
 <section id="terminal">
   <h2>Terminalde kurmak ve yönetmek</h2>
-  <p class="lead">Plugin'ler marketplace (plugin listesi tutan depo) üzerinden kurulur. Anthropic'in resmi marketplace'i <code>claude-plugins-official</code> ilk etkileşimli terminal oturumunda kendiliğinden eklenir (şirket ayarıyla kapatılmış olabilir).</p>
-  <p class="r"><code>/plugin</code><span>Yönetim panelini açar, sekmeler arasında Tab ile geçilir.</span></p>
-  <p class="r"><code>/plugin install commit-commands@claude-plugins-official</code><span>Resmi marketplace'ten plugin kurar (biçim: <code>ad@marketplace</code>).</span></p>
+  <p class="lead">Plugin'ler bir marketplace (plugin listesi tutan depo) üzerinden kurulur. Anthropic'in resmi marketplace'i <code>claude-plugins-official</code> adını taşır ve ilk etkileşimli terminal oturumunda kendiliğinden eklenir. Şirket bilgisayarlarında bu bir ayarla kapatılmış olabilir.</p>
+
+  <h3>İlk plugin'ini kurmak</h3>
+  <p class="note">Aşağıdaki adımları sırayla uygula. Örnekte commit ve push işlerini kolaylaştıran <code>commit-commands</code> kuruluyor.</p>
+  <h3>1. Yönetim panelini aç</h3>
+  <p>Panelde hangi plugin'lerin kurulabileceğini ve hangilerinin kurulu olduğunu görürsün. Sekmeler arasında Tab ile geçilir. Paneli kullanmak istemezsen 2. adımdaki komutu doğrudan yazabilirsin.</p>
+  <p class="r"><code>/plugin</code><span>Plugin yönetim panelini açar.</span></p>
+  <h3>2. Plugin'i kur</h3>
+  <p>Kurulum komutunda plugin'in adı ve hangi marketplace'ten geldiği <code>ad@marketplace</code> biçiminde yazılır. Bu komut Claude Code 2.1.339 ve üstünü ister. Hata verirse önce normal terminalde <code>claude update</code> ile güncelle.</p>
+  <p class="r"><code>/plugin install commit-commands@claude-plugins-official</code><span>Resmi marketplace'ten plugin kurar.</span></p>
+  <h3>3. Gerekirse plugin'i yükle</h3>
+  <p>Çoğu zaman plugin hemen etkin olur ve kurulum özetinde "Plugin is now active" yazar. <code>/plugin</code> paneli kapanırken de yükleme kendiliğinden yapılır. Özet "Run /reload-plugins to apply" diyorsa ya da plugin'i normal terminalden kurduysan şu komutu çalıştır:</p>
+  <p class="r"><code>/reload-plugins</code><span>Plugin değişikliklerini Claude Code'u kapatıp açmadan yükler.</span></p>
+  <h3>4. Kurulduğunu kontrol et</h3>
+  <p>Bu komut Claude Code'un içinde değil, normal terminalde (kabukta) çalışır.</p>
+  <p class="r"><code>claude plugin list</code><span>Kurulu plugin'leri listeler.</span></p>
+
+  <h3>Sık kullanılan komutlar</h3>
+  <p>Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır. <code>/</code> ile başlayanlar Claude Code'un içinde, <code>claude</code> ile başlayanlar normal terminalde çalışır.</p>
   <p class="r"><code>/plugin marketplace add sahip/depo</code><span>GitHub'daki başka bir marketplace'i ekler.</span></p>
   <p class="r"><code>/plugin marketplace list</code><span>Ekli marketplace'leri listeler.</span></p>
-  <p class="r"><code>/plugin disable commit-commands@claude-plugins-official</code><span>Plugin'i kaldırmadan kapatır (<code>enable</code> geri açar).</span></p>
+  <p class="r"><code>/plugin disable commit-commands@claude-plugins-official</code><span>Plugin'i kaldırmadan kapatır. <code>enable</code> geri açar.</span></p>
   <p class="r"><code>/plugin uninstall commit-commands@claude-plugins-official</code><span>Plugin'i kaldırır.</span></p>
   <div class="note warn"><p>Plugin son kapsamdan da kaldırılınca kalıcı veri klasörü (<code>~/.claude/plugins/data/</code> altında) silinir ve geri gelmez. Kabuktaki <code>claude plugin uninstall</code> komutuna <code>--keep-data</code> eklersen veri kalır.</p></div>
-  <p class="r"><code>/reload-plugins</code><span>Plugin değişikliklerini Claude Code'u kapatmadan yükler.</span></p>
   <p class="r"><code>claude plugin install commit-commands@claude-plugins-official --scope project</code><span>Kabuktan, proje kapsamında kurar.</span></p>
   <p class="r"><code>claude plugin update commit-commands@claude-plugins-official</code><span>Tek bir plugin'i günceller.</span></p>
-  <p class="r"><code>claude plugin list</code><span>Kurulu plugin'leri listeler.</span></p>
-  <p class="r"><code>claude update</code><span>Claude Code'u günceller, bazı plugin komutları yeni sürüm ister.</span></p>
+  <p class="r"><code>claude update</code><span>Claude Code'u günceller. Bazı plugin komutları yeni sürüm ister.</span></p>
+
   <h3>Kapsam: plugin kimde açık olacak?</h3>
+  <p>Bir plugin'i sadece kendin için, bütün ekip için ya da sadece bu projede kendin için kurabilirsin. Buna kapsam denir ve kurulumun hangi ayar dosyasına yazılacağını belirler.</p>
   <table class="stack">
     <thead><tr><th>Kapsam</th><th>Nereye yazılır</th><th>Kim için</th></tr></thead>
     <tbody>
@@ -114,42 +130,43 @@ main ol li,main ul:not(.links) li{margin:6px 0;max-width:70ch}
       <tr><td>local</td><td><code>.claude/settings.local.json</code></td><td>Sadece sen, sadece bu depo</td></tr>
     </tbody>
   </table>
-  <p>Kapsam verilmezse plugin senin (user) kapsamına kurulur. Ekip için proje kapsamı seçilir. Dosya plugin'i makinelere indirmez: her ekip üyesi depoyu klonladıktan sonra bir kez <code>claude plugin install … --scope project</code> çalıştırır.</p>
+  <p>Kapsam yazılmazsa plugin senin (user) kapsamına kurulur. Ekip için proje kapsamı seçilir. Ama bu ayar dosyası plugin'i diğer bilgisayarlara kendiliğinden indirmez: her ekip üyesi depoyu klonladıktan sonra bir kez <code>claude plugin install … --scope project</code> çalıştırır.</p>
 </section>
 
 <section id="masaustu">
   <h2>Masaüstü uygulamasında (Code sekmesi)</h2>
-  <p class="lead">Masaüstü uygulaması terminalle aynı ayar dosyalarını okur. Terminalde senin kapsamında kurduğun plugin masaüstünde de açıktır.</p>
+  <p class="lead">Claude masaüstü uygulamasının Code sekmesi terminalle aynı ayar dosyalarını okur. Terminalde kendin için (user kapsamında) kurduğun plugin masaüstünde de açıktır, ikisinde ayrı ayrı kurman gerekmez.</p>
+
   <h3>Plugin eklemek</h3>
-  <ol>
-    <li>İstem kutusunun yanındaki <strong>+</strong> düğmesine bas.</li>
-    <li>Menüde <strong>Add plugins</strong> varsa onu, yoksa <strong>Plugins → Browse plugins</strong> yolunu seç.</li>
-    <li>Plugin'i seç ve kapsamı (senin için ya da proje için) belirle.</li>
-  </ol>
-  <p>Açmak, kapatmak ve kaldırmak için: <strong>+ → Plugins → Manage plugins</strong>.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Eklenti menüsünü aç</h3>
+  <p>İstem kutusunun yanındaki <strong>+</strong> düğmesine bas.</p>
+  <h3>2. Plugin listesine git</h3>
+  <p>Menüde <strong>Add plugins</strong> varsa onu, yoksa <strong>Plugins → Browse plugins</strong> yolunu seç.</p>
+  <h3>3. Plugin'i seç ve kapsamı belirle</h3>
+  <p>Kurmak istediğin plugin'i seç. Kimin için kurulacağını sorar: kendin için (bütün projelerinde), bu proje için (ekiple paylaşılır) ya da yalnızca yerel (sadece sen, sadece bu projede). Emin değilsen kendin için seç.</p>
+  <p>Sonradan açmak, kapatmak ya da kaldırmak için: <strong>+ → Plugins → Manage plugins</strong>.</p>
+
   <h3>Skill ve komut kullanmak</h3>
-  <ol>
-    <li>İstem kutusuna <code>/</code> yaz ya da <strong>+ → Slash commands</strong> seç.</li>
-    <li>Listede yerleşik komutlar, kendi skill'lerin, projenin skill'leri ve plugin skill'leri görünür.</li>
-    <li>Birini seç, ardından işini yaz ve gönder.</li>
-  </ol>
+  <p>İstem kutusuna <code>/</code> yazınca ya da <strong>+ → Slash commands</strong> seçince bir liste açılır. Listede yerleşik komutlar, kendi skill'lerin, projenin skill'leri ve plugin'lerden gelen skill'ler görünür. Birini seç, ardından ne istediğini yaz ve gönder. Plugin'den gelen bir skill'i adıyla da çağırabilirsin:</p>
   <p class="r"><code>/plugin-adi:skill-adi</code><span>Plugin'den gelen bir skill'i adıyla çağırır.</span></p>
   <p>Skill'i her zaman elle çağırman gerekmez. Claude, açıklaması işine uyan skill'i kendisi açar.</p>
+
   <h3>Bilmekte fayda olanlar</h3>
   <ul>
-    <li><strong>Model ve izin modu:</strong> istem kutusunun altındaki satırda seçilir. Masaüstünde Shift+Tab izin modunu değiştirmez.</li>
-    <li><strong>Plan modu:</strong> mod seçicide <strong>Plan</strong>. Plan onaylanınca uygulamak için <strong>Accept edits</strong> ya da <strong>Manual</strong> moduna geçilir.</li>
+    <li><strong>Model ve izin modu</strong> istem kutusunun altındaki satırda seçilir. Masaüstünde Shift+Tab izin modunu değiştirmez.</li>
+    <li><strong>Plan modu</strong> için mod seçicide <strong>Plan</strong>'ı seç. Plan onaylanınca uygulamak için <strong>Accept edits</strong> ya da <strong>Manual</strong> moduna geçilir.</li>
     <li><strong>Paralel oturumlar:</strong> Ctrl+N (macOS'ta Cmd+N) yeni oturum açar, Ctrl+Tab oturumlar arasında geçer.</li>
-    <li><strong>Worktree:</strong> istem kutusunun altındaki anahtar açılınca oturum ayrı bir çalışma kopyasında (git worktree) çalışır, aynı anda iki iş birbirinin dosyasına karışmaz.</li>
-    <li><strong>Tarayıcı önizleme:</strong> Ctrl+Shift+B (macOS'ta Cmd+Shift+B) ile açılır, Claude yaptığı sayfayı kendisi açıp dener.</li>
+    <li><strong>Worktree:</strong> istem kutusunun altındaki anahtar açılınca oturum ayrı bir çalışma kopyasında (git worktree) çalışır. Böylece aynı anda yürüyen iki iş birbirinin dosyasına karışmaz.</li>
+    <li><strong>Tarayıcı önizleme</strong> Ctrl+Shift+B (macOS'ta Cmd+Shift+B) ile açılır. Claude yaptığı sayfayı orada kendisi açıp dener.</li>
   </ul>
   <div class="note"><p>Senin (user) ya da yerel (local) kapsamda kurduğun plugin'ler bulut oturumlarında yoktur. WSL oturumlarında plugin kullanılamaz.</p></div>
 </section>
 
 <section id="resmi">
   <h2>Resmi marketplace'te bilinen plugin'ler</h2>
-  <p class="lead">Resmi dizin (claude.com/plugins) kurulum sıralaması göstermiyor. Bunlar resmi marketplace'te en çok bilinenler. Kurmak için satırı kopyalayıp Claude Code'a yapıştır.</p>
-  <p class="r"><code>/plugin install frontend-design@claude-plugins-official</code><span>Şablon gibi görünmeyen, özgün arayüz tasarlamak için yönlendirme; dizin sayfasında bir milyonun üzerinde kurulum görünüyor (Aralık 2026).</span></p>
+  <p class="lead">Resmi dizin (claude.com/plugins) plugin'leri kurulum sayısına göre sıralamadığı için "en çok kullanılanlar" listesi verilemiyor. Aşağıdakiler resmi marketplace'te en çok bilinenler. Hepsini kurma: işine yarayanı seç, satırı kopyala ve Claude Code'a yapıştır. Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır.</p>
+  <p class="r"><code>/plugin install frontend-design@claude-plugins-official</code><span>Şablon gibi görünmeyen, özgün arayüz tasarlamak için yönlendirme.</span></p>
   <p class="r"><code>/plugin install code-review@claude-plugins-official</code><span>Değişikliği birden çok agent ile inceler, bulguları güven puanıyla verir.</span></p>
   <p class="r"><code>/plugin install commit-commands@claude-plugins-official</code><span>Commit, push ve pull request açma komutları ekler.</span></p>
   <p class="r"><code>/plugin install feature-dev@claude-plugins-official</code><span>Keşif, mimari ve inceleme agent'larıyla adım adım özellik geliştirir.</span></p>
@@ -159,45 +176,56 @@ main ol li,main ul:not(.links) li{margin:6px 0;max-width:70ch}
   <p class="r"><code>/plugin install claude-md-management@claude-plugins-official</code><span><code>CLAUDE.md</code> dosyalarını denetler ve güncel tutar.</span></p>
   <p class="r"><code>/plugin install claude-code-setup@claude-plugins-official</code><span>Kod tabanını inceler, işine yarayacak hook, skill ve MCP sunucularını önerir.</span></p>
   <p class="r"><code>/plugin install superpowers@claude-plugins-official</code><span>Topluluk yapımı: beyin fırtınası, plan yazma, önce test ve hata ayıklama skill'leri.</span></p>
-  <p class="r"><code>/plugin install ralph-loop@claude-plugins-official</code><span>Aynı istemi görev bitene kadar döngüde çalıştırır, döngü sürdükçe token (kullanım) harcaması da artar.</span></p>
+  <p class="r"><code>/plugin install ralph-loop@claude-plugins-official</code><span>Aynı istemi görev bitene kadar döngüde çalıştırır. Döngü sürdükçe token (kullanım) harcaması da artar.</span></p>
   <h3>Dil sunucuları (LSP)</h3>
-  <p>Claude'a kodda tanıma gitme ve hata görme yeteneği verir. Projenin diline uyanı kur: <code>typescript-lsp</code>, <code>pyright-lsp</code> (Python), <code>gopls-lsp</code> (Go), <code>rust-analyzer-lsp</code>, <code>php-lsp</code>, <code>jdtls-lsp</code> (Java), <code>csharp-lsp</code>, <code>kotlin-lsp</code>, <code>swift-lsp</code>, <code>ruby-lsp</code>.</p>
+  <p>Dil sunucusu, Claude'a kodda bir adın tanımına gitme ve hataları görme yeteneği verir. Böylece Claude kodu daha az okuyarak daha doğru anlar. Projenin diline uyanı kur: <code>typescript-lsp</code>, <code>pyright-lsp</code> (Python), <code>gopls-lsp</code> (Go), <code>rust-analyzer-lsp</code>, <code>php-lsp</code>, <code>jdtls-lsp</code> (Java), <code>csharp-lsp</code>, <code>kotlin-lsp</code>, <code>swift-lsp</code>, <code>ruby-lsp</code>.</p>
   <p class="r"><code>/plugin install typescript-lsp@claude-plugins-official</code><span>Örnek: TypeScript ve JavaScript için dil sunucusu.</span></p>
   <h3>Dış servisler (MCP içeren plugin'ler)</h3>
-  <div class="it"><h3>context7</h3><p>Kütüphanelerin güncel belgelerini getirir, Claude eski sürüme göre kod yazmaz.</p></div>
+  <p>Bu plugin'ler Claude'u bir dış servise bağlar. Sadece gerçekten kullandığın servisinkini kur, çünkü her biri bağlamda yer kaplar.</p>
+  <div class="it"><h3>context7</h3><p>Kütüphanelerin güncel belgelerini getirir. Claude eski sürüme göre kod yazmaz.</p></div>
   <div class="it"><h3>playwright</h3><p>Tarayıcıyı Claude'a açar: sayfayı açar, tıklar, ekran görüntüsü alır.</p></div>
   <div class="it"><h3>github</h3><p>Issue, pull request ve depo işlerini Claude Code içinden yapar.</p></div>
-  <div class="it"><h3>linear, asana, gitlab, firebase, terraform</h3><p>İlgili servisin araçlarını bağlar. Sadece kullandığın servisi kur.</p></div>
+  <div class="it"><h3>linear, asana, gitlab, firebase, terraform</h3><p>İlgili servisin araçlarını bağlar.</p></div>
 </section>
 
 <section id="skills">
   <h2>Anthropic'in skill deposu</h2>
-  <p class="lead">Anthropic'in <code>anthropics/skills</code> deposu hazır skill'ler içerir. Önce depo marketplace olarak eklenir, sonra paket kurulur.</p>
+  <p class="lead">Anthropic, GitHub'daki <code>anthropics/skills</code> deposunda hazır skill'ler yayınlar. Word, PDF ve Excel dosyası üretmek ya da kendi skill'ini yazmak gibi işler için kullanışlıdır. Bu depo ayrı bir marketplace olarak eklenir, sonra içindeki paket kurulur.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Depoyu marketplace olarak ekle</h3>
   <p class="r"><code>/plugin marketplace add anthropics/skills</code><span>Anthropic'in skill deposunu marketplace olarak ekler.</span></p>
+  <h3>2. İstediğin paketi kur</h3>
+  <p>Depoda iki paket var. Belge işleri için birincisini, diğer örnekler için ikincisini kur. İkisini de kurabilirsin.</p>
   <p class="r"><code>/plugin install document-skills@anthropic-agent-skills</code><span>Word, PDF, PowerPoint ve Excel dosyası okuma ve yazma skill'lerini kurar.</span></p>
-  <p class="r"><code>/plugin install example-skills@anthropic-agent-skills</code><span>Örnek skill paketini kurar (tasarım, test, skill yazma).</span></p>
+  <p class="r"><code>/plugin install example-skills@anthropic-agent-skills</code><span>Örnek skill paketini kurar: tasarım, test, skill yazma.</span></p>
+  <h3>3. Skill'leri gör</h3>
+  <p class="r"><code>/skills</code><span>Kullanılabilen skill'leri listeler. claude.ai hesabıyla girdiysen orada açtığın skill'ler de görünür.</span></p>
+  <h3>Paketlerde neler var?</h3>
   <div class="it"><h3>docx, pdf, pptx, xlsx</h3><p>Word belgesi, PDF, sunum ve Excel tablosu oluşturur, okur ve düzenler.</p></div>
   <div class="it"><h3>skill-creator</h3><p>Yeni bir skill yazdırır, dener ve açıklamasını iyileştirir. Kendi skill'ini yazmanın en kolay yolu.</p></div>
   <div class="it"><h3>frontend-design</h3><p>Özgün görünümlü arayüz tasarımı için yönlendirme.</p></div>
   <div class="it"><h3>webapp-testing</h3><p>Yerelde çalışan web uygulamasını Playwright ile açıp dener.</p></div>
   <div class="it"><h3>mcp-builder</h3><p>Kendi MCP sunucunu yazarken izlenecek yol.</p></div>
   <div class="it"><h3>Diğerleri</h3><p>canvas-design, algorithmic-art, theme-factory, brand-guidelines, doc-coauthoring, internal-comms, web-artifacts-builder, slack-gif-creator.</p></div>
-  <p class="r"><code>/skills</code><span>Kullanılabilen skill'leri listeler; claude.ai hesabıyla girdiysen orada açtığın skill'ler de görünür.</span></p>
 </section>
 
 <section id="topluluk">
   <h2>Topluluk paketleri</h2>
-  <p class="lead">GitHub'da çok yıldız almış iki büyük paket. Yıldız sayısı güvenlik ya da kalite kanıtı değildir.</p>
+  <p class="lead">Anthropic dışında insanların hazırladığı paketler de var. Aşağıdakiler GitHub'da çok yıldız almış iki büyük paket. Yıldız sayısı popülerliği gösterir, güvenliği ya da kaliteyi kanıtlamaz. Kurmadan önce <a href="#guvenlik">güvenlik bölümüne</a> bak.</p>
   <div class="it"><h3>superpowers (obra/superpowers)</h3><p>İş akışı skill'leri: önce beyin fırtınası, sonra plan, önce test, sistemli hata ayıklama. Resmi marketplace'te de var (yukarıda).</p></div>
-  <div class="it"><h3>everything-claude-code (ECC)</h3><p>Çok sayıda agent, skill ve komuttan oluşan büyük bir koleksiyon. Hepsini açık tutmak bağlamı doldurur, kullandıklarını bırak.</p></div>
-  <p class="r"><code>/plugin marketplace add https://github.com/affaan-m/ECC</code><span>ECC marketplace'ini ekler (deponun kendi sayfasındaki komut).</span></p>
+  <div class="it"><h3>everything-claude-code (ECC)</h3><p>Çok sayıda agent, skill ve komuttan oluşan büyük bir koleksiyon. Hepsini açık tutmak bağlamı doldurur, sadece kullandıklarını açık bırak.</p></div>
+  <div class="note warn"><p>Anthropic üçüncü taraf marketplace'lerini incelemez.</p></div>
+  <h3>ECC'yi kurmak</h3>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Marketplace'i ekle</h3>
+  <p class="r"><code>/plugin marketplace add https://github.com/affaan-m/ECC</code><span>ECC marketplace'ini ekler. Komut deponun kendi sayfasından alındı.</span></p>
+  <h3>2. Paketi kur</h3>
   <p class="r"><code>/plugin install ecc@ecc</code><span>ECC paketini kurar.</span></p>
-  <div class="note warn"><p>Anthropic üçüncü taraf marketplace'lerini incelemez. Kurmadan önce aşağıdaki güvenlik adımlarına bak.</p></div>
 </section>
 
 <section id="secim">
   <h2>Hangisini kurmalı?</h2>
-  <p class="lead">Az ve işe yarayan. Her plugin'in açıklaması ve araçları bağlamda yer kaplar.</p>
+  <p class="lead">Kural basit: az ve işe yarayan. Her plugin'in açıklaması ve araçları bağlamda yer kaplar, yani çok sayıda plugin Claude'u yavaşlatır ve token harcamasını artırır. Önce ihtiyacını belirle, sonra ona uyanı kur.</p>
   <table class="stack">
     <thead><tr><th>İhtiyaç</th><th>Öneri</th></tr></thead>
     <tbody>
@@ -210,28 +238,34 @@ main ol li,main ul:not(.links) li{margin:6px 0;max-width:70ch}
       <tr><td>Kod okunurken tanım ve hata görülsün</td><td>Projenin diline uyan LSP plugin'i</td></tr>
     </tbody>
   </table>
-  <p>Kullanmadığın plugin'i kaldırmak zorunda değilsin, kapatman yeterli: <code>/plugin disable ad@marketplace</code>.</p>
+  <p>Şu an kullanmadığın bir plugin'i kaldırmak zorunda değilsin, kapatman yeterli: <code>/plugin disable ad@marketplace</code>. İhtiyaç olunca <code>enable</code> ile geri açarsın.</p>
 </section>
 
 <section id="mcp">
   <h2>MCP sunucusu eklemek</h2>
-  <p class="lead">Plugin olmadan da bir servisi bağlayabilirsin. Plugin'den gelen MCP sunucuları ise plugin'le birlikte kurulur ve kalkar.</p>
-  <p class="r"><code>claude mcp add --transport http ornek https://ornek.com/mcp</code><span>Uzak (HTTP) bir MCP sunucusu ekler.</span></p>
-  <p class="r"><code>claude mcp add ornek -- npx ornek-mcp-sunucusu</code><span>Bilgisayarında çalışan bir MCP sunucusu ekler.</span></p>
-  <p class="r"><code>claude mcp add --scope project --transport http ornek https://ornek.com/mcp</code><span>Ekip için ekler, ayar <code>.mcp.json</code> dosyasına yazılır.</span></p>
+  <p class="lead">Bağlamak istediğin servisin bir plugin'i yoksa MCP sunucusunu doğrudan ekleyebilirsin. Servisin belgesinde genelde bir MCP adresi ya da çalıştırma komutu verilir. Plugin'den gelen MCP sunucuları ise plugin'le birlikte kurulur ve kalkar, onlar için bir şey yapman gerekmez. Bu komutlar sırayla değil, bağlayacağın sunucunun türüne göre kullanılır.</p>
+  <p class="r"><code>claude mcp add --transport http ornek https://ornek.com/mcp</code><span>İnternetteki (HTTP) bir MCP sunucusunu ekler.</span></p>
+  <p class="r"><code>claude mcp add ornek -- npx ornek-mcp-sunucusu</code><span>Bilgisayarında çalışan bir MCP sunucusunu ekler.</span></p>
+  <p class="r"><code>claude mcp add --scope project --transport http ornek https://ornek.com/mcp</code><span>Ekip için ekler, ayar git'e giren <code>.mcp.json</code> dosyasına yazılır.</span></p>
+  <p>Ekledikten sonra Claude Code'un içinde bağlantıyı kontrol et. Servis giriş istiyorsa oturum açmayı da buradan yaparsın:</p>
   <p class="r"><code>/mcp</code><span>Bağlı sunucuları gösterir, gerekiyorsa oturum açtırır.</span></p>
 </section>
 
 <section id="guvenlik">
   <h2>Güvenlik</h2>
-  <p class="lead">Plugin'in hook'ları ve sunucu süreçleri (MCP, LSP) bilgisayarında senin yetkinle, izin kurallarına takılmadan çalışır. Claude'un plugin araçlarını ve <code>bin/</code> dosyalarını çağırması ise izin kurallarına tabidir.</p>
+  <p class="lead">Bir plugin kurmak, bilgisayarına bir program kurmak gibidir. Plugin'in hook'ları ve sunucu süreçleri (MCP, LSP) bilgisayarında senin yetkinle ve izin kurallarına takılmadan çalışır. Claude'un plugin araçlarını ve <code>bin/</code> dosyalarını çağırması ise izin kurallarına tabidir.</p>
   <div class="note warn"><p>Anthropic plugin'lerin içeriğini kontrol etmez ve değişmeyeceklerini doğrulayamaz. Güvenmediğin kaynaktan plugin kurma.</p></div>
-  <ul>
-    <li><code>/plugin</code> panelinde plugin'in ayrıntısına gir, kurulacakları gösteren bölüme bak.</li>
-    <li>Kaynak kodda <code>hooks/hooks.json</code>, <code>.mcp.json</code> ve <code>bin/</code> klasörünü oku: neyi ne zaman çalıştırıyor?</li>
-    <li>Resmi marketplace'te otomatik güncelleme çoğunlukla açıktır, diğer marketplace'lerin çoğunda kapalıdır. Güncelleme dosyaları değiştirebilir.</li>
-  </ul>
-  <p class="r"><code>claude plugin uninstall ad@marketplace --scope user --prune</code><span>Plugin'i kaldırır, başka plugin'in kullanmadığı bağımlılıklarını da siler (betikte onay sormasın diye <code>-y</code> ekle).</span></p>
+  <h3>Kurmadan önce</h3>
+  <p class="note">Tanımadığın bir plugin'i kurmadan önce aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Panelde ayrıntılara bak</h3>
+  <p><code>/plugin</code> panelinde plugin'in ayrıntısına gir ve kurulacak parçaları gösteren bölümü oku: hangi skill'ler, hook'lar ve sunucular geliyor?</p>
+  <h3>2. Kaynak kodu oku</h3>
+  <p>Plugin'in GitHub sayfasında <code>hooks/hooks.json</code>, <code>.mcp.json</code> dosyalarına ve <code>bin/</code> klasörüne bak. Bunlar neyi, ne zaman çalıştırıyor? Bir hook internetten dosya indiriyor ya da bilgisayarındaki dosyaları bir yere gönderiyorsa kurma.</p>
+  <h3>3. Güncellemeyi bil</h3>
+  <p>Resmi marketplace'te otomatik güncelleme çoğunlukla açıktır, diğer marketplace'lerin çoğunda kapalıdır. Güncelleme plugin'in dosyalarını değiştirebilir, yani bugün güvenli olan bir plugin yarın farklı davranabilir.</p>
+  <h3>Kaldırmak</h3>
+  <p>Güvenmediğin bir plugin'i bağımlılıklarıyla birlikte kaldırmak için normal terminalde:</p>
+  <p class="r"><code>claude plugin uninstall ad@marketplace --scope user --prune</code><span>Plugin'i kaldırır, başka plugin'in kullanmadığı bağımlılıklarını da siler. Betikte onay sormasın diye <code>-y</code> ekle.</span></p>
 </section>
 
 <section id="kaynaklar">

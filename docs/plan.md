@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**17. Claude Code rehberi ve eklentiler sayfası doğal, yönlendirici dille baştan yazılır.** Kullanıcının örneği: "Proje için bilgisayarda boş bir klasör oluşturulur. Her adımda geri dönebilmek için projeye git eklenir…" Sıralı işler numaralı adımlarla, `docs/kurallar.md` İçerik kuralları geçerli.
+**18. Docker, Git, Dokploy ve Cloudflare sayfaları yeni düzende.** Sıralı işler numaralı adımlarla, sırasız listelerde "sırayla değil" notu, önkoşullara link. Önce `tests/icindekiler.spec.js` içindeki `ADIMLI` listesine dört sayfa eklenir ve kırmızı görülür.
 
 ## Adımlar
 
@@ -165,7 +165,11 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
   - Test: `tests/icindekiler.spec.js` her sayfada en az bir bölümde "sırayla" notu ve ardından "1." ile başlayan `h3` arar. Önce 11 sayfada kırmızı görüldü.
   - Tek commit: commit kancası kırmızı testle commit'e izin vermediği için üç commit yerine bir commit atıldı.
   - İçerik doğrulayıcı yeni açıklamalardaki 12 iddiayı okudu: MongoDB 9.0 belgesi resmi destek listesinde Debian 12'yi saymıyor (depoda paket var, sayfaya not ve 8.0 yolu eklendi), Apache'de "reload yetmez" yumuşatıldı, Laravel `mariadb` için sürüm notu eklendi.
-- [ ] 17. Claude Code rehberi ve eklentiler sayfası doğal, yönlendirici dille baştan yazılır
+- [x] 17. Claude Code rehberi ve eklentiler sayfası doğal, yönlendirici dille baştan yazılır
+  - Hazırlık bölümü kullanıcının örnek cümleleriyle başlar. Hazırlık, ilk konuşma, plan, agent dosyası, skill yazma, örnek blog, plugin kurma, Anthropic skill deposu, masaüstünde plugin ekleme ve güvenlik kontrolü numaralı adımlarla.
+  - Test: `ADIMLI` listesine `/claude/` ve `/claude/eklentiler.html` eklendi, önce kırmızı görüldü.
+  - İçerik doğrulayıcı: `/rewind` uyarısı fazla kesindi (Claude'un düzenlediği dosyalarda Bash değişikliği de geri alınır), eklentiler sayfasında doğrulanamayan kurulum sayısı çelişki yaratıyordu, `/reload-plugins` her kurulumda gerekmiyor. Düzeltildi. Masaüstündeki üçüncü kapsam, `AGENTS.md` için üst klasörler ve `/plugin install` için 2.1.339 sürüm notu eklendi.
+  - Açık kalan: "WSL oturumlarında plugin kullanılamaz" cümlesi bu turda doğrulanamadı (8. adımda yazılmıştı).
 - [ ] 18. Docker, Git, Dokploy ve Cloudflare sayfaları yeni düzende
 - [ ] 19. Son kontrol
   - Bütün sayfalar 3 genişlikte, açık ve koyu temada incelenir. `sitemap.xml` tam mı diye bakılır.
@@ -195,3 +199,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-17 | 12. Docker, Git ve RAR sayfaları (Debian) | Docker resmi deposundan (Debian'ın docker.io paketi eski), Git Debian deposundan, RAR için non-free deposu. İçerik doğrulayıcılar komut hatası bulmadı; rar'ın 40 günlük deneme olduğu, 7zip-rar (sadece Debian 13), eksik uyarılar ve açıklamalar düzeltildi, açılmayan iki kılavuz linki değiştirildi. GitHub belgesi artık ecdsa anahtarı gösterdiği için kökteki Git sayfası da ecdsa'ya geçti. |
 | 2026-12-17 | 15. Yeni anlatım düzeni ve sağda içindekiler | Debian giriş sayfasına Debian, paket listesi ve sudo anlatımı; Nginx sayfası numaralı adımlarla. İnceleme, telefonda bölüm menüsü olan sayfaların aşağı kaydırılamadığını buldu (yayında da vardı), düzeltildi ve teste bağlandı. |
 | 2026-12-17 | 16. Kalan Debian sayfaları yeni düzende | 11 sayfa numaralı adımlarla. Doğrulayıcı MongoDB 9.0'ın Debian 12'yi resmi desteklemediğini buldu, sayfaya not eklendi. |
+| 2026-12-17 | 17. Claude Code sayfaları yeni dille | Kullanıcının Hazırlık örneği esas alındı. Doğrulayıcı `/rewind` uyarısında ve plugin kurulumunda düzeltme buldu, uygulandı. |
