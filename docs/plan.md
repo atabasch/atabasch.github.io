@@ -106,6 +106,16 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
     - `sitemap.xml`: üç adres.
   - İçerik: dilin ve paket yöneticisinin (Composer, pip, npm) ne olduğu sayfa başında sade dille anlatılır. Debian deposundaki sürüm yanında daha yeni sürüm yolu: PHP için Sury deposu, Node.js için NodeSource ya da nvm, Python için uv.
   - Takım: 1. dalgada tester ve frontend (`nav.js`) aynı anda, lider üç sayfayı, index listesini ve sitemap'i yazar. 2. dalgada icerik-dogrulayici üç sayfayı, `ecc:code-reviewer` `nav.js` değişikliğini okur.
+- [x] 11b. Tema yenileme ve açık/koyu geçiş düğmesi (kullanıcı isteği, 2026-12-17)
+  - İstek: daha kullanışlı, başlıkları belli, rahat okunan, daha hafif ve geniş bir görünüm, daha tatlı renkler; ziyaretçi açık ve koyu tema arasında geçiş yapabilsin.
+  - Yön: sarı kimlik kalır ama yumuşar (bal sarısı), siyah yerine yumuşak kömür, beyaz yerine krem zemin. Yazı 17 piksel ve ferah satır aralığı, yuvarlak köşeler, daha geniş içerik alanı, üst menü siyah şerit yerine açık zemin.
+  - Önce yazılacak test (`tests/tema.spec.js`): üst menüde tema düğmesi var ve en az 44 piksel; tıklanınca `html[data-theme]` değişir, sayfa zemin rengi değişir ve düğmenin `aria-label`'ı tersine döner; sayfa yenilenince seçim kalır; ikinci tıklamada geri döner; alt klasördeki sayfada (`/debian/`) da çalışır; 375 pikselde taşma yok.
+  - Sözleşme:
+    - `nav.js`: `.site-nav`'ın son öğesi olarak `<button type="button" class="tema-dugme">`, içinde SVG ikon (emoji yok). `aria-label`: koyu temadaysa "Açık temaya geç", değilse "Koyu temaya geç". Tıklanınca o anki görünen temanın (`data-theme` yoksa `prefers-color-scheme`) tersi `document.documentElement.dataset.theme`'e yazılır ve `localStorage` içinde `tema` anahtarıyla saklanır (`light` ya da `dark`). `localStorage` hata verirse sessizce geçilir.
+    - Her sayfanın `<head>`'inde, `site.css` linkinden hemen önce: `<script>try{const t=localStorage.getItem('tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>`. Amaç: koyu tema seçen ziyaretçi sayfa açılırken beyaz parlama görmesin.
+    - `site.css`: renkler değişken olarak kalır (`--bg`, `--ink`, `--mut`, `--pl`, `--code`, `--line`, `--y`), sınıf adları değişmez. `:root[data-theme=light|dark]` kuralları korunur.
+  - Takım: 1. dalgada tester `tests/tema.spec.js`'i yazar; lider head satırını kendi sayfalarına ekler. 2. dalgada frontend `site.css`, `nav.js`, `sablon.html`, `index.html`. Sonra `ecc:code-reviewer`.
+  - Kontrol: bütün sayfalar 375, 768 ve 1280 pikselde, açık ve koyu temada.
 - [ ] 12. Debian, yardımcı paketler: `debian/docker.html`, `debian/git.html`, `debian/rar.html`
 - [ ] 13. Dokploy sayfası (`public/dokploy.html`): Debian ve Ubuntu'da kurulum ve temel kullanım
   - Açık soru, bu adımdan önce cevaplanmalı: kullanıcının özel bir senaryosu var mı?
@@ -135,3 +145,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-17 | 10. PostgreSQL ve MongoDB sayfaları | MongoDB Debian deposunda yok, MongoDB'nin kendi deposu (9.0) anlatılıyor, iki Debian sürümünde de var. İçerik doğrulayıcılar komut hatası bulmadı; eksik açıklamalar (ufw, scram-sha-256, şifrede özel karakter, `pg_dropcluster` uyarısı) eklendi. |
 | 2026-12-17 | 10a. Kural MySQL ve MariaDB'ye uygulandı | İki sayfaya veritabanı tanımı, 6 kavramlık kutu ve açıklamalar (depo, Docker image ve volume, utf8mb4, ufw, log) eklendi. Komutlar değişmedi. |
 | 2026-12-17 | 11. PHP, Python ve Node.js sayfaları | Debian 13'teki Node.js 20 ve Debian 12'deki 18'i Node.js ekibi artık güncellemiyor: sayfa NodeSource ile 26 LTS'i öneriyor. PHP için Sury deposu (8.6), Python için uv (3.15) anlatıldı. İçerik doğrulayıcılar komut hatası bulmadı; yanlış bir cümle (Node.js indirme sayfası NodeSource'u göstermiyor), PHP 8.4 destek türü, eksik uyarı kutuları ve açıklamalar düzeltildi. |
+| 2026-12-17 | 11b. Tema yenileme | Krem ve bal sarısı palet, ferah yazı, yuvarlak köşeler, üst menüde açık/koyu düğmesi (seçim saklanıyor). Telefonda düğme kayan menünün sağında sabit duruyor. İnceleme arama kutusu odağını, koyu temada bir bölümün soluk yazısını ve kartlardaki fazla çizgiyi buldu, düzeltildi. |

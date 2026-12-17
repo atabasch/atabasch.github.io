@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem('tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/site.css">
 <style>
 .hero .tip{font-size:15px;color:var(--mut)}
@@ -28,19 +29,17 @@ svg.defs{position:absolute}
 .layers div:first-child{border-top:0}
 .layers code{font-size:13px}
 .layers b{font-size:13px;font-weight:500;padding:2px 8px;background:var(--pl)}
-.layers .re b{background:var(--y);color:#111}
+.layers .re b{background:var(--y);color:#2b2a27}
 
-.upd{background:var(--y);color:#111;margin:0 -20px;padding:36px 20px 24px;border:0}
-.upd .lead,.upd .r span{color:#333}
-.upd .r,.upd .blk,.upd .bh{border-color:#111}
-.upd .blk pre,.upd .r code{background:#fffbd0;color:#111}
-.upd .blk pre .c{color:#555}
-.upd .cp,.upd .bh{background:#fff;color:#111}
-.upd .note{background:#fffbd0;border-left-color:#d93a1e}
+.upd{background:color-mix(in srgb,var(--y) 22%,var(--bg));margin:0 -20px;padding:36px 20px 24px;border:0;border-radius:var(--r,10px)}
+.upd .r,.upd .blk,.upd .bh{border-color:color-mix(in srgb,var(--y) 55%,var(--line))}
+.upd .blk pre,.upd .r code,.upd .note{background:var(--bg)}
+.upd .note{border-left-color:#e0573a}
+.upd .lead,.upd .r span{color:var(--ink)}
 ol.steps{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;counter-reset:s}
-ol.steps li{counter-increment:s;background:#111;color:#fff;padding:12px 14px;position:relative}
-ol.steps li::before{content:counter(s);display:block;font-size:28px;font-weight:700;color:var(--y);line-height:1}
-ol.steps code{color:var(--y);font-size:13px}
+ol.steps li{counter-increment:s;background:var(--pl);color:var(--ink);padding:14px;border-radius:var(--r,10px);position:relative}
+ol.steps li::before{content:counter(s);display:grid;place-items:center;width:36px;height:36px;margin-bottom:8px;border-radius:50%;font-size:18px;font-weight:700;background:var(--y);color:#2b2a27}
+ol.steps code{font-size:13px}
 body.searching main :is(.lead,p:not(.r,.it p),figure,.note,dl,.anat,.layers,ol,h3:not(.it h3),table,ul){display:none}
 body.searching .upd{margin:0;padding:36px 0 12px;background:none;color:inherit}
 </style>

@@ -45,7 +45,7 @@ note.atabasch.com adresinde, GitHub Pages üzerinde yayınlanan Türkçe bir yar
 | Adresler | Site adresleri değişmez: `public/docker.html` dosyası yine `note.atabasch.com/docker.html` adresinden açılır | Yayındaki link bozulmasın | Claude'un kararı |
 | Yollar | Ortak dosyalara göreli yolla bağlanılır (`assets/…`, `../assets/…`) | Yerel sunucuda ve yayında aynı çalışır | Claude'un kararı |
 | Görseller | Şemalar sayfanın içine SVG olarak çizilir | Net görünür, ek dosya ve para gerektirmez | Claude'un kararı |
-| Görünüm | Docker sayfasının stili korunur: beyaz zemin, siyah yazı, beton gri alanlar ve sarı (#ffe600) vurgu, yazı tipleri Hanken Grotesk ve JetBrains Mono | Kullanıcı bu görünümü beğendi | Claude'un kararı |
+| Görünüm | 2026-12-17'de yenilendi: krem zemin, yumuşak kömür yazı, kum rengi alanlar, bal sarısı (#ffd84d) vurgu, yuvarlak köşeler, 17 piksel yazı ve geniş içerik alanı. Yazı tipleri Hanken Grotesk ve JetBrains Mono. Üst menüde açık/koyu tema düğmesi. | Kullanıcı daha hafif, rahat okunan, tatlı renkli bir görünüm ve tema geçişi istedi | Kullanıcı |
 | Test | `npm test`: html-validate ile HTML denetimi ve Playwright ile tarayıcıda menü, arama, kopyalama ve telefon genişliği kontrolü | Düz HTML'de en çok bozulan şey menü ve görünüm | Claude'un kararı |
 | Takım | Lider: ana oturum (Fable). Üyeler (Sonnet): frontend, tester, içerik doğrulayıcı (sadece okur) | Kullanıcı tam takım istedi | Kullanıcı |
 | Sahiplik | Lider: içerik sayfaları (`public/*.html`, `public/debian/`), `public/sitemap.xml`, `public/robots.txt`, `docs/`, `.github/` ve kök ayar dosyaları. Frontend: `public/assets/`, `public/index.html`. Tester: `tests/`. Doğrulayıcı hiçbir dosyaya yazmaz. | İki üye aynı dosyaya yazmasın | Claude'un kararı |

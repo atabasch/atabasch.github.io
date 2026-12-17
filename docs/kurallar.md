@@ -32,5 +32,6 @@ Bu projede geçerli kararlar. Yeni kural eklerken sonuna kısa nedenini yaz ("�
 - Uçtan uca denenecekler: üst menü her sayfada görünüyor ve aktif konu işaretli; 375 piksel genişlikte yatay taşma yok; sayfa içi arama süzüyor; Kopyala düğmesi metni kopyalıyor; Debian sol menüsü kategorili.
 
 ## Arayüz
-- Renkler `public/assets/site.css` içindeki değişkenlerden alınır: beyaz ya da #1a1a19 zemin, beton gri #d8d8d4, tek vurgu rengi olarak sarı #ffe600.
+- Renkler `public/assets/site.css` içindeki değişkenlerden alınır: krem (#fffdf8) ya da koyu kahve-siyah (#1c1b18) zemin, kum rengi alanlar, yumuşak kömür yazı, tek vurgu rengi olarak bal sarısı (#ffd84d) — çünkü kullanıcı daha hafif ve tatlı bir görünüm istedi (2026-12-17).
+- Ziyaretçi üst menüdeki düğmeyle açık ve koyu tema arasında geçer, seçim tarayıcıda saklanır. Her sayfanın `<head>`'inde `site.css` linkinden önce erken tema betiği bulunur (`sablon.html`'de hazır) — çünkü koyu tema seçen sayfa açılırken beyaz parlama görmesin.
 - Açık ve koyu temada okunur olmalı. Tıklanabilir alanlar en az 44 piksel, odak çerçevesi görünür olur. `prefers-reduced-motion` açıksa hareket kapatılır.
