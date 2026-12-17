@@ -93,6 +93,10 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
     - `sitemap.xml`: iki adres.
   - İçerik: yeni kural geçerli, sayfanın başında veritabanının, PostgreSQL'in ve MongoDB'nin ne olduğu sade dille anlatılır. Debian deposunda MongoDB yok, sayfa MongoDB'nin kendi deposunu anlatır.
   - Takım: 1. dalgada tester ve frontend (`nav.js`) aynı anda, lider iki sayfayı, index listesini ve sitemap'i yazar. 2. dalgada icerik-dogrulayici iki sayfayı, `ecc:code-reviewer` `nav.js` değişikliğini okur.
+- [x] 10a. Yeni içerik kuralı MySQL ve MariaDB sayfalarına uygulanır (kullanıcı isteği, 2026-12-17)
+  - İçerik: hero'da veritabanının ne olduğu, sayfa başında "Temel kavramlar" kutusu (tablo, SQL, kullanıcı ve root, istemci, servis, port; MariaDB'de unix_socket root maddesinin içinde, çünkü kutu 3 sütunlu ve 7 madde boş hücre bırakıyor), açıklanmamış terimler (depo, Docker image ve volume, utf8mb4, ufw, log, DBeaver).
+  - Test değişmez: davranış aynı, mevcut `tests/debian-sayfalar.spec.js` kontrolleri geçmeye devam eder. Kontrol tarayıcıda: 375 pikselde kavram kutusu taşmıyor, açık ve koyu temada okunuyor.
+  - Takım: lider yazar. Komut değişmediği için doğrulayıcı ve kod incelemesi yok.
 - [ ] 11. Debian, programlama dilleri: `debian/php.html`, `debian/python.html`, `debian/nodejs.html`
 - [ ] 12. Debian, yardımcı paketler: `debian/docker.html`, `debian/git.html`, `debian/rar.html`
 - [ ] 13. Dokploy sayfası (`public/dokploy.html`): Debian ve Ubuntu'da kurulum ve temel kullanım
@@ -121,3 +125,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-17 | 9. MySQL ve MariaDB sayfaları | Debian 12/13 deposunda MySQL yok: sayfa MySQL'in kendi deposunu (8.4 ya da 9.7 LTS) ve Docker'ı anlatıyor. İçerik doğrulayıcı `lsb-release` eksiğini ve şifresiz root girişinin anlatılmadığını buldu, düzeltildi. Debian sayfa testleri tek listede toplandı. Push'u artık lider yapıyor (kullanıcı isteği). |
 | 2026-12-17 | Yeni içerik kuralı | Temel kavramlar ilk geçtikleri yerde sade dille anlatılır (kullanıcı isteği, `docs/kurallar.md`). |
 | 2026-12-17 | 10. PostgreSQL ve MongoDB sayfaları | MongoDB Debian deposunda yok, MongoDB'nin kendi deposu (9.0) anlatılıyor, iki Debian sürümünde de var. İçerik doğrulayıcılar komut hatası bulmadı; eksik açıklamalar (ufw, scram-sha-256, şifrede özel karakter, `pg_dropcluster` uyarısı) eklendi. |
+| 2026-12-17 | 10a. Kural MySQL ve MariaDB'ye uygulandı | İki sayfaya veritabanı tanımı, 6 kavramlık kutu ve açıklamalar (depo, Docker image ve volume, utf8mb4, ufw, log) eklendi. Komutlar değişmedi. |
