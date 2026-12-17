@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**14. Cloudflare sayfası** (`public/cloudflare.html`): DNS, proxy/CDN, SSL modları, önbellek, kurallar, R2. Başlamadan önce kullanıcıya sor: özel bir senaryosu var mı (Dokploy arkasında mı, hangi SSL modu, R2 yedek için mi)?
+**15. Son kontrol**: bütün sayfalar 375, 768 ve 1280 pikselde, açık ve koyu temada incelenir; `sitemap.xml` tam mı bakılır; kullanıcıya Google Search Console adımları yazılır.
 
 ## Adımlar
 
@@ -136,8 +136,17 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
     - `sitemap.xml`: `https://note.atabasch.com/dokploy.html`.
   - Takım: 1. dalgada tester ve frontend aynı anda, lider resmi belgeden bilgileri toplar ve sayfayı, sitemap'i yazar. 2. dalgada icerik-dogrulayici sayfayı, `ecc:code-reviewer` `nav.js` ve `index.html` değişikliğini okur.
   - Açık kalan: hosting bölümündeki compose örneği (`dockerfile_inline` ile build, Raw modda) gerçek bir Dokploy'da denenmedi; resmi belgede Raw modda build anlatılmıyor. Kullanıcı denerse sonucu sayfaya yansıt.
-- [ ] 14. Cloudflare sayfası (`public/cloudflare.html`): DNS, proxy/CDN, SSL modları, önbellek, kurallar, R2
-  - Açık soru, bu adımdan önce cevaplanmalı: kullanıcının özel bir senaryosu var mı?
+- [x] 14. Cloudflare sayfası (`public/cloudflare.html`): DNS, proxy/CDN, SSL modları, önbellek, kurallar, R2
+  - Kullanıcının cevabı (2026-12-17): özel senaryo yok, genel anlatılsın. Dokploy sayfasıyla aynı dil: Cloudflare'i hiç bilmeyen ve ilk kez kullanacak biri de anlamalı, deneyimli biri de işine yarayanı bulmalı. Örnek kullanımlar (farklı site türleri ve SaaS) olsun.
+  - İçerik: Cloudflare nedir, alan adını eklemek ve nameserver değiştirmek, DNS kayıtları ve turuncu/gri bulut, SSL/TLS modları ve Origin sertifikası, ziyaretçinin gerçek IP'si, önbellek ve temizleme, kurallar (yönlendirme, önbellek, yapılandırma), güvenlik (WAF, bot, Under Attack, rate limit, Turnstile), Tunnel, R2, ücretsiz planda neler var, örnek kurulumlar, sık hatalar (525/526, yönlendirme döngüsü), Dokploy sayfasına karşılıklı link.
+  - Önce yazılacak test (`tests/cloudflare.spec.js`): sayfa açılır, menüde Cloudflare işaretli, canonical doğru, `noindex` yok, `.hero p.surum` var; üst menü sırası docker, git, debian, claude, dokploy, cloudflare; sol menüde en az 8 bağlantı ve hedefleri var; arama `dig` süzer ve eşleşmeyen satırı gizler; 375 pikselde taşma yok; yerel sunucudan 400+ dönmez; ana sayfada kart var ve "Yakında" bölümü artık yok; sitemap kaydı var.
+  - Sözleşme:
+    - Sayfa: `public/cloudflare.html`, `<body data-konu="cloudflare">`, canonical `https://note.atabasch.com/cloudflare.html`, sol menü `.wrap > nav`. En az bir `.r` satırında `dig +short ornek.com` ve `dig` geçmeyen en az bir `.r` satırı (`curl -sI https://ornek.com`).
+    - `nav.js`: `KONULAR` sonuna `{ id: 'cloudflare', ad: 'Cloudflare', yol: 'cloudflare.html' }`.
+    - `public/index.html`: `.kartlar` sonuna `<a class="kart" data-id="cloudflare" href="cloudflare.html">`. Liste boşalacağı için `<section id="yakinda">` tamamen çıkar. `.yakinda` CSS kuralları `site.css`'te kalabilir.
+    - `sitemap.xml`: `https://note.atabasch.com/cloudflare.html`.
+  - Takım: 1. dalgada tester ve frontend aynı anda, lider resmi belgeden bilgileri toplar, sayfayı, sitemap'i ve Dokploy sayfasından gelen linki yazar. 2. dalgada icerik-dogrulayici sayfayı, `ecc:code-reviewer` değişikliği okur.
+  - Açık kalan: menü yolları belgelerden alındı, canlı Cloudflare panelinde tek tek tıklanarak denenmedi. Cloudflare arayüzü sık değişiyor; kullanıcı farklı bir ad görürse sayfa güncellenir.
 - [ ] 15. Son kontrol
   - Bütün sayfalar 3 genişlikte, açık ve koyu temada incelenir. `sitemap.xml` tam mı diye bakılır.
   - Kullanıcıya Google Search Console'a sitemap ekleme adımları yazılır (bunu kullanıcı yapar).

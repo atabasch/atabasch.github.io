@@ -57,7 +57,6 @@ test('dokploy.html sayfa içi arama süzer', async ({ page }) => {
 test('ana sayfada Dokploy kartı var, yakında listesinde yok; sitemap kaydı var', async ({ page, request }) => {
   await page.goto('/');
   await expect(page.locator('a.kart[data-id="dokploy"]')).toHaveAttribute('href', 'dokploy.html');
-  await expect(page.locator('.yakinda li', { hasText: 'Dokploy' })).toHaveCount(0);
   const xml = await (await request.get('/sitemap.xml')).text();
   expect(xml).toContain('<loc>https://note.atabasch.com/dokploy.html</loc>');
 });

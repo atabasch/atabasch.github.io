@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloudflare rehberi: DNS, SSL, önbellek, güvenlik ve R2 · cep rehberi</title>
+<meta name="description" content="Cloudflare nedir, alan adı nasıl eklenir? DNS ve turuncu bulut, SSL modları, önbellek, kurallar, güvenlik, Tunnel ve R2. Örneklerle, Türkçe.">
+<link rel="canonical" href="https://note.atabasch.com/cloudflare.html">
+<meta property="og:title" content="Cloudflare rehberi: DNS, SSL, önbellek, güvenlik ve R2 · cep rehberi">
+<meta property="og:description" content="Cloudflare nedir, alan adı nasıl eklenir? DNS ve turuncu bulut, SSL modları, önbellek, kurallar, güvenlik, Tunnel ve R2. Örneklerle, Türkçe.">
+<meta property="og:url" content="https://note.atabasch.com/cloudflare.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem('tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.surum{font-size:15px;color:var(--mut)}
+main ol li,main ul:not(.links) li{margin:6px 0;max-width:70ch}
+</style>
+</head>
+<body data-konu="cloudflare">
+
+<header>
+  <div class="bar">
+    <a class="brand" href="#top">cloudflare · cep rehberi</a>
+    <div class="srch">
+      <input id="q" type="search" placeholder="Ara: dig, cache, 522, redirect…" aria-label="Komutlarda ve açıklamalarda ara" autocomplete="off">
+      <span id="msg" aria-live="polite"></span>
+    </div>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div>
+    <div>
+      <h1>cloudflare · cep rehberi</h1>
+      <p>Cloudflare, sitenle ziyaretçilerin arasına giren bir ara katman. Alan adının DNS'ini yönetir, siteni dünyanın her yerinden hızlı açılacak şekilde önbelleğe alır, saldırıları sunucuna ulaşmadan durdurur ve HTTPS sertifikasını ücretsiz verir. Çoğu sitede ücretsiz plan yeter.</p>
+      <p class="surum">Cloudflare'in 2026 Aralık arayüzüne ve ücretsiz (Free) planına göre yazıldı. Son kontrol: 2026-12-17.</p>
+    </div>
+    <svg viewBox="0 0 800 340" role="img" aria-label="Ziyaretçi önce Cloudflare'e gelir, Cloudflare önbellekten cevap verir ya da isteği sunucuya iletir">
+      <rect width="800" height="340" fill="#efeee9"/>
+      <g stroke="#111" stroke-width="4">
+        <rect x="40" y="130" width="170" height="80" rx="10" fill="#fff"/>
+        <path d="M300 220 h200 a45 45 0 0 0 0-90 a60 60 0 0 0-110-25 a50 50 0 0 0-90 25 a45 45 0 0 0 0 90 z" fill="#ffe600"/>
+        <rect x="590" y="130" width="170" height="80" rx="10" fill="#111"/>
+      </g>
+      <g font-family="JetBrains Mono,monospace" font-weight="600">
+        <text x="62" y="166" font-size="20" fill="#111">Ziyaretçi</text>
+        <text x="62" y="192" font-size="15" fill="#111">ornek.com</text>
+        <text x="338" y="172" font-size="22" fill="#111">Cloudflare</text>
+        <text x="338" y="200" font-size="15" fill="#111">DNS, önbellek, WAF</text>
+        <text x="612" y="166" font-size="20" fill="#ffe600">Sunucun</text>
+        <text x="612" y="192" font-size="15" fill="#d8d8d4">origin</text>
+      </g>
+      <g stroke="#111" stroke-width="4"><path d="M214 170 H236"/><path d="M550 170 H570"/></g>
+      <path d="M236 160 L252 170 L236 180 Z M570 160 L586 170 L570 180 Z" fill="#111"/>
+      <text x="300" y="270" font-family="JetBrains Mono,monospace" font-size="15" fill="#111">Önbellekte varsa sunucuya hiç gitmez</text>
+    </svg>
+  </div>
+</div>
+
+<div class="wrap">
+<nav aria-label="Bölümler">
+  <a href="#nedir">Cloudflare nedir?</a>
+  <a href="#ekleme">Alan adını eklemek</a>
+  <a href="#dns">DNS kayıtları</a>
+  <a href="#bulut">Turuncu ve gri bulut</a>
+  <a href="#ssl">SSL/TLS modları</a>
+  <a href="#hatalar">Sık hatalar</a>
+  <a href="#gercek-ip">Ziyaretçinin gerçek IP'si</a>
+  <a href="#onbellek">Önbellek</a>
+  <a href="#kurallar">Kurallar</a>
+  <a href="#guvenlik">Güvenlik</a>
+  <a href="#tunnel">Cloudflare Tunnel</a>
+  <a href="#r2">R2 depolama</a>
+  <a href="#e-posta">E-posta yönlendirme</a>
+  <a href="#diger">Workers, Pages, SaaS</a>
+  <a href="#ucretsiz">Ücretsiz plan ve sınırlar</a>
+  <a href="#ornekler">Örnek kurulumlar</a>
+  <a href="#komutlar">Kontrol komutları</a>
+  <a href="#kaynaklar">Kaynaklar</a>
+</nav>
+
+<main>
+
+<section id="nedir">
+  <h2>Cloudflare nedir, ne işe yarar?</h2>
+  <p class="lead">Normalde biri <code>ornek.com</code>'u açtığında doğrudan senin sunucuna gelir. Cloudflare'i kullanınca araya girer: ziyaretçi önce Cloudflare'e gelir, Cloudflare gerekirse sunucuna gider.</p>
+  <p>Bu araya girmenin üç faydası var. <strong>Hız:</strong> Cloudflare'in dünyanın her yerinde veri merkezi var; resim, CSS ve JS gibi dosyaları ziyaretçiye en yakın yerden verir. <strong>Güvenlik:</strong> saldırı trafiği sunucuna ulaşmadan Cloudflare'de durur, sunucunun gerçek IP adresi de gizli kalır. <strong>Kolaylık:</strong> HTTPS sertifikası, yönlendirmeler ve DNS tek panelde.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 760 210" role="img" aria-label="Ziyaretçi DNS'e sorar, Cloudflare'in adresini alır. İsteği Cloudflare'e yollar; Cloudflare önbellekte yoksa sunucuya sorar.">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="b" x="10" y="70" width="140" height="60"/><text class="t" x="80" y="98" text-anchor="middle">Ziyaretçi</text><text class="c" x="80" y="118" text-anchor="middle">tarayıcı</text>
+      <rect class="p" x="230" y="0" width="180" height="56"/><text class="t" x="320" y="26" text-anchor="middle">1. DNS</text><text class="m" x="320" y="45" text-anchor="middle">ornek.com nerede?</text>
+      <path class="ln" d="M110 68 L226 30"/>
+      <rect class="y" x="230" y="120" width="180" height="70"/><text class="t dk" x="320" y="150" text-anchor="middle">2. Cloudflare</text><text class="m dk" x="320" y="172" text-anchor="middle">önbellek, WAF, SSL</text>
+      <line class="ln" x1="152" y1="125" x2="226" y2="150"/>
+      <line class="ln" x1="412" y1="155" x2="536" y2="155"/>
+      <text class="m" x="474" y="140" text-anchor="middle">yoksa</text>
+      <rect class="b" x="540" y="120" width="200" height="70"/><text class="t" x="640" y="150" text-anchor="middle">3. Sunucun</text><text class="c" x="640" y="172" text-anchor="middle">origin</text>
+    </svg>
+    <figcaption>Turuncu bulutlu bir kayıtta DNS, sunucunun değil Cloudflare'in adresini verir. Ziyaretçi sunucunun IP'sini hiç görmez.</figcaption>
+  </figure>
+  <dl class="terms">
+    <div><dt>DNS</dt><dd>İnternetin telefon rehberi. <code>ornek.com</code> gibi bir adı <code>203.0.113.10</code> gibi bir IP adresine çevirir.</dd></div>
+    <div><dt>Nameserver</dt><dd>Bir alan adının DNS kayıtlarını tutan sunucu. Alan adını Cloudflare'e bağlamak, nameserver'ları Cloudflare'inkilerle değiştirmek demek.</dd></div>
+    <div><dt>Proxy</dt><dd>Araya giren sunucu. Cloudflare "ters proxy" (reverse proxy) çalışır: ziyaretçi Cloudflare'le konuşur, Cloudflare senin sunucunla.</dd></div>
+    <div><dt>CDN</dt><dd>Content Delivery Network. Dosyaları dünyanın birçok yerine kopyalayıp ziyaretçiye en yakından veren ağ.</dd></div>
+    <div><dt>Origin</dt><dd>Sitenin asıl çalıştığı sunucu: VPS'in, Dokploy sunucun, hostingin. Cloudflare belgelerinde hep bu kelime geçer.</dd></div>
+    <div><dt>Edge</dt><dd>Cloudflare'in ziyaretçiye yakın veri merkezleri. "Edge certificate" ziyaretçinin gördüğü sertifika demek.</dd></div>
+    <div><dt>Zone</dt><dd>Cloudflare'e eklenmiş bir alan adı ve onun bütün ayarları. Panelde "domain" diye de geçer.</dd></div>
+  </dl>
+</section>
+
+<section id="ekleme">
+  <h2>Alan adını Cloudflare'e eklemek</h2>
+  <p class="lead">Alan adını nereden aldıysan (Natro, GoDaddy, Namecheap…) orada kalır; sadece DNS'ini Cloudflare yönetir. Bir kez yapılır, 10-15 dakikalık iş.</p>
+  <ol>
+    <li>cloudflare.com'da ücretsiz hesap aç. Panelde <strong>Domains → Onboard a domain</strong>, alan adını <code>www</code>'suz yaz (<code>ornek.com</code>).</li>
+    <li>Cloudflare mevcut DNS kayıtlarını tarar ve listeler. <strong>Tarama her şeyi bulamayabilir.</strong> Eski DNS panelinle yan yana koyup karşılaştır: ana alan adı, <code>www</code>, e-posta kayıtları (MX ve TXT) ve kullandığın alt alan adları tek tek var mı?</li>
+    <li>Plan olarak <strong>Free</strong> seç.</li>
+    <li>Cloudflare sana iki nameserver adı verir (<code>ada.ns.cloudflare.com</code> gibi). Alan adını aldığın firmanın panelinde eski nameserver'ları sil, bu ikisini yaz.</li>
+    <li>Bekle. Genelde birkaç dakika ile birkaç saat arası sürer, en fazla 24 saat. Bitince alan adı panelde <strong>Active</strong> olur ve e-posta gelir.</li>
+  </ol>
+  <div class="note warn"><p>Alan adında DNSSEC (DNS cevaplarını imzalayan güvenlik özelliği) açıksa, nameserver'ı değiştirmeden <strong>önce</strong> alan adı firmasında kapat. Açık kalırsa site ve e-posta saatlerce çalışmayabilir. Cloudflare aktif olunca DNSSEC'i Cloudflare panelinden yeniden açarsın.</p></div>
+  <div class="note warn"><p>E-posta kayıtları (MX ve TXT) eksik taşınırsa gelen e-postalar kaybolur. Nameserver'ı değiştirmeden önce bunları mutlaka kontrol et.</p></div>
+  <p>Nameserver'ı değiştirmeden sadece bazı kayıtları Cloudflare'e bağlamak (CNAME ya da partial setup) sadece Business ve Enterprise planlarında var. Ücretsiz planda tek yol nameserver değiştirmek.</p>
+  <p class="r"><code>dig NS ornek.com +short</code><span>Alan adının şu an hangi nameserver'ları kullandığını gösterir. Cloudflare'inkiler çıkıyorsa değişiklik yayılmış demektir.</span></p>
+</section>
+
+<section id="dns">
+  <h2>DNS kayıtları</h2>
+  <p class="lead">Panelde <strong>DNS → Records → Add record</strong>. Her kaydın bir türü (Type), adı (Name), değeri (Content), proxy durumu ve TTL'i (ne kadar süre önbellekte tutulacağı) var.</p>
+  <table class="stack">
+    <thead><tr><th>Tür</th><th>Ne yapar</th><th>Örnek</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td>Adı bir IPv4 adresine bağlar. En çok kullanılan kayıt.</td><td>Name <code>@</code> (ana alan adı), Content <code>203.0.113.10</code></td></tr>
+      <tr><td>AAAA</td><td>Adı bir IPv6 adresine bağlar.</td><td>Name <code>@</code>, Content <code>2001:db8::10</code></td></tr>
+      <tr><td>CNAME</td><td>Bir adı başka bir ada yönlendirir: "bunun adresi neyse benimki de o".</td><td>Name <code>www</code>, Content <code>ornek.com</code></td></tr>
+      <tr><td>MX</td><td>Bu alan adına gelen e-postanın hangi sunucuya gideceğini söyler.</td><td>Name <code>@</code>, Content <code>mail.ornek.com</code>, öncelik 10</td></tr>
+      <tr><td>TXT</td><td>Serbest metin. Alan adı sahipliğini doğrulamak ve e-posta güvenliği (SPF, DKIM, DMARC) için.</td><td>Name <code>@</code>, Content <code>v=spf1 include:_spf.google.com ~all</code></td></tr>
+    </tbody>
+  </table>
+  <p><code>@</code> ana alan adı demek. Name'e <code>blog</code> yazarsan kayıt <code>blog.ornek.com</code> için olur. <code>*</code> yazarsan (wildcard) tanımlanmamış bütün alt alan adlarını yakalar; ücretsiz planda da turuncu bulutla kullanılabilir.</p>
+  <p>Ana alan adına CNAME yazmak DNS kurallarına göre normalde yasak. Cloudflare bunu "CNAME flattening" ile arka planda A kaydına çevirir, sen fark etmezsin.</p>
+  <p class="r"><code>dig +short ornek.com</code><span>Alan adının hangi IP'ye gittiğini gösterir. Turuncu bulutlu kayıtta Cloudflare'in IP'leri çıkar, sunucununki değil.</span></p>
+  <p class="r"><code>dig +short MX ornek.com</code><span>E-postanın hangi sunucuya gittiğini gösterir.</span></p>
+  <p class="r"><code>nslookup ornek.com</code><span>Aynı kontrol Windows'ta (PowerShell ya da komut istemi). PowerShell'de <code>Resolve-DnsName ornek.com</code> da olur.</span></p>
+</section>
+
+<section id="bulut">
+  <h2>Turuncu bulut ve gri bulut</h2>
+  <p class="lead">Her DNS kaydının yanında küçük bir bulut var. Cloudflare'in en önemli düğmesi bu: trafiğin Cloudflare'den geçip geçmeyeceğini belirler.</p>
+  <dl class="terms">
+    <div><dt>Turuncu bulut (Proxied)</dt><dd>Trafik Cloudflare'den geçer. DNS sorgusu Cloudflare'in IP'sini verir, sunucunun IP'si gizli kalır. Önbellek, güvenlik duvarı (WAF), kurallar ve DDoS koruması sadece bu kayıtlarda çalışır. TTL otomatik 5 dakika, değiştirilemez.</dd></div>
+    <div><dt>Gri bulut (DNS only)</dt><dd>Cloudflare sadece rehberlik yapar, sunucunun gerçek IP'sini söyler, trafik doğrudan sunucuna gider. Hız ve koruma yok.</dd></div>
+  </dl>
+  <p>Sadece A, AAAA ve CNAME kayıtları turuncu olabilir; MX ve TXT hep gridir. Peki neyi gri bırakmalı?</p>
+  <ul>
+    <li><strong>Web siteleri:</strong> turuncu.</li>
+    <li><strong>E-posta sunucusu</strong> (<code>mail.ornek.com</code>): gri. Cloudflare'in proxy'si sadece web trafiğini taşır, e-postayı taşımaz.</li>
+    <li><strong>SSH, FTP, veritabanı, oyun sunucusu</strong> için kullandığın adlar: gri. Turuncu bulutta bu bağlantılar kopar. Sunucuya SSH ile bağlanırken alan adı yerine IP kullanmak ya da <code>ssh.ornek.com</code> gibi gri bir kayıt açmak gerekir.</li>
+    <li><strong>Cloudflare'in sınırına takılan işler:</strong> 100 MB'tan büyük dosya yükleme ya da 125 saniyeden uzun süren istekler. Bunlar için gri bulutlu ayrı bir alt alan adı (<code>upload.ornek.com</code>) açılır.</li>
+  </ul>
+  <p>Turuncu bulut web trafiğini sadece şu portlarda taşır. HTTP: 80, 8080, 8880, 2052, 2082, 2086, 2095. HTTPS: 443, 2053, 2083, 2087, 2096, 8443. Örneğin <code>ornek.com:3000</code> turuncu bulutta açılmaz.</p>
+  <div class="note"><p>Turuncu bulut IP'ni gizler ama sızdırmamak sana kalır. Aynı sunucuyu gösteren gri bir kayıt (mail, ftp), sitenin gönderdiği e-postaların başlıkları ya da Cloudflare'e geçmeden önceki eski DNS kayıtları (bunları arşivleyen siteler var) gerçek IP'yi gösterebilir.</p></div>
+</section>
+
+<section id="ssl">
+  <h2>SSL/TLS modları</h2>
+  <p class="lead">İki ayrı bağlantı var: ziyaretçi ile Cloudflare arası, Cloudflare ile sunucun arası. Mod, ikinci bağlantının nasıl kurulacağını belirler. Yanlış seçilirse site ya açılmaz ya da sonsuz yönlendirmeye düşer.</p>
+  <p>Ziyaretçi tarafı her modda kendiliğinden HTTPS'tir: Cloudflare ücretsiz bir sertifika (Universal SSL) verir. Bu sertifika ana alan adını ve bir seviye alt alan adlarını (<code>blog.ornek.com</code>) kapsar; iki seviye derinini (<code>test.blog.ornek.com</code>) kapsamaz.</p>
+  <table class="stack">
+    <thead><tr><th>Mod</th><th>Cloudflare ile sunucu arası</th><th>Ne zaman</th></tr></thead>
+    <tbody>
+      <tr><td>Off</td><td>Hiç şifre yok, ziyaretçi tarafı da HTTP.</td><td>Kullanma.</td></tr>
+      <tr><td>Flexible</td><td>Düz HTTP. Ziyaretçi kilit simgesini görür ama yolun yarısı şifresiz.</td><td>Sunucuda hiç sertifika kuramıyorsan, geçici olarak. Önerilmez.</td></tr>
+      <tr><td>Full</td><td>HTTPS, ama sunucudaki sertifikanın geçerliliğine bakılmaz.</td><td>Sunucuda kendinden imzalı sertifika varsa.</td></tr>
+      <tr><td>Full (strict)</td><td>HTTPS ve sertifika gerçekten doğrulanır.</td><td><strong>Doğrusu bu.</strong> Sunucuda Let's Encrypt (Dokploy, Certbot) ya da Cloudflare Origin sertifikası varsa.</td></tr>
+    </tbody>
+  </table>
+  <p>Ayar yeri: <strong>SSL/TLS → Overview → Configure</strong>. Yeni eklenen alan adlarında varsayılan <strong>Automatic SSL/TLS</strong>: Cloudflare sunucunu test eder ve güvenle çıkabileceği en yüksek moda kendisi geçer, asla daha güvensiz bir moda inmez. Modu elle seçmek istersen <strong>Custom SSL/TLS</strong>'i seçersin.</p>
+  <h3>Edge Certificates ekranındaki ayarlar</h3>
+  <dl class="terms">
+    <div><dt>Always Use HTTPS</dt><dd>Her <code>http://</code> isteğini <code>https://</code>'e yönlendirir. Açık tut. Bu açıkken sunucuda ayrıca HTTP'den HTTPS'e yönlendirme yapmana gerek yok.</dd></div>
+    <div><dt>Minimum TLS Version</dt><dd>Eski ve güvensiz bağlantı sürümlerini reddeder. TLS 1.2 önerilir.</dd></div>
+    <div><dt>Automatic HTTPS Rewrites</dt><dd>Sayfadaki <code>http://</code> linklerini <code>https://</code>'e çevirir, "karışık içerik" uyarısını önler. Her linki yakalamayabilir; asıl çözüm kodda linkleri düzeltmek.</dd></div>
+    <div><dt>HSTS</dt><dd>Tarayıcıya "bu siteye bundan sonra sadece HTTPS ile gel" der. Hızlı ve güvenli, ama geri dönüşü zor.</dd></div>
+  </dl>
+  <div class="note warn"><p>HSTS açıkken HTTPS bir gün bozulursa ziyaretçiler Max Age süresi boyunca (aylarca olabilir) siteye hiç giremez. Ancak her şey sorunsuz HTTPS'le çalıştığından eminsen aç. includeSubDomains seçeneği HTTPS'i olmayan bütün alt alan adlarını kapatır. Preload'u ise geri almak haftalar sürer.</p></div>
+  <h3>Origin sertifikası</h3>
+  <p>Sunucuna Let's Encrypt yerine Cloudflare'in verdiği bir sertifika kurabilirsin: <strong>SSL/TLS → Origin Server → Create Certificate</strong>. 15 yıla kadar geçerli, yenileme derdi yok. Sertifikayı ve özel anahtarı (private key) PEM biçiminde alıp sunucuna (Nginx, Apache ya da Dokploy'un <a href="dokploy.html#certificates">Certificates</a> bölümüne) koyarsın, modu Full (strict) yaparsın.</p>
+  <div class="note warn"><p>Özel anahtar sadece bir kez gösterilir, hemen kaydet. Bu sertifikaya sadece Cloudflare güvenir, tarayıcılar güvenmez: bulutu griye çevirirsen ya da Cloudflare'i duraklatırsan ziyaretçiler sertifika hatası görür.</p></div>
+</section>
+
+<section id="hatalar">
+  <h2>Sık hatalar ve anlamları</h2>
+  <p class="lead">Cloudflare'in hata sayfası çıktıysa sorun çoğu zaman Cloudflare'de değil, sunucuda ya da ayardadır. Kod sana nereye bakacağını söyler.</p>
+  <table class="stack">
+    <thead><tr><th>Hata</th><th>Ne demek</th><th>İlk bakılacak yer</th></tr></thead>
+    <tbody>
+      <tr><td>520</td><td>Sunucu boş ya da anlamsız bir cevap verdi.</td><td>Uygulama çöktü mü? Sunucu loglarına bak.</td></tr>
+      <tr><td>521</td><td>Sunucu bağlantıyı reddetti.</td><td>Web sunucusu (Nginx, Traefik) çalışıyor mu? Güvenlik duvarı Cloudflare'in IP'lerini engelliyor mu?</td></tr>
+      <tr><td>522</td><td>Sunucuya bağlanırken zaman aşımı.</td><td>DNS kaydındaki IP doğru mu? Sunucu açık mı, 80/443 portları açık mı?</td></tr>
+      <tr><td>524</td><td>Sunucu bağlandı ama 125 saniyede cevap vermedi.</td><td>Uzun süren işi kuyruğa al ya da gri bulutlu ayrı bir adres kullan.</td></tr>
+      <tr><td>525</td><td>Sunucuyla HTTPS el sıkışması başarısız.</td><td>Sunucuda 443'te sertifika var mı? Full ya da Full (strict) seçili ama sunucu HTTPS konuşmuyor olabilir.</td></tr>
+      <tr><td>526</td><td>Full (strict) modunda sunucunun sertifikası geçersiz.</td><td>Sertifika süresi dolmuş, kendinden imzalı ya da başka alan adına ait. Let's Encrypt'i yenile ya da Origin sertifikası kur.</td></tr>
+      <tr><td>413</td><td>İstek çok büyük.</td><td>Free ve Pro planda tek istek en fazla 100 MB. Büyük yüklemeler için gri bulutlu bir adres.</td></tr>
+      <tr><td>Too many redirects</td><td>Tarayıcı sonsuz yönlendirmeye düştü.</td><td>Mod Flexible ve sunucu HTTP'yi HTTPS'e yönlendiriyor. Modu Full (strict) yap.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="gercek-ip">
+  <h2>Ziyaretçinin gerçek IP'si</h2>
+  <p class="lead">Turuncu bulut açılınca sunucuna gelen her isteğin IP'si Cloudflare'in IP'si olur. Loglarda, sayaçlarda ve "IP başına giriş denemesi" gibi sınırlarda yanlış IP görürsün.</p>
+  <p>Cloudflare ziyaretçinin gerçek IP'sini <code>CF-Connecting-IP</code> başlığında (header) gönderir. <code>X-Forwarded-For</code> başlığında da bulunur. Sunucunun ya da uygulamanın bu başlığı okuması gerekir.</p>
+  <div class="blk"><div class="bh"><span>Nginx: /etc/nginx/conf.d/cloudflare.conf</span></div><pre><code><span class="c"># cloudflare.com/ips sayfasındaki her IP aralığı için bir satır</span>
+set_real_ip_from 173.245.48.0/20;
+<span class="c"># ... listenin geri kalanı (IPv4 ve IPv6)</span>
+real_ip_header CF-Connecting-IP;</code></pre></div>
+  <ul>
+    <li><strong>Laravel:</strong> uygulama Cloudflare ve bir proxy (Nginx, Traefik) arkasındaysa güvenilen proxy'leri ayarla ki <code>$request->ip()</code> gerçek IP'yi versin. Laravel 11 ve sonrasında <code>bootstrap/app.php</code> içinde <code>$middleware-&gt;trustProxies(at: '*')</code>.</li>
+    <li><strong>Express:</strong> <code>app.set('trust proxy', true)</code>; sonra <code>req.ip</code>. Ya da doğrudan <code>req.headers['cf-connecting-ip']</code>.</li>
+    <li><strong>Dokploy:</strong> Traefik bu başlığa dokunmadan uygulamaya iletir; uygulamada <code>CF-Connecting-IP</code> başlığını okumak yeterli.</li>
+  </ul>
+  <div class="note warn"><p>Sunucuna Cloudflare'i atlayarak doğrudan IP'den ulaşılabiliyorsa, biri bu başlığı kendisi yazıp sahte IP gösterebilir. Gerçek IP'yi güvenlik kararında (giriş engelleme, yetki) kullanacaksan, sunucunun 80 ve 443 portlarını güvenlik duvarında sadece Cloudflare'in IP aralıklarına aç. Liste değişebilir, ara sıra güncelle.</p></div>
+</section>
+
+<section id="onbellek">
+  <h2>Önbellek (cache)</h2>
+  <p class="lead">Cloudflare bir dosyayı bir kez sunucundan alır, sonraki ziyaretçilere kendi kopyasını verir. Sunucunun yükü azalır, site uzak ülkelerden de hızlı açılır.</p>
+  <p>Varsayılan olarak sadece <strong>dosya uzantısına göre</strong> statik dosyalar önbelleğe alınır: resimler (jpg, png, webp, svg…), <code>.css</code>, <code>.js</code>, yazı tipleri, pdf, zip, video. <strong>HTML ve JSON varsayılan olarak önbelleğe alınmaz.</strong> Bu güvenli bir başlangıç: giriş yapmış bir kullanıcının sayfası yanlışlıkla başkasına gösterilmez.</p>
+  <h3>Önbellekte mi değil mi?</h3>
+  <p>Cevap başlığındaki <code>cf-cache-status</code> değerine bak:</p>
+  <dl class="terms">
+    <div><dt>HIT</dt><dd>Cloudflare'in kopyasından geldi, sunucuya hiç gidilmedi.</dd></div>
+    <div><dt>MISS</dt><dd>Önbelleğe alınabilir ama henüz yoktu; sunucudan alındı, sonraki istek HIT olur.</dd></div>
+    <div><dt>DYNAMIC</dt><dd>Önbelleğe alınacak türde değil (örneğin HTML). Her istek sunucuya gider.</dd></div>
+    <div><dt>BYPASS</dt><dd>Sunucu "bunu önbelleğe alma" dedi (<code>Cache-Control: no-store</code>, <code>private</code> ya da <code>Set-Cookie</code> ile).</dd></div>
+    <div><dt>EXPIRED</dt><dd>Kopya vardı ama süresi dolmuştu, sunucudan tazesi alındı.</dd></div>
+  </dl>
+  <p class="r"><code>curl -sI https://ornek.com</code><span>Sadece cevap başlıklarını gösterir. <code>cf-cache-status</code> ve <code>server: cloudflare</code> satırlarına bak. Windows PowerShell'de <code>curl.exe</code> yaz.</span></p>
+  <h3>Önbelleği temizlemek</h3>
+  <p>Siteyi güncelledin ama eski CSS geliyor mu? <strong>Caching → Configuration → Purge Cache</strong>. <strong>Custom Purge</strong> sadece verdiğin adresleri siler, <strong>Purge Everything</strong> hepsini. Hepsini silmek bir süre sunucunun yükünü artırır, mümkünse sadece değişen dosyaları sil. En iyisi dosya adına sürüm eklemek (<code>app.css?v=12</code> ya da Vite gibi araçların ürettiği <code>app.3f9a.css</code>); o zaman temizlemeye hiç gerek kalmaz.</p>
+  <p><strong>Development Mode</strong> önbelleği 3 saatliğine devre dışı bırakır. Tasarım üzerinde çalışırken açılır; önbelleği silmez, sadece kullanmaz.</p>
+  <h3>Cache Rules: neyin ne kadar tutulacağı</h3>
+  <p><strong>Caching → Cache Rules → Create rule</strong>. Bir koşul yazarsın ("adres <code>/blog</code> ile başlıyorsa") ve ne olacağını seçersin: <strong>Eligible for cache</strong> (önbelleğe al) ya da <strong>Bypass cache</strong> (hiç alma). Ücretsiz planda 10 kural.</p>
+  <dl class="terms">
+    <div><dt>Edge TTL</dt><dd>Kopyanın Cloudflare'de ne kadar kalacağı.</dd></div>
+    <div><dt>Browser TTL</dt><dd>Ziyaretçinin tarayıcısında ne kadar kalacağı. Uzun tutarsan güncelleme ziyaretçiye geç ulaşır ve sen temizleyemezsin; Edge TTL'den kısa tut.</dd></div>
+  </dl>
+  <div class="blk"><div class="bh"><span>Örnek: WordPress'te yönetim ve giriş yapmış kullanıcıları önbelleğe alma (Bypass cache)</span></div><pre><code>(starts_with(http.request.uri.path, "/wp-admin") or http.request.uri.path eq "/wp-login.php" or http.cookie contains "wordpress_logged_in")</code></pre></div>
+  <div class="note warn"><p>HTML'i önbelleğe almak (eskiden "Cache Everything" denirdi) siteyi çok hızlandırır ama kişiye özel sayfaları da önbelleğe alır: bir kullanıcının sepeti ya da hesap sayfası başkasına görünebilir. Sadece herkese aynı görünen sayfalarda (blog yazısı, tanıtım sayfası) kullan, giriş yapılan ve sepet olan yolları mutlaka hariç tut.</p></div>
+</section>
+
+<section id="kurallar">
+  <h2>Kurallar (Rules)</h2>
+  <p class="lead">"Şu adres gelirse şunu yap" demenin yolu. Yönlendirme, önbellek, güvenlik seviyesi ve başlık değiştirme hep kurallarla yapılır.</p>
+  <p>Eski <strong>Page Rules</strong> artık "deprecated" (kullanımdan kalkıyor). Mevcutlar çalışmaya devam ediyor, ama yeni bir şey yapacaksan aşağıdaki yeni kural türlerini kullan.</p>
+  <table class="stack">
+    <thead><tr><th>Kural</th><th>Ne işe yarar</th><th>Ücretsiz plan</th></tr></thead>
+    <tbody>
+      <tr><td>Redirect Rules (Single Redirects)</td><td>Bir adresi başka bir adrese yönlendirir: www'den çıplak alan adına, eski sayfadan yenisine.</td><td>10 kural</td></tr>
+      <tr><td>Bulk Redirects</td><td>Yüzlerce eski adresi bir listeyle tek tek yönlendirir. Site taşırken.</td><td>10.000 adres</td></tr>
+      <tr><td>Cache Rules</td><td>Neyin, ne kadar süre önbelleğe alınacağı.</td><td>10 kural</td></tr>
+      <tr><td>Configuration Rules</td><td>Ayarları belli yollar için değiştirir: sadece <code>/wp-login.php</code>'de güvenlik seviyesini artırmak gibi.</td><td>10 kural</td></tr>
+      <tr><td>Transform Rules</td><td>Adresi ya da istek/cevap başlıklarını değiştirir. Örnek: her cevaba bir güvenlik başlığı eklemek.</td><td>10 kural</td></tr>
+      <tr><td>Origin Rules</td><td>İsteği sunucuda başka bir porta yollar.</td><td>10 kural, sadece port değiştirme</td></tr>
+    </tbody>
+  </table>
+  <h3>Örnek: www'yi ana alan adına yönlendirmek</h3>
+  <ol>
+    <li><code>www</code> için turuncu bulutlu bir DNS kaydı olsun (CNAME <code>www</code> → <code>ornek.com</code>).</li>
+    <li><strong>Rules → Overview → Create rule → Redirect Rule</strong>, şablonlardan <strong>Redirect from WWW to root</strong>.</li>
+    <li>Request URL: <code>https://www.*</code>, Target URL: <code>https://${1}</code>, durum kodu <code>301</code> (kalıcı), Preserve query string açık. Kaydet.</li>
+  </ol>
+  <p>301 kalıcı yönlendirmedir; tarayıcılar ve Google bunu hatırlar. Deneme yaparken 302 kullan, emin olunca 301'e çevir.</p>
+</section>
+
+<section id="guvenlik">
+  <h2>Güvenlik</h2>
+  <p class="lead">Turuncu bulutlu her sitede, ücretsiz planda bile, sınırsız DDoS koruması (sunucuyu sahte trafikle boğma saldırılarına karşı) hazır gelir. Gerisini sen açarsın.</p>
+  <dl class="terms">
+    <div><dt>WAF custom rules</dt><dd>WAF (Web Application Firewall) gelen istekleri senin yazdığın koşullara göre engeller ya da doğrulamaya sokar. Ücretsiz planda 5 kural. Örnek: yönetim paneline sadece Türkiye'den erişim, belli bir ülkeyi ya da IP'yi engellemek, <code>/xmlrpc.php</code>'yi kapatmak.</dd></div>
+    <div><dt>Free Managed Ruleset</dt><dd>Cloudflare'in hazırladığı, yaygın ve tehlikeli açıklara karşı kurallar. Ücretsiz planda var; <strong>Security → Settings</strong>'te açık olduğunu kontrol et. Daha kapsamlı OWASP kuralları Pro planında.</dd></div>
+    <div><dt>Rate limiting</dt><dd>Aynı IP'den kısa sürede çok istek gelirse keser. Ücretsiz planda 1 kural: 10 saniyede belli sayıdan fazla istek gelirse 10 saniye engeller. Giriş sayfası (<code>/login</code>) için ideal.</dd></div>
+    <div><dt>Bot Fight Mode</dt><dd>Bilinen kötü botları yavaşlatır ve doğrulamaya sokar. Bütün alan adına uygulanır ve WAF kuralıyla istisna yapılamaz. API'n ya da mobil uygulaman aynı alan adını kullanıyorsa onları da engelleyebilir; açtıktan sonra uygulamayı dene.</dd></div>
+    <div><dt>Under Attack Mode</dt><dd>Her ziyaretçiye birkaç saniyelik bir JavaScript kontrolü gösterir. Saldırı altındayken son çare; normal günlerde ziyaretçiyi rahatsız eder. Sadece bir yol için açmak istersen Configuration Rule ile o yolda Security Level'ı "I'm Under Attack" yaparsın.</dd></div>
+    <div><dt>Turnstile</dt><dd>Ücretsiz CAPTCHA alternatifi. Formlara (iletişim, kayıt, giriş) konur, çoğu insana hiçbir şey sormadan doğrular. Site Cloudflare'de olmasa da kullanılabilir. Sunucu tarafında token'ı Cloudflare'e doğrulatmak şart; sadece formda göstermek koruma sağlamaz.</dd></div>
+    <div><dt>Yapay zekâ botları</dt><dd><strong>Security → Settings → Bot traffic</strong>'te arama, ajan ve eğitim amaçlı yapay zekâ tarayıcılarına ayrı ayrı izin verebilir ya da engelleyebilirsin. İçeriğinin model eğitiminde kullanılmasını istemiyorsan buraya bak.</dd></div>
+  </dl>
+  <p>Neyin engellendiğini <strong>Security → Analytics → Events</strong>'te görürsün. Gerçek bir kullanıcı engellendiyse hangi kuralın yaptığı orada yazar.</p>
+</section>
+
+<section id="tunnel">
+  <h2>Cloudflare Tunnel</h2>
+  <p class="lead">Sunucunun hiçbir portunu internete açmadan siteyi yayına almak. Sunucudaki <code>cloudflared</code> programı Cloudflare'e kendisi bağlanır, trafik bu bağlantıdan gelir.</p>
+  <p>Ne zaman işe yarar? Evdeki bir bilgisayar ya da Raspberry Pi'da çalışan uygulamayı (sabit IP'n yok, modemde port açamıyorsun) yayına almak. Ya da şirket içindeki bir paneli dışarı açmadan erişilir yapmak. Gelen bağlantı olmadığı için güvenlik duvarında 80 ve 443'ü kapatabilirsin; saldırganın vuracağı açık port kalmaz.</p>
+  <div class="blk"><div class="bh"><span>Debian ve Ubuntu: cloudflared kurulumu</span></div><pre><code>sudo mkdir -p --mode=0755 /usr/share/keyrings
+curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg | sudo tee /usr/share/keyrings/cloudflare-main.gpg &gt;/dev/null
+echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' | sudo tee /etc/apt/sources.list.d/cloudflared.list
+sudo apt-get update &amp;&amp; sudo apt-get install cloudflared</code></pre></div>
+  <ol>
+    <li>Panelde <strong>Networking → Tunnels → Create Tunnel</strong>, bir ad ver.</li>
+    <li>İşletim sistemini seç. Ekranda gösterilen komutu sunucuda çalıştır; tünel servis olarak kurulur ve sunucu açılınca kendiliğinden başlar.</li>
+    <li>Tünelin durumu <strong>Healthy</strong> olunca <strong>Routes → Add route → Published application</strong>: alan adı <code>uygulama.ornek.com</code>, Service URL <code>http://localhost:3000</code>.</li>
+  </ol>
+  <p class="r"><code>sudo cloudflared service install TUNNEL-TOKEN</code><span>Tüneli sunucuya servis olarak kurar. <code>TUNNEL-TOKEN</code>'ı paneldeki kurulum ekranından kopyala; şifre gibidir, paylaşma.</span></p>
+  <p>Tunnel bütün planlarda var. DNS kaydını Cloudflare kendisi açar; bu adres turuncu bulutlu olduğu için önbellek, WAF ve kurallar burada da çalışır.</p>
+</section>
+
+<section id="r2">
+  <h2>R2 depolama</h2>
+  <p class="lead">Dosya depolama servisi: yedekler, kullanıcıların yüklediği resimler, büyük indirme dosyaları. Amazon S3 ile aynı dili konuşur, yani S3 destekleyen her araç (Dokploy, rclone, Laravel, AWS SDK) R2 ile çalışır.</p>
+  <p>Asıl farkı: <strong>indirme (egress) ücreti yok.</strong> S3'te dosyanın indirilmesi para tutar; çok indirilen dosyalarda fatura sürpriz yapar. R2'de sadece depolama ve işlem sayısı ücretlidir.</p>
+  <table class="stack">
+    <thead><tr><th>Her ay ücretsiz</th><th>Miktar</th></tr></thead>
+    <tbody>
+      <tr><td>Depolama</td><td>10 GB</td></tr>
+      <tr><td>Yazma ve listeleme gibi işlemler (Class A)</td><td>1 milyon</td></tr>
+      <tr><td>Okuma işlemleri (Class B)</td><td>10 milyon</td></tr>
+      <tr><td>İndirme (egress)</td><td>Her zaman ücretsiz</td></tr>
+    </tbody>
+  </table>
+  <h3>Bucket ve erişim anahtarı</h3>
+  <ol>
+    <li><strong>R2 → Create bucket</strong>. Bucket (kova) dosyaların durduğu kutu. Ad küçük harf, rakam ve tire: <code>ornek-yedek</code>.</li>
+    <li><strong>R2 → Overview → API Tokens → Manage → Create Account API token</strong>. İzin olarak <strong>Object Read &amp; Write</strong> seç ve sadece bu bucket'a sınırla.</li>
+    <li>Sana <strong>Access Key ID</strong> ve <strong>Secret Access Key</strong> verilir. Secret bir daha gösterilmez, hemen şifre yöneticine kaydet.</li>
+    <li>Bağlanacağın adres (endpoint): <code>https://HESAP-ID.r2.cloudflarestorage.com</code>. Bölge (region): <code>auto</code>.</li>
+  </ol>
+  <p>Dokploy'da <a href="dokploy.html#s3">S3 Destinations</a> ekranına bu dört bilgiyi yazarsın ve veritabanı yedeklerin R2'ye gider.</p>
+  <p class="r"><code>npx wrangler r2 bucket create ornek-yedek</code><span>Bucket'ı komut satırından açar. Wrangler, Cloudflare'in resmi komut satırı aracı; ilk kullanımda tarayıcıdan giriş ister.</span></p>
+  <p class="r"><code>rclone copy yedek.sql.gz r2:ornek-yedek/</code><span>Dosyayı R2'ye yükler. Önce aşağıdaki ayar <code>~/.config/rclone/rclone.conf</code> dosyasına yazılır (rclone 1.59 ve üstü).</span></p>
+  <div class="blk"><div class="bh"><span>~/.config/rclone/rclone.conf</span></div><pre><code>[r2]
+type = s3
+provider = Cloudflare
+access_key_id = ERISIM-ANAHTARI
+secret_access_key = GIZLI-ANAHTAR
+endpoint = https://HESAP-ID.r2.cloudflarestorage.com
+acl = private
+<span class="c"># token sadece Object izinliyse bu satırı da ekle:</span>
+no_check_bucket = true</code></pre></div>
+  <dl class="terms">
+    <div><dt>Eski yedekleri otomatik silmek</dt><dd>Bucket → <strong>Settings → Object Lifecycle Rules</strong>: "30 günden eski dosyaları sil" gibi bir kural. Yedekler sonsuza kadar birikmez.</dd></div>
+    <div><dt>Dosyaları herkese açmak</dt><dd>Bucket → <strong>Settings → Custom Domains</strong> ile <code>cdn.ornek.com</code> gibi bir adres bağlarsın; önbellek ve WAF burada da çalışır. <code>r2.dev</code> adresi de var ama hız sınırlıdır, sadece deneme için.</dd></div>
+    <div><dt>CORS</dt><dd>Tarayıcıdan doğrudan R2'ye dosya yükleyeceksen (örneğin kullanıcı profil resmi) bucket'ın <strong>Settings → CORS Policy</strong>'de sitenin adresine izin verirsin.</dd></div>
+  </dl>
+  <div class="note warn"><p>Yedek bucket'ını asla herkese açma. Custom domain bağladığın bir bucket'ta WAF ya da erişim kısıtı kurduysan <code>r2.dev</code> adresini de kapat; açık kalırsa dosyalar oradan korumasız erişilir.</p></div>
+</section>
+
+<section id="e-posta">
+  <h2>E-posta yönlendirme (Email Routing)</h2>
+  <p class="lead"><code>info@ornek.com</code>'a gelen e-postaları Gmail'ine iletmek. Ücretsiz, e-posta sunucusu gerekmez.</p>
+  <ol>
+    <li><strong>Compute → Email Service → Email Routing → Onboard Domain</strong>. Cloudflare gerekli MX ve TXT kayıtlarını kendisi ekler.</li>
+    <li><strong>Destination Addresses</strong>'a Gmail adresini ekle, gelen doğrulama e-postasındaki linke tıkla.</li>
+    <li><strong>Routing Rules → Create routing rule</strong>: <code>info</code> → Gmail adresin.</li>
+    <li>Başka bir hesaptan <code>info@ornek.com</code>'a deneme e-postası at (Gmail'in kendisinden atarsan görünmeyebilir).</li>
+  </ol>
+  <p>Sadece gelen e-postayı iletir; <code>info@ornek.com</code> adına e-posta <strong>göndermez</strong>. Alan adında başka bir e-posta servisi (Google Workspace, Yandex, hosting e-postası) kullanılıyorsa açılmaz, çünkü MX kayıtları çakışır.</p>
+</section>
+
+<section id="diger">
+  <h2>Workers, Pages ve Cloudflare for SaaS</h2>
+  <p class="lead">Cloudflare sadece önündeki kalkan değil, kod da çalıştırabilir. Kısaca neler var:</p>
+  <dl class="terms">
+    <div><dt>Workers</dt><dd>Sunucusuz çalışan küçük JavaScript ya da TypeScript programları; Cloudflare'in her veri merkezinde çalışır. Küçük API'ler, yönlendirmeler, form işleyicileri için. Ücretsiz planda günde 100.000 istek. Yeni statik siteler ve tam uygulamalar için de Cloudflare artık Workers'ı öneriyor.</dd></div>
+    <div><dt>Pages</dt><dd>GitHub deposunu bağlayıp statik siteyi (ya da Next.js, Astro gibi framework'leri) her push'ta yayına almak. Ücretsiz planda ayda 500 build.</dd></div>
+    <div><dt>Cloudflare for SaaS</dt><dd>SaaS ürününün müşterileri kendi alan adlarını (<code>panel.musteri.com</code>) senin uygulamana bağlayabilsin diye. Sertifikalarını Cloudflare otomatik alır. İlk 100 müşteri alan adı ücretsiz, sonrası alan adı başına aylık 0,10 dolar.</dd></div>
+  </dl>
+</section>
+
+<section id="ucretsiz">
+  <h2>Ücretsiz planda ne var, sınırlar ne?</h2>
+  <p class="lead">Küçük ve orta ölçekli sitelerin çoğu ücretsiz plandan çıkmaz. Ücretsiz planda: DNS, CDN, Universal SSL, sınırsız DDoS koruması, Free Managed Ruleset, 5 WAF kuralı, 1 rate limiting kuralı, toplam 70 kural, 10.000 toplu yönlendirme, Tunnel, Email Routing ve R2'nin ücretsiz katmanı.</p>
+  <table class="stack">
+    <thead><tr><th>Sınır</th><th>Değer</th><th>Takılırsan</th></tr></thead>
+    <tbody>
+      <tr><td>Tek istekte yükleme</td><td>100 MB</td><td>413 hatası. Büyük dosyayı parça parça yükle ya da doğrudan R2'ye yükle.</td></tr>
+      <tr><td>Sunucunun cevap süresi</td><td>125 saniye</td><td>524 hatası. Uzun işi kuyruğa al.</td></tr>
+      <tr><td>SSL kapsamı</td><td>Ana alan adı ve bir seviye alt alan adı</td><td><code>a.b.ornek.com</code> için ücretli sertifika ya da kendi yüklediğin sertifika gerekir.</td></tr>
+      <tr><td>CNAME ile kısmi kurulum</td><td>Yok</td><td>Nameserver değiştirmek şart.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="ornekler">
+  <h2>Örnek kurulumlar</h2>
+  <p class="lead">Aynı ücretsiz plan, çok farklı ihtiyaçlar. Her örnekte hangi bölümü neden kullandığını görebilirsin.</p>
+  <div class="it"><h3>1. Kişisel blog ya da tanıtım sitesi (statik)</h3><p>A kaydı turuncu, SSL Full (strict). Cache Rule ile HTML de önbellekte (Edge TTL birkaç saat), çünkü her ziyaretçiye aynı sayfa gösteriliyor. www → çıplak alan adı yönlendirmesi. Yeni yazı yayınlanınca Custom Purge ile sadece ana sayfa ve yazı listesi temizleniyor. Sunucu neredeyse hiç yük görmüyor.</p></div>
+  <div class="it"><h3>2. WordPress sitesi</h3><p>Turuncu bulut, Full (strict). Cache Rule: <code>/wp-admin</code>, <code>/wp-login.php</code> ve <code>wordpress_logged_in</code> çerezi Bypass, geri kalan sayfalar önbellekte. WAF kuralı ile <code>/xmlrpc.php</code> engelli. Configuration Rule ile <code>/wp-login.php</code>'de Security Level "I'm Under Attack". Rate limiting kuralı giriş sayfasında. İletişim formunda Turnstile.</p></div>
+  <div class="it"><h3>3. Laravel ya da Node.js uygulaması, Dokploy arkasında</h3><p>Dokploy alan adı için Let's Encrypt alıyor, Cloudflare'de mod Full (strict). Uygulama gerçek IP için <code>CF-Connecting-IP</code> okuyor. <code>/api</code> için Cache Rule Bypass. Kullanıcı yüklemeleri doğrudan R2'ye gidiyor, 100 MB sınırına takılmıyor. Veritabanı yedekleri Dokploy'dan R2'ye, Lifecycle kuralı 30 günden eskileri siliyor. Dokploy panelinin adresi (<code>panel.ornek.com</code>) için WAF kuralı: sadece ofis IP'si.</p></div>
+  <div class="it"><h3>4. E-ticaret sitesi</h3><p>Ürün resimleri ve CSS/JS önbellekte, HTML önbellekte değil (sepet ve fiyat kişiye özel). Free Managed Ruleset açık. Rate limiting <code>/login</code> ve <code>/checkout</code>'ta. Bot Fight Mode açık, ama ödeme sağlayıcısının sunucudan sunucuya bildirimleri (webhook) engellenmesin diye açtıktan sonra deneme siparişi verildi. Kampanya günü saldırı olunca Under Attack Mode birkaç saatliğine açılıyor.</p></div>
+  <div class="it"><h3>5. Evdeki sunucu (home lab)</h3><p>Modemde port açılmadı, sabit IP yok. Raspberry Pi'da <code>cloudflared</code> çalışıyor; <code>foto.ornek.com</code> ve <code>notlar.ornek.com</code> Tunnel üzerinden yayında. Bu adreslere sadece aile girsin diye WAF kuralıyla Türkiye dışı engellendi.</p></div>
+  <div class="it"><h3>6. SaaS ürünü</h3><p><code>app.urun.com</code> uygulama, <code>api.urun.com</code> API (önbellek Bypass, rate limiting), <code>cdn.urun.com</code> R2'deki kullanıcı dosyaları (custom domain, önbellekli). Her müşteriye alt alan adı için wildcard <code>*.urun.com</code> turuncu kayıt. Kendi alan adını bağlamak isteyen müşteriler Cloudflare for SaaS ile ekleniyor, sertifika otomatik. Kayıt formunda Turnstile. Gelen <code>destek@urun.com</code> e-postaları Email Routing ile ekibe iletiliyor. Küçük işler (webhook alıcısı, kısa link yönlendirici) Workers'ta.</p></div>
+  <div class="it"><h3>7. Ajans: onlarca müşteri sitesi</h3><p>Her müşterinin alan adı aynı Cloudflare hesabında, müşteri bazında ayrı zone. Site taşırken eski adresler Bulk Redirects listesiyle yeni sayfalara 301. Ortak sunucunun IP'si gizli, 80 ve 443 sadece Cloudflare IP'lerine açık. Bir müşterinin sitesine saldırı olduğunda sadece onun zone'unda Under Attack açılıyor, diğerleri etkilenmiyor.</p></div>
+</section>
+
+<section id="komutlar">
+  <h2>Kontrol komutları</h2>
+  <p class="lead">Bir şey çalışmıyorsa önce bunlarla durumu gör. Hepsi Linux ve macOS'ta çalışır; Windows karşılığı açıklamada.</p>
+  <p class="r"><code>dig +short ornek.com</code><span>Alan adının IP'si. Turuncu bulutta Cloudflare IP'leri döner. Windows: <code>nslookup ornek.com</code>.</span></p>
+  <p class="r"><code>dig NS ornek.com +short</code><span>Nameserver'lar. Cloudflare'e geçiş bitmiş mi?</span></p>
+  <p class="r"><code>dig +short TXT ornek.com</code><span>TXT kayıtları: SPF ve doğrulama kayıtları yerinde mi?</span></p>
+  <p class="r"><code>dig @1.1.1.1 +short ornek.com</code><span>Cloudflare'in genel DNS sunucusuna sorar. Kendi bilgisayarının önbelleği eski cevap veriyorsa karşılaştırmak için.</span></p>
+  <p class="r"><code>curl -s https://ornek.com/cdn-cgi/trace</code><span>Cloudflare'in hangi veri merkezinden cevap verdiğini (<code>colo=</code>) ve senin IP'ni gösterir. Sitenin gerçekten Cloudflare'den geçtiğini kanıtlar.</span></p>
+  <p class="r"><code>curl -sI http://ornek.com</code><span>HTTP isteği HTTPS'e yönlendiriliyor mu? <code>location: https://</code> satırını ara.</span></p>
+</section>
+
+<section id="kaynaklar">
+  <h2>Kaynaklar</h2>
+  <ul class="links">
+    <li><a href="https://developers.cloudflare.com/fundamentals/manage-domains/add-site/">Cloudflare: alan adı eklemek</a></li>
+    <li><a href="https://developers.cloudflare.com/dns/zone-setups/full-setup/setup/">Cloudflare: nameserver değiştirmek</a></li>
+    <li><a href="https://developers.cloudflare.com/dns/manage-dns-records/reference/dns-record-types/">Cloudflare: DNS kayıt türleri</a></li>
+    <li><a href="https://developers.cloudflare.com/dns/proxy-status/">Cloudflare: proxy durumu (turuncu ve gri bulut)</a></li>
+    <li><a href="https://developers.cloudflare.com/fundamentals/reference/network-ports/">Cloudflare: desteklenen portlar</a></li>
+    <li><a href="https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/">Cloudflare: SSL/TLS modları</a></li>
+    <li><a href="https://developers.cloudflare.com/use-cases/solutions/encrypt-all-keep-site-secure/">Cloudflare: Automatic SSL/TLS ve önerilen ayarlar</a></li>
+    <li><a href="https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/limitations/">Cloudflare: Universal SSL sınırları</a></li>
+    <li><a href="https://developers.cloudflare.com/ssl/edge-certificates/additional-options/http-strict-transport-security/">Cloudflare: HSTS</a></li>
+    <li><a href="https://developers.cloudflare.com/ssl/origin-configuration/origin-ca/">Cloudflare: Origin CA sertifikası</a></li>
+    <li><a href="https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/">Cloudflare: 5xx hataları</a></li>
+    <li><a href="https://developers.cloudflare.com/ssl/troubleshooting/too-many-redirects/">Cloudflare: yönlendirme döngüsü</a></li>
+    <li><a href="https://developers.cloudflare.com/support/troubleshooting/restoring-visitor-ips/restoring-original-visitor-ips/">Cloudflare: gerçek ziyaretçi IP'si</a></li>
+    <li><a href="https://www.cloudflare.com/ips/">Cloudflare IP aralıkları</a></li>
+    <li><a href="https://developers.cloudflare.com/cache/concepts/default-cache-behavior/">Cloudflare: varsayılan önbellek davranışı</a></li>
+    <li><a href="https://developers.cloudflare.com/cache/how-to/cache-rules/">Cloudflare: Cache Rules</a></li>
+    <li><a href="https://developers.cloudflare.com/cache/how-to/purge-cache/">Cloudflare: önbellek temizleme</a></li>
+    <li><a href="https://developers.cloudflare.com/rules/reference/page-rules-migration/">Cloudflare: Page Rules'tan yeni kurallara geçiş</a></li>
+    <li><a href="https://developers.cloudflare.com/rules/url-forwarding/examples/redirect-www-to-root/">Cloudflare: www'den ana alan adına yönlendirme</a></li>
+    <li><a href="https://developers.cloudflare.com/rules/configuration-rules/">Cloudflare: Configuration Rules</a></li>
+    <li><a href="https://developers.cloudflare.com/fundamentals/reference/under-attack-mode/">Cloudflare: Under Attack Mode</a></li>
+    <li><a href="https://developers.cloudflare.com/waf/custom-rules/">Cloudflare: WAF custom rules</a></li>
+    <li><a href="https://developers.cloudflare.com/waf/rate-limiting-rules/">Cloudflare: rate limiting</a></li>
+    <li><a href="https://developers.cloudflare.com/bots/get-started/bot-fight-mode/">Cloudflare: Bot Fight Mode</a></li>
+    <li><a href="https://developers.cloudflare.com/turnstile/">Cloudflare: Turnstile</a></li>
+    <li><a href="https://developers.cloudflare.com/tunnel/get-started/">Cloudflare: Tunnel</a></li>
+    <li><a href="https://pkg.cloudflare.com/index.html">Cloudflare paket deposu (cloudflared)</a></li>
+    <li><a href="https://developers.cloudflare.com/r2/pricing/">Cloudflare: R2 fiyatlandırma</a></li>
+    <li><a href="https://developers.cloudflare.com/r2/api/tokens/">Cloudflare: R2 API token</a></li>
+    <li><a href="https://developers.cloudflare.com/r2/examples/rclone/">Cloudflare: R2 ve rclone</a></li>
+    <li><a href="https://developers.cloudflare.com/r2/buckets/public-buckets/">Cloudflare: R2 bucket'ı herkese açmak</a></li>
+    <li><a href="https://developers.cloudflare.com/r2/buckets/object-lifecycles/">Cloudflare: R2 lifecycle kuralları</a></li>
+    <li><a href="https://developers.cloudflare.com/email-routing/get-started/enable-email-routing/">Cloudflare: Email Routing</a></li>
+    <li><a href="https://developers.cloudflare.com/workers/platform/limits/">Cloudflare: Workers sınırları</a></li>
+    <li><a href="https://developers.cloudflare.com/pages/platform/limits/">Cloudflare: Pages sınırları</a></li>
+    <li><a href="https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/plans/">Cloudflare for SaaS planları</a></li>
+    <li><a href="https://www.cloudflare.com/plans/">Cloudflare planları</a></li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<footer><div>cloudflare · cep rehberi. Kişisel kullanım için hazırlandı.</div></footer>
+
+<script src="assets/nav.js" defer></script>
+<script src="assets/sayfa.js" defer></script>
+</body>
+</html>

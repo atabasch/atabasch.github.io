@@ -10,6 +10,7 @@ const KONULAR = [
   ] },
   { id: 'claude', ad: 'Claude Code', yol: 'claude/' },
   { id: 'dokploy', ad: 'Dokploy', yol: 'dokploy.html' },
+  { id: 'cloudflare', ad: 'Cloudflare', yol: 'cloudflare.html' },
 ];
 
 {

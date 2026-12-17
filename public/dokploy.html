@@ -287,6 +287,7 @@ DB_PASSWORD=gizli</code></pre></div>
     <div><dt>Certificate seçenekleri</dt><dd><strong>Let's Encrypt</strong>: sertifika otomatik alınır ve yenilenir. <strong>None</strong>: sertifikayı sen yüklersin (<a href="#certificates">Certificates</a>) ya da HTTPS'i Cloudflare yapar. <strong>Custom Resolver</strong>: Traefik ayarında kendi tanımladığın bir sertifika çözücüsü, ileri düzey.</dd></div>
   </dl>
   <h3>Cloudflare kullanıyorsan</h3>
+  <p>Cloudflare'in ne olduğu, SSL modları ve sık görülen hatalar <a href="cloudflare.html">Cloudflare sayfasında</a>.</p>
   <ul>
     <li><strong>SSL modu Full (Strict):</strong> önerilen. Dokploy'da Let's Encrypt seçebilirsin ya da Cloudflare'in Origin sertifikasını Certificates'a yükleyip domain'de None seçersin.</li>
     <li><strong>SSL modu Flexible:</strong> Dokploy'da HTTPS kapalı, Certificate None. Ziyaretçiyle Cloudflare arası şifreli, Cloudflare ile sunucun arası değil; önerilmez.</li>
