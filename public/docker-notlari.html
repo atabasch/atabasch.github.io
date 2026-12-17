@@ -34,6 +34,18 @@ h1 span::after{content:"";position:absolute;inset:auto 0 -.06em;height:.14em;bac
 .cizim{font:600 19px var(--mono);max-width:600px;justify-self:center}
 .wrap>nav{padding-top:32px}
 .wrap>nav a{font-size:16px}
+.wrap>nav .kat-ad{margin:10px 0 2px}
+@media(min-width:901px){.wrap>nav{padding:10px 0}.wrap>nav .kat-ad{line-height:1.35}}
+.wrap>nav .kat-ad:first-child{margin-top:0}
+@media(max-width:900px){.wrap>nav .kat-ad{display:none}}
+.akis{background:var(--pl);padding:20px 10px 12px}
+.akis svg{max-width:510px}
+.akis figcaption{max-width:54ch;margin:16px auto 0}
+#kavramlar .it,.sozluk .it{display:grid;grid-template-columns:30% 1fr;align-items:baseline;gap:4px 24px;padding:13px 0}
+.sozluk .it{grid-template-columns:42% 1fr}
+#kavramlar .it h3,.sozluk .it h3{margin:0;font:700 18px "Hanken Grotesk",sans-serif}
+.sozluk h3 code{font-weight:600;background:var(--code);padding:3px 6px;border-radius:4px;box-decoration-break:clone;line-height:1.9}
+@media(max-width:700px){#kavramlar .it,.sozluk .it{grid-template-columns:1fr}}
 section:first-child{padding-top:24px}
 h2{letter-spacing:-.025em;font-size:clamp(28px,3vw,34px)}
 h3{margin-top:24px}
@@ -77,6 +89,24 @@ body.searching .wrap>nav a[aria-current]{background:var(--pl);color:var(--ink);f
   #komutlar .cp{grid-column:2;grid-row:1/3}
   .cp{padding-inline:9px}
 }
+/* Projeler betik yüklenene kadar alt alta okunur. */
+.sekmeler{display:flex;flex-wrap:wrap;gap:4px;padding:5px;border-radius:14px;background:var(--pl)}
+.sekmeler button{flex:1 0 auto;min-height:44px;padding:6px 14px;border:0;border-radius:var(--r);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.sekmeler button:hover{background:var(--bg)}
+.sekmeler [aria-selected=true],.sekmeler [aria-selected=true]:hover{background:var(--y);color:#2b2a27}
+.proje [data-dil]{font-size:23px;margin:20px 0 4px}
+.proje p{margin-block:8px}
+.dosyalar{display:grid;gap:12px}
+.dosyalar .blk{margin:0;background:var(--code)}
+.dosyalar .bh{background:var(--bg);font:600 14px var(--mono);color:var(--ink)}
+.sonuc{padding:10px 14px;background:var(--pl);border-left:4px solid var(--y);border-radius:var(--r)}
+@media(min-width:1120px){
+  .dosyalar{grid-template-columns:1.18fr 1fr}
+  .dosyalar .blk:nth-child(n+3){grid-column:1/-1}
+}
+body:not(.searching) .proje[data-kapali],body.searching .sekmeler,
+body.searching .proje:not(:has(:is(.r,.blk):not([hidden]))){display:none}
+body.searching #ornekler h3[data-dil]{display:block}
 </style>
 </head>
 <body data-konu="docker">
@@ -102,6 +132,7 @@ body.searching .wrap>nav a[aria-current]{background:var(--pl);color:var(--ink);f
       <p>Docker, bir programı ihtiyaç duyduğu dosyalarla birlikte ayrı bir ortamda çalıştırır. Mesela bir web sunucusunu tek komutla açıp işin bitince kaldırabilirsin.</p>
       <div class="kisayol">
         <a href="#ilk">İlk kez kullanıyorum</a>
+        <a href="#ornekler">Proje örnekleri</a>
         <a href="#sil">Container nasıl silinir?</a>
       </div>
     </div>
@@ -150,12 +181,22 @@ body.searching .wrap>nav a[aria-current]{background:var(--pl);color:var(--ink);f
 
 <div class="wrap">
 <nav aria-label="Bölümler">
+  <p class="kat-ad">Başlarken</p>
   <a href="#komutlar">Sık kullanılanlar</a>
+  <a href="#kavramlar">Temel kavramlar</a>
   <a href="#ilk">İlk siteyi aç</a>
+  <p class="kat-ad">Günlük işler</p>
+  <a href="#imajlar">İmajlar ve Docker Hub</a>
+  <a href="#container">Container yönetimi</a>
   <a href="#sil">Container sil</a>
   <a href="#compose">Compose ile çalıştır</a>
   <a href="#veri">Dosyalar ve ağ</a>
+  <p class="kat-ad">Proje dosyaları</p>
   <a href="#dockerfile">Dockerfile ile paketle</a>
+  <a href="#talimatlar">Dockerfile komutları</a>
+  <a href="#anahtarlar">Compose ayarları</a>
+  <a href="#ornekler">Proje örnekleri</a>
+  <p class="kat-ad">Bakım</p>
   <a href="#guncelle">Projeyi güncelle</a>
   <a href="#hatalar">Hataları çöz</a>
   <a href="#kaynaklar">Kaynaklar</a>
@@ -178,6 +219,56 @@ body.searching .wrap>nav a[aria-current]{background:var(--pl);color:var(--ink);f
   <p class="r"><code>docker exec -it not-web sh</code><span>İçeride komut yaz. <code>exit</code> ile çık.</span></p>
   <p class="r"><code>docker stats --no-stream</code><span>İşlemci ve bellek kullanımına bak.</span></p>
   <p><a href="#sil">Container’ı silmek</a> mi istiyorsun? Projeyi bir <code>compose.yaml</code> dosyasıyla açtıysan <a href="#compose">Compose komutlarına</a> bak.</p>
+</section>
+
+<section id="kavramlar">
+  <h2>Temel kavramlar</h2>
+  <p class="lead">Diyelim ki aynı siteyi iki kez açacaksın. Biri denemeler için, diğeri arkadaşına göstermek için. Siteyi bir kez paketleyip iki ayrı yerde çalıştırabilirsin.</p>
+  <figure class="akis">
+    <svg viewBox="0 0 440 390" role="img" aria-label="Dockerfile’dan build ile bir imaj hazırlanır. İmaj Docker Hub’a push ile gönderilir, pull ile indirilir. Aynı imajdan run ile iki farklı container açılabilir. Compose ile ikisini birlikte yönetebilirsin.">
+      <defs>
+        <marker id="uc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="var(--ink)"/></marker>
+        <g id="kutu" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+          <rect x="-52" y="-25" width="104" height="50" rx="3" fill="var(--bg)"/>
+          <path d="M-45 -19H45V19H-45Z" fill="var(--y)"/>
+          <path d="M-36 -16V16M-27 -16V16M-18 -16V16M-9 -16V16M0 -16V16M9 -16V16M18 -16V16M27 -16V16M36 -16V16" stroke="#2b2a27" opacity=".58"/>
+        </g>
+      </defs>
+      <g stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" fill="var(--bg)">
+        <path d="M45 8H82L98 24V70H45Z"/>
+        <path d="M82 8V24H98M55 34H86M55 45H86M55 56H74" fill="none"/>
+        <path d="M338 64C307 64 310 25 337 27C345 0 388 1 392 31C418 27 426 64 398 64Z"/>
+        <path d="M349 41H387V53H349Z" fill="var(--y)" stroke="#2b2a27"/>
+        <g fill="none" marker-end="url(#uc)">
+          <path d="M73 109V165H138"/>
+          <path d="M302 136H341V110"/>
+          <path d="M395 110V184H303"/>
+          <path d="M193 196V221H104V248"/>
+          <path d="M247 196V221H336V248"/>
+        </g>
+        <path d="M104 338V352H336V338M220 352V362" fill="none" stroke-dasharray="4 4"/>
+        <rect x="142" y="126" width="156" height="70" rx="12" fill="var(--y)" stroke="#2b2a27"/>
+        <g stroke="#2b2a27" fill="none"><path d="M156 150L177 140L198 150L177 160ZM156 160L177 170L198 160M156 170L177 180L198 170"/></g>
+        <use href="#kutu" x="104" y="277"/><use href="#kutu" x="336" y="277"/>
+      </g>
+      <g text-anchor="middle" fill="currentColor" font-size="21" font-weight="700">
+        <text x="72" y="97">Dockerfile</text><text x="368" y="97">Docker Hub</text>
+        <text x="246" y="169" fill="#2b2a27" font-size="26">İmaj</text>
+        <text x="104" y="328">Container 1</text><text x="336" y="328">Container 2</text>
+        <text x="220" y="384">Docker Compose</text>
+      </g>
+      <g text-anchor="middle" fill="currentColor" font-size="18" font-family="var(--mono)">
+        <text x="36" y="145">build</text><text x="300" y="117">push</text><text x="361" y="175">pull</text>
+        <text x="143" y="212">run</text><text x="297" y="212">run</text>
+      </g>
+    </svg>
+    <figcaption>Aynı imajdan iki container açabilirsin. İkisini tek dosyadan yönetmek istersen Compose kullan.</figcaption>
+  </figure>
+  <div class="it"><h3><a href="#dockerfile">Dockerfile</a></h3><p>İmajı nasıl hazırlayacağını Docker’a anlattığın dosya. Örneğin “Nginx ile başla, benim sayfamı içine kopyala” dersin.</p></div>
+  <div class="it"><h3><a href="#imajlar">İmaj (image)</a></h3><p>Hazırladığın paket. İçinde Nginx ve sayfanın o anki hali var. Sadece imajı indirdiğinde henüz bir site çalışmaz.</p></div>
+  <div class="it"><h3><a href="#imajlar">Docker Hub</a></h3><p>İmajları saklayıp paylaşabileceğin bir site. Buradan hazır imaj indirebilir veya kendi imajını hesabına gönderebilirsin.</p></div>
+  <div class="it"><h3><a href="#container">Container</a></h3><p>Docker’ın imajdan oluşturduğu ayrı ortam. Her birinin kendi adı, durumu ve dosya değişiklikleri var.</p></div>
+  <div class="it"><h3><a href="#compose">Docker Compose</a></h3><p>Hangi programların, hangi ayarlarla birlikte çalışacağını <code>compose.yaml</code> dosyasına yazarsın. Compose bu dosyayı okuyup hepsini tek komutla açar.</p></div>
 </section>
 
 <section id="ilk">
@@ -212,6 +303,32 @@ body.searching .wrap>nav a[aria-current]{background:var(--pl);color:var(--ink);f
     </svg>
     <figcaption><code>run</code> her seferinde yeni bir container oluşturur. Durmuş olanı açmak için <code>start</code> yeter.</figcaption>
   </figure>
+</section>
+
+<section id="imajlar">
+  <h2>İmajlar ve Docker Hub</h2>
+  <p class="lead"><code>nginx:alpine</code> adını ikiye ayır. <code>nginx</code> paketin adı, <code>alpine</code> ise hangi çeşidini istediğini söyleyen etiket (tag). Etiket bir sürüm numarası da olabilir.</p>
+  <p>Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır.</p>
+  <p class="r"><code>docker search nginx</code><span>Docker Hub’da adı Nginx ile eşleşen depoları arar.</span></p>
+  <p class="r"><code>docker pull nginx:alpine</code><span>İmajı indirir. Container açmaz.</span></p>
+  <p class="r"><code>docker image ls</code><span>Bilgisayarındaki imajları, etiketlerini ve boyutlarını gösterir.</span></p>
+  <p class="r"><code>docker image inspect nginx:alpine</code><span>İmajın varsayılan ayarlarını gösterir.</span></p>
+  <p class="r"><code>docker history nginx:alpine</code><span>İmaj hazırlanırken hangi adımlardan geçtiğini gösterir.</span></p>
+  <h3>İmajımı başkasına nasıl gönderirim?</h3>
+  <p>Önce <a href="#dockerfile">siteni paketle</a>. <a href="docker.html#imagelar">Docker Hub’a gönderme adımlarında</a> imaja hesabının adını ekleyip (<code>tag</code>) giriş yaparsın (<code>login</code>). Sonra <code>push</code> ile gönderirsin. Arkadaşın da <code>pull</code> ile indirir.</p>
+  <p class="note warn">Herkese açık bir depoya gönderdiğin imajı herkes indirebilir. Şifreleri ve özel dosyaları imajın içine koyma.</p>
+</section>
+
+<section id="container">
+  <h2>Container’ın içinde ne var?</h2>
+  <p class="lead"><a href="#ilk">İlk örneği</a> açtıysan komutları hemen deneyebilirsin. İlk satırda adla arama yapıyoruz. Diğerlerinde <code>not-web</code> yerine container’ın kimlik numarasını (ID) da yazabilirsin.</p>
+  <p>Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır.</p>
+  <p class="r"><code>docker ps -a --filter name=not-web</code><span>Adında <code>not-web</code> geçenleri bulur. Durmuş olanları da gösterir.</span></p>
+  <p class="r"><code>docker inspect not-web</code><span>Container’ın ayarlarını ve bağlı klasörlerini gösterir.</span></p>
+  <p class="r"><code>docker exec not-web ls /usr/share/nginx/html</code><span>Çalışan Nginx’in hangi dosyaları sunduğunu listeler.</span></p>
+  <p class="r"><code>docker logs --since 10m not-web</code><span>Son 10 dakikada neler olduğunu gösterir.</span></p>
+  <p class="r"><code>docker diff not-web</code><span>Oluşturulduğundan beri içeride eklenen, değişen ve silinen dosyaları gösterir.</span></p>
+  <p>İşin bittiyse <a href="#sil">durdurma ve silme adımlarına</a> geçebilirsin.</p>
 </section>
 
 <section id="sil">
@@ -299,6 +416,211 @@ COPY index.html /usr/share/nginx/html/index.html</code></pre></div>
   <p><code>http://127.0.0.1:8083</code> adresini aç. Şimdi bilgisayarındaki başlığı değiştir. <b>8082</b>’yi yenilediğinde yeni yazıyı, <b>8083</b>’ü yenilediğinde paketi oluşturduğun andaki yazıyı görürsün.</p>
 </section>
 
+<section class="sozluk" id="talimatlar">
+  <h2>Dockerfile satırları ne yapıyor?</h2>
+  <p class="lead"><a href="#dockerfile">Dockerfile</a> imajın nasıl hazırlanacağını anlatır. En sık karışan ikisi <code>RUN</code> ve <code>CMD</code>. Biri imajı hazırlarken, diğeri container’ı başlatırken devreye girer.</p>
+  <p>Aşağıdaki satırlar farklı projelerden. Tek dosyada birleştirme. Birlikte nasıl kullanıldıklarını <a href="#ornekler">proje örneklerinde</a> görebilirsin.</p>
+  <div class="it"><h3><code>FROM node:24-alpine</code></h3><p>Hangi imajla başlayacağını seçer. Burada Node.js zaten kurulu gelir.</p></div>
+  <div class="it"><h3><code>WORKDIR /app</code></h3><p>Bundan sonraki işlemlerin klasörünü seçer. Klasör yoksa oluşturur.</p></div>
+  <div class="it"><h3><code>COPY server.js .</code></h3><p>Bilgisayarındaki server.js dosyasını imajdaki çalışma klasörüne kopyalar. Nokta bu klasörü gösterir.</p></div>
+  <div class="it"><h3><code>RUN javac Site.java</code></h3><p>İmaj hazırlanırken bir komut çalıştırır. Bu örnekte Java kodunu derler.</p></div>
+  <div class="it"><h3><code>ARG SURUM=1</code></h3><p>İmajı hazırlarken kullanabileceğin bir değer tanımlar. Varsayılanı 1. Sırf burada tanımladığın için çalışan uygulamaya geçmez.</p></div>
+  <div class="it"><h3><code>ENV PORT=3000</code></h3><p>Uygulamanın okuyabileceği bir ayar (ortam değişkeni) tanımlar. Çalıştırırken değeri değiştirebilirsin.</p></div>
+  <div class="it"><h3><code>EXPOSE 3000</code></h3><p>Programın içeride 3000 numaralı portu kullandığını belirtir. Bilgisayarından ulaşmak için ayrıca ports veya -p gerekir.</p></div>
+  <div class="it"><h3><code>USER node</code></h3><p>Bu aşamadaki sonraki RUN komutlarını ve uygulamayı imajdaki node kullanıcısıyla çalıştırır.</p></div>
+  <div class="it"><h3><code>CMD ["node", "server.js"]</code></h3><p>Container açılırken çalışacak varsayılan komutu belirler. ENTRYPOINT varsa ona varsayılan seçenekleri de verebilir.</p></div>
+  <div class="it"><h3><code>ENTRYPOINT ["dotnet", "Market.dll"]</code></h3><p>Container’ın başlatacağı programı seçer. Çalıştırırken verdiğin ek seçenekler bu komutun sonuna gelir.</p></div>
+  <div class="it"><h3><code>COPY --from=derleme /cikti .</code></h3><p>Daha önce FROM ile başlattığın ve AS derleme diye adlandırdığın aşamadan dosya alır. C# örneğinde bunu görebilirsin.</p></div>
+</section>
+
+<section class="sozluk" id="anahtarlar">
+  <h2>Compose dosyasındaki ayarlar</h2>
+  <p class="lead"><a href="#compose">Compose</a> dosyasında iki noktadan önceki sözcüğe anahtar denir. Girintiler bir ayarın hangi servise ait olduğunu gösterir. İçeri kaydırırken boşluk kullan.</p>
+  <p>Mesela <code>web</code> adını sen seçersin. <code>web</code> altındaki <code>ports</code> ise Compose’un tanıdığı bir ayardır. Aşağıda her satırı ayrı bir örnek olarak oku.</p>
+  <div class="it"><h3><code>services:</code></h3><p>Birlikte çalıştıracağın programları burada listelersin. Her birine web, api veya db gibi bir ad verirsin.</p></div>
+  <div class="it"><h3><code>image: nginx:alpine</code></h3><p>Hangi hazır imajın kullanılacağını söyler. İmaj bilgisayarında yoksa Compose normalde indirir.</p></div>
+  <div class="it"><h3><code>build: .</code></h3><p>Bu klasördeki Dockerfile ile kendi imajını hazırlarsın. Kodu değiştirdiğinde <code>docker compose up -d --build</code> ile tekrar hazırla.</p></div>
+  <div class="it"><h3><code>ports: ["127.0.0.1:8091:80"]</code></h3><p>Bilgisayarının 8091 portuna gelen istekleri içerideki 80 portuna iletir. Adresin başındaki 127.0.0.1 yerel deneme içindir.</p></div>
+  <div class="it"><h3><code>environment: { PORT: "3000" }</code></h3><p>Programın okuyacağı bir ayar verir. Program PORT değerini okuyorsa 3000’i kullanır.</p></div>
+  <div class="it"><h3><code>env_file: ./web.env</code></h3><p>Uygulama ayarlarını ayrı bir dosyadan alır. Örneğin web.env içine PORT=3000 yazabilirsin.</p></div>
+  <div class="it"><h3><code>volumes: ["./site:/usr/share/nginx/html:ro"]</code></h3><p>Bilgisayarındaki site klasörünü Nginx’e açar. Sondaki ro sayesinde Nginx dosyaları sadece okuyabilir.</p></div>
+  <div class="it"><h3><code>networks: [arka]</code></h3><p>Servisi arka adlı ağa bağlar. Bu ağı dosyanın en üst düzeyinde networks altında da tanımlamalısın.</p></div>
+  <div class="it"><h3><code>depends_on: [db]</code></h3><p>Aynı projede tanımladığın db servisini önce başlatır. Bu kısa yazım, veritabanının bağlantı kabul etmesini beklemez.</p></div>
+  <div class="it"><h3><code>healthcheck: { test: ["CMD", "pg_isready"] }</code></h3><p>Programın hazır olup olmadığını düzenli olarak sınar. Burada PostgreSQL’in kendi kontrol aracını kullandık.</p></div>
+  <div class="it"><h3><code>depends_on: { db: { condition: service_healthy } }</code></h3><p>Web uygulamasını başlatmadan önce db servisindeki healthcheck kontrolünün başarılı olmasını bekler.</p></div>
+  <div class="it"><h3><code>command: ["node", "server.js"]</code></h3><p>Bu servis için imajdaki varsayılan CMD yerine hangi komutun kullanılacağını belirtir.</p></div>
+  <div class="it"><h3><code>restart: unless-stopped</code></h3><p>Program kendiliğinden kapanırsa Docker tekrar başlatır. Sen durdurduysan kapalı tutar.</p></div>
+</section>
+
+<section id="ornekler">
+  <h2>Projene uygun bir örnek seç</h2>
+  <p class="lead">Hepsini boş bir klasörden başlayarak deneyebilirsin. Bilgisayarında Docker ve Compose kuruluysa ayrıca dil kurmana gerek yok.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Bir proje seç ve klasörünü oluştur</h3>
+  <p>Her örnek için ayrı bir klasör kullan. Böylece aynı adı taşıyan dosyalar birbirinin üzerine yazılmaz.</p>
+  <div class="sekmeler" hidden></div>
+  <div class="proje" id="ornek-html">
+    <h3 data-dil="HTML / Nginx">HTML / Nginx · Bir portföy sayfası</h3>
+    <p>Nginx hazır geliyor. Yalnızca açılış sayfasını değiştiriyoruz.</p>
+    <h3>2. Dosyaları <code>not-html</code> klasörüne kaydet</h3>
+    <div class="dosyalar">
+      <div class="blk"><div class="bh"><span>Dockerfile</span></div><pre><code>FROM nginx:alpine
+COPY index.html /usr/share/nginx/html/index.html</code></pre></div>
+      <div class="blk"><div class="bh"><span>compose.yaml</span></div><pre><code>services:
+  site:
+    build: .
+    ports:
+      - "127.0.0.1:8091:80"</code></pre></div>
+      <div class="blk"><div class="bh"><span>index.html</span></div><pre><code>&lt;!doctype html&gt;
+&lt;html lang="tr"&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;title&gt;Portföyüm&lt;/title&gt;
+&lt;h1&gt;Portföyüm&lt;/h1&gt;
+&lt;p&gt;İlk projem bu sayfa.&lt;/p&gt;
+&lt;/html&gt;</code></pre></div>
+    </div>
+    <h3>3. Klasörde terminal açıp çalıştır</h3>
+    <p>Compose önce imajı hazırlar, ardından siteyi açar. İlk seferde gerekli dosyaları indirmesi biraz sürebilir.</p>
+    <p class="r"><code>docker compose up -d --build</code><span>HTML / Nginx örneğini çalıştırır.</span></p>
+    <p class="sonuc">Tarayıcıda <code>http://127.0.0.1:8091</code> adresini aç. <b>Portföyüm</b> yazısını görmelisin.</p>
+  </div>
+  <div class="proje" id="ornek-js">
+    <h3 data-dil="JavaScript">JavaScript · Bir durum sayfası</h3>
+    <p>Node.js ile çalışan bu küçük servis, tarayıcıya JSON biçiminde (alan ve değer çiftleriyle) cevap verir. Portu Compose dosyasından okur.</p>
+    <h3>2. Dosyaları <code>not-js</code> klasörüne kaydet</h3>
+    <div class="dosyalar">
+      <div class="blk"><div class="bh"><span>Dockerfile</span></div><pre><code>FROM node:24-alpine
+WORKDIR /app
+COPY server.js .
+USER node
+EXPOSE 3000
+CMD ["node", "server.js"]</code></pre></div>
+      <div class="blk"><div class="bh"><span>compose.yaml</span></div><pre><code>services:
+  api:
+    build: .
+    environment:
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:8092:3000"</code></pre></div>
+      <div class="blk"><div class="bh"><span>server.js</span></div><pre><code>const http = require('node:http');
+
+http.createServer((istek, cevap) =&gt; {
+  cevap.setHeader('Content-Type', 'application/json');
+  cevap.end(JSON.stringify({ durum: 'hazır' }));
+}).listen(Number(process.env.PORT), '0.0.0.0');</code></pre></div>
+    </div>
+    <h3>3. Klasörde terminal açıp çalıştır</h3>
+    <p>Compose önce imajı hazırlar, ardından siteyi açar. İlk seferde gerekli dosyaları indirmesi biraz sürebilir.</p>
+    <p class="r"><code>docker compose up -d --build</code><span>JavaScript örneğini çalıştırır.</span></p>
+    <p class="sonuc">Tarayıcıda <code>http://127.0.0.1:8092</code> adresini aç. <b>{"durum":"hazır"}</b> yazısını görmelisin.</p>
+  </div>
+  <div class="proje" id="ornek-php">
+    <h3 data-dil="PHP">PHP · Günün notu</h3>
+    <p>Apache web sunucusu ve PHP aynı imajda. Siteyi açtıktan sonra Compose dosyasındaki <code>NOTUM</code> değerini değiştir. <code>docker compose up -d</code> komutunu çalıştırıp sayfayı yenile.</p>
+    <h3>2. Dosyaları <code>not-php</code> klasörüne kaydet</h3>
+    <div class="dosyalar">
+      <div class="blk"><div class="bh"><span>Dockerfile</span></div><pre><code>FROM php:8.4-apache
+COPY index.php /var/www/html/index.php</code></pre></div>
+      <div class="blk"><div class="bh"><span>compose.yaml</span></div><pre><code>services:
+  site:
+    build: .
+    environment:
+      NOTUM: "Bugün Docker öğrendim."
+    ports:
+      - "127.0.0.1:8093:80"</code></pre></div>
+      <div class="blk"><div class="bh"><span>index.php</span></div><pre><code>&lt;?php
+header('Content-Type: text/html; charset=utf-8');
+$not = getenv('NOTUM') ?: 'Henüz bir not yok.';
+echo '&lt;h1&gt;' . htmlspecialchars($not) . '&lt;/h1&gt;';</code></pre></div>
+    </div>
+    <h3>3. Klasörde terminal açıp çalıştır</h3>
+    <p>Compose önce imajı hazırlar, ardından siteyi açar. İlk seferde gerekli dosyaları indirmesi biraz sürebilir.</p>
+    <p class="r"><code>docker compose up -d --build</code><span>PHP örneğini çalıştırır.</span></p>
+    <p class="sonuc">Tarayıcıda <code>http://127.0.0.1:8093</code> adresini aç. <b>Bugün Docker öğrendim.</b> yazısını görmelisin.</p>
+  </div>
+  <div class="proje" id="ornek-java">
+    <h3 data-dil="Java">Java · Bir ziyaret sayacı</h3>
+    <p>Java’nın kendi web sunucusunu kullanıyoruz. Sayfayı yeniledikçe sayı artar. Sayaç bellekte durduğu için program yeniden başlayınca sıfırlanır.</p>
+    <h3>2. Dosyaları <code>not-java</code> klasörüne kaydet</h3>
+    <div class="dosyalar">
+      <div class="blk"><div class="bh"><span>Dockerfile</span></div><pre><code>FROM eclipse-temurin:21-jdk-alpine
+WORKDIR /app
+COPY Site.java .
+RUN javac Site.java
+EXPOSE 8080
+CMD ["java", "Site"]</code></pre></div>
+      <div class="blk"><div class="bh"><span>compose.yaml</span></div><pre><code>services:
+  sayac:
+    build: .
+    ports:
+      - "127.0.0.1:8094:8080"</code></pre></div>
+      <div class="blk"><div class="bh"><span>Site.java</span></div><pre><code>import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class Site {
+  public static void main(String[] args) throws Exception {
+    var sayac = new AtomicInteger();
+    var sunucu = HttpServer.create(new InetSocketAddress(8080), 0);
+    sunucu.createContext("/", istek -&gt; {
+      if (!istek.getRequestURI().getPath().equals("/")) {
+        istek.sendResponseHeaders(404, -1);
+        istek.close();
+        return;
+      }
+      byte[] veri = ("Ziyaret: " + sayac.incrementAndGet()).getBytes();
+      istek.sendResponseHeaders(200, veri.length);
+      try (var cevap = istek.getResponseBody()) {
+        cevap.write(veri);
+      }
+    });
+    sunucu.start();
+  }
+}</code></pre></div>
+    </div>
+    <h3>3. Klasörde terminal açıp çalıştır</h3>
+    <p>Compose önce imajı hazırlar, ardından siteyi açar. İlk seferde gerekli dosyaları indirmesi biraz sürebilir.</p>
+    <p class="r"><code>docker compose up -d --build</code><span>Java örneğini çalıştırır.</span></p>
+    <p class="sonuc">Tarayıcıda <code>http://127.0.0.1:8094</code> adresini aç. İlk istekte <b>Ziyaret: 1</b> yazısını görmelisin.</p>
+  </div>
+  <div class="proje" id="ornek-csharp">
+    <h3 data-dil="C#">C# · Bir ürün listesi</h3>
+    <p>İlk aşamada .NET uygulamasını derliyoruz. İkinci aşamaya sadece çalışması için gereken dosyaları alıyoruz. Böylece derleme araçlarını son imaja taşımıyoruz.</p>
+    <h3>2. Dosyaları <code>not-csharp</code> klasörüne kaydet</h3>
+    <div class="dosyalar">
+      <div class="blk"><div class="bh"><span>Dockerfile</span></div><pre><code>FROM mcr.microsoft.com/dotnet/sdk:10.0 AS derleme
+WORKDIR /src
+COPY Market.csproj Program.cs ./
+RUN dotnet publish -c Release -o /cikti
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=derleme /cikti .
+USER app
+ENTRYPOINT ["dotnet", "Market.dll"]</code></pre></div>
+      <div class="blk"><div class="bh"><span>compose.yaml</span></div><pre><code>services:
+  market:
+    build: .
+    ports:
+      - "127.0.0.1:8095:8080"</code></pre></div>
+      <div class="blk"><div class="bh"><span>Market.csproj</span></div><pre><code>&lt;Project Sdk="Microsoft.NET.Sdk.Web"&gt;
+  &lt;PropertyGroup&gt;
+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+  &lt;/PropertyGroup&gt;
+&lt;/Project&gt;</code></pre></div>
+      <div class="blk"><div class="bh"><span>Program.cs</span></div><pre><code>var uygulama = WebApplication.CreateBuilder(args).Build();
+uygulama.MapGet("/", () =&gt; new[] { "Kalem", "Defter" });
+uygulama.Run();</code></pre></div>
+    </div>
+    <h3>3. Klasörde terminal açıp çalıştır</h3>
+    <p>Compose önce imajı hazırlar, ardından siteyi açar. İlk seferde gerekli dosyaları indirmesi biraz sürebilir.</p>
+    <p class="r"><code>docker compose up -d --build</code><span>C# örneğini çalıştırır.</span></p>
+    <p class="sonuc">Tarayıcıda <code>http://127.0.0.1:8095</code> adresini aç. <b>["Kalem","Defter"]</b> yazısını görmelisin.</p>
+  </div>
+  <p class="note warn">İşin bitince örneğin klasöründe <a href="#compose">docker compose down</a> ile projeyi kaldırabilirsin. Dosyaların klasörde kalır. Yalnızca container içinde tuttuğun dosyalar silinir.</p>
+</section>
+
 <section id="guncelle">
   <h2>Kodu değiştirdim. Şimdi ne olacak?</h2>
   <p class="lead">Önce <code>compose.yaml</code> dosyandaki servise bak. Aşağıdan sana uyan satırı seç.</p>
@@ -326,6 +648,15 @@ COPY index.html /usr/share/nginx/html/index.html</code></pre></div>
 <section id="kaynaklar">
   <h2>Kaynaklar</h2>
   <ul class="links">
+    <li><a href="https://docs.docker.com/learn/content/what-is-a-container/">Docker · İmaj, container ve Docker Hub</a></li>
+    <li><a href="https://docs.docker.com/reference/dockerfile/">Dockerfile · Komutlar ve seçenekler</a></li>
+    <li><a href="https://docs.docker.com/reference/compose-file/services/">Compose · Servislerin ayarları</a></li>
+    <li><a href="https://docs.docker.com/compose/how-tos/startup-order/">Compose · Başlatma sırası ve hazır olma kontrolü</a></li>
+    <li><a href="https://docs.docker.com/reference/cli/docker/image/">Docker · İmaj komutları</a></li>
+    <li><a href="https://github.com/docker-library/docs/blob/master/node/README.md">Node.js · Resmi imajlar</a></li>
+    <li><a href="https://github.com/docker-library/docs/blob/master/php/README.md">PHP · Apache ile kullanım</a></li>
+    <li><a href="https://github.com/docker-library/docs/blob/master/eclipse-temurin/README.md">Java · Eclipse Temurin imajları</a></li>
+    <li><a href="https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/docker/building-net-docker-images">Microsoft · ASP.NET Core için Dockerfile</a></li>
     <li><a href="docker.html">Docker cep rehberi · Kurulum, Docker Hub ve diğer komutlar</a></li>
     <li><a href="https://docs.docker.com/engine/containers/run/">Docker · Container çalıştırma</a></li>
     <li><a href="https://docs.docker.com/engine/network/port-publishing/">Docker · Portları bağlama</a></li>
@@ -349,6 +680,59 @@ COPY index.html /usr/share/nginx/html/index.html</code></pre></div>
 <script src="assets/nav.js" defer></script>
 <script src="assets/sayfa.js" defer></script>
 <script>
+  const liste = document.querySelector('.sekmeler');
+  const projeler = [...document.querySelectorAll('#ornekler .proje')];
+  liste.setAttribute('role', 'tablist');
+  liste.setAttribute('aria-label', 'Proje örnekleri');
+  const sekmeler = projeler.map((proje, i) => {
+    const dugme = document.createElement('button');
+    dugme.type = 'button';
+    dugme.id = 'sekme-' + proje.id;
+    dugme.textContent = proje.querySelector('[data-dil]').dataset.dil;
+    dugme.setAttribute('role', 'tab');
+    dugme.setAttribute('aria-controls', proje.id);
+    proje.setAttribute('role', 'tabpanel');
+    proje.setAttribute('aria-labelledby', dugme.id);
+    proje.tabIndex = 0;
+    dugme.addEventListener('click', () => sec(i));
+    dugme.addEventListener('keydown', event => {
+      const n = projeler.length;
+      const hedef = { ArrowRight: (i+1)%n, ArrowLeft: (i+n-1)%n, Home: 0, End: n-1 }[event.key];
+      if (hedef === undefined) return;
+      event.preventDefault();
+      sec(hedef);
+      sekmeler[hedef].focus();
+    });
+    liste.append(dugme);
+    return dugme;
+  });
+  function sec(sira) {
+    sekmeler.forEach((dugme, i) => {
+      dugme.setAttribute('aria-selected', String(i === sira));
+      dugme.tabIndex = i === sira ? 0 : -1;
+      // Arama sırasında diğer projelerdeki eşleşen dosyalar da görünür.
+      projeler[i].toggleAttribute('data-kapali', i !== sira);
+    });
+  }
+  sec(0);
+  liste.hidden = false;
+
+  // Ortak betik kopyalama düğmelerini ekledikten sonra her dosyayı projesiyle eşleştir.
+  document.addEventListener('DOMContentLoaded', () => {
+    projeler.forEach((proje, i) => {
+      for (const baslik of proje.querySelectorAll('.bh')) {
+        const dil = sekmeler[i].textContent;
+        const dosya = baslik.querySelector('span').textContent;
+        baslik.querySelector('.cp').setAttribute('aria-label', 'Kopyala: ' + dil + ' · ' + dosya);
+        // Arama tüm kutuyu okur. Panoya sadece pre içindeki kod gider.
+        const etiket = document.createElement('span');
+        etiket.hidden = true;
+        etiket.textContent = ' ' + dil + ' ';
+        baslik.append(etiket);
+      }
+    });
+  });
+
   // Bir bölüme geçerken arama yüzünden gizlenmiş içeriği geri getir.
   document.addEventListener('click', event => {
     const arama = document.getElementById('q');

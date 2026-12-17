@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**Kullanıcı iki Docker sayfasını karşılaştıracak.** Geri bildirim gelene kadar mevcut rehber yayında kalacak. Yeni sürüm yerelde `http://127.0.0.1:8999/docker-notlari.html` adresinden incelenebilir.
+**Kullanıcı genişletilmiş Docker notlarını inceleyecek.** Yerel önizlemede `http://127.0.0.1:8999/docker-notlari.html#kavramlar` çizime, `#ornekler` beş projeye gider. Yayın kararı bekleniyor.
 
 ## Açık kalanlar
 - `claude/eklentiler.html`: "WSL oturumlarında plugin kullanılamaz" cümlesi son turda resmi belgede bulunamadı.
@@ -194,6 +194,13 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
   - Önce Playwright testi ve görünüm listesi, ardından içerik. 375 pikselde şema ve komutlar taşmaz, 768 pikselde bölüm menüsü kayar, 1280 pikselde solda görünür. İki temada menü hedefleri, arama, kopyalama ve örneklerin okunurluğu kontrol edilir.
   - Lider tüm testleri ve tarayıcı kontrolünü yapar. Ayrı bir kod inceleyici ile içerik doğrulayıcı değişikliği ve resmi Docker belgelerini kontrol eder. Düzeltmeler tekrar denenir. Yerel commit atılır, push yapılmaz.
 
+- [x] 21. Docker notları, kavramlar ve sekmeli proje örnekleri (2026-12-18)
+  - Lider, sık kullanılan komutları ve silme kısayolunu korur. Sol menüden temel kavramlara, imajlara ve Docker Hub’a, container yönetimine, Dockerfile komutlarına, Compose anahtarlarına ve proje örneklerine doğrudan ulaşılır.
+  - Sayfa içinde çizilen şema bir Dockerfile’dan imaj hazırlamayı, Docker Hub’a gönderip indirmeyi ve aynı imajdan iki container çalıştırmayı gösterir. Compose’un rolü aynı örnekle anlatılır.
+  - Her Dockerfile komutunun ve Compose anahtarının yanına kısa açıklama ve kullanım örneği yazılır. HTML/Nginx, JavaScript/Node.js, PHP, Java ve C# sekmeleri her proje için küçük bir site, Dockerfile ve compose.yaml dosyalarını, çalıştırma komutunu ve beklenen sonucu birlikte gösterir. Siteye yeni bağımlılık eklenmez.
+  - Önce Playwright testi yazılır ve kırmızı görülür. Sekmeler fareyle ve klavyeyle değişmeli, seçili örnek kopyalanabilmeli, arama diğer sekmelerdeki kodu da bulmalı. JavaScript kapalıyken tüm örnekler okunmalı.
+  - Lider resmi belgelerden çalışır. Örnekleri Docker ile dener, npm test çalıştırır. 375 ve 768 pikselde menü ve sekmeler taşmadan kullanılmalı, 1280 pikselde sol menü erişilebilir olmalı. Açık ve koyu temada çizim, menü, arama ve kopyalama kontrol edilir. Bağımsız kod inceleyici ile içerik doğrulayıcı kontrol eder. Düzeltmeler tekrar denenir. Yerel kayıt alınır, yayın yapılmaz.
+
 ## Yapılanlar
 | Tarih | Adım | Not |
 |---|---|---|
@@ -221,3 +228,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-17 | 19. Son kontrol | Bütün sayfalar temiz çıktı. Link testi eklendi, sitemap tarihleri güncellendi. |
 | 2026-12-17 | 18. adım sonrası doğrulama | Docker Desktop göstergesi, winget notu, Dokploy Test Connection, Cloudflare hesap kimliği ve süre çelişkisi düzeltildi, kaynak linkleri eklendi. |
 | 2026-12-17 | 20. Docker notları | Ayrı sayfada ilk site, günlük komutlar, silme kısayolu ve iki şema. Nginx, Compose ve Dockerfile örnekleri 8081–8083 üzerinde Docker Desktop ile denendi. İncelemede arama sırasında kaybolan uyarı ve silinmiş container’a gönderme düzeltildi. 375, 768 ve 1280 pikselde iki tema kontrol edildi. Yayınlanmadı. |
+| 2026-12-18 | 21. Kavramlar ve proje sekmeleri | Çizim, 15 bölüm, Dockerfile ve Compose açıklamaları eklendi. HTML, JavaScript, PHP, Java ve C# örnekleri sayfadaki dosyalardan çalıştırıldı. 8091–8095 üzerinde beklenen yanıtlar görüldü, deneme ortamları kaldırıldı. Aramada dil adı ve PHP ayar değişikliği düzeltildi. İki temada üç genişlik ve klavyeyle kullanım kontrol edildi. |

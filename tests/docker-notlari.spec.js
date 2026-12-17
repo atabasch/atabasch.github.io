@@ -59,3 +59,81 @@ test('telefonda çizimler ve komutlar ekrana sığar', async ({ page }) => {
   await page.locator('.hero a[href="#sil"]').click();
   await expect(page.locator('#sil .risk .cp')).toBeInViewport({ ratio: 1 });
 });
+
+const projeler = ['HTML / Nginx', 'JavaScript', 'PHP', 'Java', 'C#'];
+
+test('kavram çizimi ve başvuru bölümleri menüden açılır', async ({ page }) => {
+  await page.goto(yol);
+  const basliklar = {
+    kavramlar: ['Dockerfile', 'İmaj', 'Docker Hub', 'Container', 'Compose'],
+    imajlar: ['docker pull', 'docker image ls'],
+    container: ['docker exec', 'docker inspect'],
+    talimatlar: ['FROM', 'COPY', 'RUN', 'CMD', 'EXPOSE'],
+    anahtarlar: ['services', 'build', 'ports', 'volumes', 'environment', 'depends_on'],
+  };
+  for (const [id, terimler] of Object.entries(basliklar)) {
+    await page.locator(`.wrap > nav a[href="#${id}"]`).click({ timeout: 2500 });
+    await expect(page.locator('#' + id + ' h2')).toBeInViewport();
+    for (const terim of terimler) await expect(page.locator('#' + id)).toContainText(terim);
+  }
+  await expect(page.locator('#kavramlar figure svg').first()).toBeVisible();
+  await page.fill('#q', 'depends_on');
+  await expect(page.locator('#anahtarlar')).toBeVisible();
+});
+
+test('her sekmede projeye ait dosyalar açılır ve doğru dosya kopyalanır', async ({ page }) => {
+  await page.goto(yol + '#ornekler');
+  const sekmeler = page.getByRole('tab');
+  await expect(sekmeler).toHaveText(projeler);
+  for (const [i, ad] of projeler.entries()) {
+    await sekmeler.nth(i).click();
+    const panel = page.getByRole('tabpanel');
+    await expect(panel).toHaveCount(1);
+    await expect(panel).toHaveAccessibleName(ad);
+    await expect(sekmeler.nth(i)).toHaveAttribute('aria-selected', 'true');
+    const bloklar = panel.locator('.blk');
+    expect(await bloklar.count()).toBeGreaterThanOrEqual(3);
+    for (const dosya of ['Dockerfile', 'compose.yaml']) {
+      const blok = bloklar.filter({ has: page.getByText(dosya, { exact: true }) });
+      await blok.locator('.cp').click();
+      await expect(blok.locator('.cp')).toHaveText('Kopyalandı');
+      const pano = await page.evaluate(() => navigator.clipboard.readText());
+      expect(pano.replaceAll('\r\n', '\n')).toBe(await blok.locator('pre').textContent());
+    }
+  }
+});
+
+test('klavyeyle sekme değişir, arama gizli örneği bulur ve seçim korunur', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(yol + '#ornekler');
+  const secili = page.getByRole('tab', { selected: true });
+  await expect(secili).toHaveText(projeler[0]);
+  for (const [tus, i] of [['ArrowLeft', 4], ['ArrowRight', 0], ['End', 4], ['Home', 0], ['ArrowRight', 1]]) {
+    await secili.press(tus);
+    await expect(secili).toHaveText(projeler[i]);
+    await expect(secili).toBeFocused();
+    await expect(secili).toBeInViewport();
+  }
+  await page.fill('#q', 'index.php');
+  await expect(page.locator('#ornekler .blk:visible').first()).toContainText('index.php');
+  await expect(page.locator('#ornekler')).not.toContainText('server.js', { useInnerText: true });
+  await page.locator('#q').press('Escape');
+  await expect(page.getByRole('tabpanel')).toHaveAccessibleName('JavaScript');
+  await expect(secili).toHaveText('JavaScript');
+  await page.fill('#q', 'C#');
+  await expect(page.locator('#ornek-csharp .blk:visible')).toHaveCount(4);
+  await expect(page.getByRole('button', { name: 'Kopyala: C# · Program.cs' })).toBeVisible();
+  await page.fill('#q', 'JavaScript');
+  await expect(page.locator('#ornek-js .blk:visible')).toHaveCount(3);
+});
+
+test('JavaScript kapalıyken beş projenin kodları da okunur', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  try {
+    await page.goto(yol);
+    await expect(page.locator('#ornekler .proje:visible')).toHaveCount(projeler.length);
+    await expect(page.locator('#ornekler .blk:visible pre').filter({ hasText: 'services:' })).toHaveCount(projeler.length);
+  } finally {
+    await page.close();
+  }
+});
