@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**Yok, plandaki adımlar bitti.** Kullanıcı Google Search Console'a sitemap'i ekler (adımlar 19. adımın altında). Yeni bir istek gelirse önce plana eklenir.
+**Kullanıcı iki Docker sayfasını karşılaştıracak.** Geri bildirim gelene kadar mevcut rehber yayında kalacak. Yeni sürüm yerelde `http://127.0.0.1:8999/docker-notlari.html` adresinden incelenebilir.
 
 ## Açık kalanlar
 - `claude/eklentiler.html`: "WSL oturumlarında plugin kullanılamaz" cümlesi son turda resmi belgede bulunamadı.
@@ -187,6 +187,13 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 
 6 ve 9–14. adımların her biri için (Debian sayfaları `public/debian/` içine yazılır): sayfa `public/assets/sablon.html`'den başlar; Debian sayfasında `<body data-konu="debian">` ve `.wrap` içinde boş `<nav class="kat" aria-label="Debian kurulumları"></nav>` bulunur. nav.js içinde o sayfaya `yol` verilir (Debian) ya da konu eklenir (frontend), `public/debian/index.html` listesinde sayfa adı linke çevrilir (lider), index kartı (frontend) ve sitemap (lider) güncellenir; icerik-dogrulayici kontrol eder; tarayıcıda sayfa içi arama ve Kopyala denenir.
 
+- [x] 20. Docker notları, karşılaştırma için ayrı sayfa (`public/docker-notlari.html`)
+  - Kullanıcı onayı ve örneği (2026-12-17): Roger Dudler'ın Türkçe Git rehberi gibi kısa, iş odaklı notlar. Sık kullanılan komutlar üstte, ilk denemeye ve container silmeye tek tıkla ulaşılır. Önizleme 8999, Nginx örneği 8081 portunda.
+  - Lider mevcut sayfanın akışını inceler. Yeni sayfada önce Nginx ile yerel bir site açılır. Image, container ve port bu örnekle anlatılır. Günlük komutlara, hatalara ve Compose'a en baştan ulaşılır. Dosya değişikliği, veri saklama, ağ, Dockerfile, güncelleme ve temizleme örnekleri aynı anlatımı sürdürür.
+  - Mevcut Docker sayfası ve ortak tasarım korunur. Şemalar sayfanın içinde çizilir. Deneme sürümü doğrudan adresinden açılır, arama motorlarına, menüye ve site haritasına eklenmez.
+  - Önce Playwright testi ve görünüm listesi, ardından içerik. 375 pikselde şema ve komutlar taşmaz, 768 pikselde bölüm menüsü kayar, 1280 pikselde solda görünür. İki temada menü hedefleri, arama, kopyalama ve örneklerin okunurluğu kontrol edilir.
+  - Lider tüm testleri ve tarayıcı kontrolünü yapar. Ayrı bir kod inceleyici ile içerik doğrulayıcı değişikliği ve resmi Docker belgelerini kontrol eder. Düzeltmeler tekrar denenir. Yerel commit atılır, push yapılmaz.
+
 ## Yapılanlar
 | Tarih | Adım | Not |
 |---|---|---|
@@ -213,3 +220,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-17 | 18. Docker, Git, Dokploy, Cloudflare yeni düzende | Bütün içerik sayfaları artık numaralı adımlı. Test `ADIMLI` listesi 17 sayfayı kapsıyor. |
 | 2026-12-17 | 19. Son kontrol | Bütün sayfalar temiz çıktı. Link testi eklendi, sitemap tarihleri güncellendi. |
 | 2026-12-17 | 18. adım sonrası doğrulama | Docker Desktop göstergesi, winget notu, Dokploy Test Connection, Cloudflare hesap kimliği ve süre çelişkisi düzeltildi, kaynak linkleri eklendi. |
+| 2026-12-17 | 20. Docker notları | Ayrı sayfada ilk site, günlük komutlar, silme kısayolu ve iki şema. Nginx, Compose ve Dockerfile örnekleri 8081–8083 üzerinde Docker Desktop ile denendi. İncelemede arama sırasında kaybolan uyarı ve silinmiş container’a gönderme düzeltildi. 375, 768 ve 1280 pikselde iki tema kontrol edildi. Yayınlanmadı. |

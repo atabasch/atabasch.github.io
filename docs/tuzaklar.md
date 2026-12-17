@@ -18,6 +18,8 @@ Her madde tek satırdır: `- **Belirti** → ne yapılmalı`. Bu projede karşı
 
 ## Bu projede karşılaşılanlar
 
+- **Aramada uyarının kutusu görünüyor ama yazısı kayboluyor** → Ortak arama kutunun içindeki paragrafları da gizler. Silme komutuyla birlikte uyarının gerçek metnini `useInnerText: true` ile denetle (2026-12-17).
+
 - **Playwright "Timed out waiting from config.webServer"** → `webServer` içinde `url` değil `port` kullan, kökte `index.html` yokken `/` 404 döner ve sunucu hazır sayılmaz (2026-12-16)
 - **Testler Actions'ta sunucuyu açamıyor** → Linux'ta `python` değil `python3` var, config komutu platforma göre seçiyor (2026-12-16)
 - **Kaynak "GitHub Actions" yapılınca alan adı "Site not found" veriyor** → Settings → Pages → Custom domain kutusuna `note.atabasch.com` yazıp kaydet, `CNAME` dosyası bu yöntemde okunmaz (2026-12-16)
