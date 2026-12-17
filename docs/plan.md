@@ -202,4 +202,5 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-17 | 15. Yeni anlatım düzeni ve sağda içindekiler | Debian giriş sayfasına Debian, paket listesi ve sudo anlatımı; Nginx sayfası numaralı adımlarla. İnceleme, telefonda bölüm menüsü olan sayfaların aşağı kaydırılamadığını buldu (yayında da vardı), düzeltildi ve teste bağlandı. |
 | 2026-12-17 | 16. Kalan Debian sayfaları yeni düzende | 11 sayfa numaralı adımlarla. Doğrulayıcı MongoDB 9.0'ın Debian 12'yi resmi desteklemediğini buldu, sayfaya not eklendi. |
 | 2026-12-17 | 17. Claude Code sayfaları yeni dille | Kullanıcının Hazırlık örneği esas alındı. Doğrulayıcı `/rewind` uyarısında ve plugin kurulumunda düzeltme buldu, uygulandı. |
-\n| 2026-12-17 | 18. Docker, Git, Dokploy, Cloudflare yeni düzende | Bütün içerik sayfaları artık numaralı adımlı. Test `ADIMLI` listesi 17 sayfayı kapsıyor. |\n
+
+| 2026-12-17 | 18. Docker, Git, Dokploy, Cloudflare yeni düzende | Bütün içerik sayfaları artık numaralı adımlı. Test `ADIMLI` listesi 17 sayfayı kapsıyor. |
