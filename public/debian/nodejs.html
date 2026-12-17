@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node.js kurulumu, Debian 13 ve 12 · cep rehberi</title>
+<meta name="description" content="Debian 13 ve 12'ye Node.js kurulumu: Debian deposu, NodeSource ile Node.js 26 LTS, nvm, npm komutları ve uygulamayı systemd servisi yapma. Türkçe, adım adım.">
+<link rel="canonical" href="https://note.atabasch.com/debian/nodejs.html">
+<meta property="og:title" content="Node.js kurulumu, Debian 13 ve 12 · cep rehberi">
+<meta property="og:description" content="Debian 13 ve 12'ye Node.js kurulumu: Debian deposu, NodeSource ile Node.js 26 LTS, nvm, npm komutları ve uygulamayı systemd servisi yapma. Türkçe, adım adım.">
+<meta property="og:url" content="https://note.atabasch.com/debian/nodejs.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.surum{font-size:15px;color:var(--mut)}
+</style>
+</head>
+<body data-konu="debian">
+
+<header>
+  <div class="bar">
+    <a class="brand" href="#top">node.js kurulumu · cep rehberi</a>
+    <div class="srch">
+      <input id="q" type="search" placeholder="Komut ara: npm, nvm, systemctl…" aria-label="Komutlarda ara" autocomplete="off">
+      <span id="msg" aria-live="polite"></span>
+    </div>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div>
+    <div>
+      <h1>node.js kurulumu · cep rehberi</h1>
+      <p>Node.js, normalde tarayıcıda çalışan JavaScript dilini sunucuda ve terminalde çalıştıran programdır. Web sunucuları, API'ler ve Next.js, Vite gibi araçlar onunla çalışır. Paket yöneticisi npm, Node.js ile birlikte kullanılır.</p>
+      <p class="surum">Debian 13 (trixie) ve Debian 12 (bookworm) için yazıldı. Son kontrol: 2026-12-17.</p>
+    </div>
+    <svg viewBox="0 0 800 340" role="img" aria-label="Terminalde sudo apt install nodejs ve node -v komutları, yanında Debian deposu için Node.js 20 ve 18, NodeSource için Node.js 26 LTS etiketleri">
+      <rect width="800" height="340" fill="#efeee9"/>
+      <rect x="60" y="50" width="460" height="240" rx="10" fill="#111"/>
+      <rect x="60" y="50" width="460" height="40" rx="10" fill="#333"/>
+      <g fill="#d8d8d4"><circle cx="90" cy="70" r="7"/><circle cx="114" cy="70" r="7"/><circle cx="138" cy="70" r="7"/></g>
+      <g font-family="JetBrains Mono,monospace" font-size="21" font-weight="600">
+        <text x="85" y="140" fill="#ffe600">$ sudo apt install nodejs</text>
+        <text x="85" y="185" fill="#ffe600">$ node -v</text>
+        <text x="85" y="230" fill="#d8d8d4">v26</text>
+      </g>
+      <g stroke="#111" stroke-width="4">
+        <rect x="560" y="90" width="190" height="70" rx="8" fill="#fff"/>
+        <rect x="560" y="190" width="190" height="70" rx="8" fill="#ffe600"/>
+      </g>
+      <g font-family="JetBrains Mono,monospace" font-size="22" font-weight="600" fill="#111">
+        <text x="580" y="122">Debian</text><text x="580" y="148" font-size="17">Node 20 ve 18</text>
+        <text x="580" y="222">NodeSource</text><text x="580" y="248" font-size="17">Node 26 LTS</text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<div class="wrap">
+<nav class="kat" aria-label="Debian kurulumları"></nav>
+
+<main>
+
+<section id="kavramlar">
+  <h2>Temel kavramlar</h2>
+  <p class="lead">Sayfadaki komutlar bu altı kelimeyi kullanır.</p>
+  <dl class="terms">
+    <div><dt>npm</dt><dd>Node.js'in paket yöneticisi. Başkalarının yazdığı hazır kütüphaneleri (paketleri) npm deposundan indirip projeye kurar.</dd></div>
+    <div><dt>package.json</dt><dd>Projenin kimlik dosyası: adı, kullandığı paketler ve <code>npm run</code> ile çalışan komutlar (betikler) burada yazar.</dd></div>
+    <div><dt>package-lock.json</dt><dd>Kurulan her paketin tam sürümünün listesi. Proje başka bilgisayarda aynı sürümlerle kurulsun diye Git'e (kod geçmişini tutan araç) eklenir.</dd></div>
+    <div><dt>node_modules</dt><dd>İndirilen paketlerin durduğu klasör. Büyüktür, Git'e eklenmez, <code>npm install</code> ile yeniden oluşur.</dd></div>
+    <div><dt>LTS</dt><dd>Uzun süreli destek (Long Term Support). Yaklaşık iki buçuk yıl güvenlik güncellemesi alan sürüm. Sunucuda LTS kullanılır.</dd></div>
+    <div><dt>npx</dt><dd>Bir paketin komutunu, genele kurmadan çalıştırır. Projede kurulu bir aracı ya da tek seferlik bir kurulum aracını açmak için kullanılır.</dd></div>
+  </dl>
+</section>
+
+<section id="yol">
+  <h2>Hangi kurulum?</h2>
+  <p class="lead">Debian'ın deposundaki Node.js sürümleri eskidir. Node.js ekibi 20'yi Nisan 2026'da, 18'i Nisan 2025'te bırakmıştır, güncellemeleri sadece Debian'ın kendi yamalarıdır. Yeni npm paketlerinin çoğu bu sürümlerde çalışmaz.</p>
+  <table class="stack">
+    <thead><tr><th>Yol</th><th>Sürüm</th><th>Ne zaman</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#debian">Debian deposu</a></td><td>Debian 13: 20, Debian 12: 18</td><td>Node.js gerektiren bir Debian paketi ya da eski bir uygulama için.</td></tr>
+      <tr><td><a href="#nodesource">NodeSource</a></td><td>26 LTS ya da 24 LTS</td><td>Sunucu için önerilen. apt ile kurulur ve güncellenir, bütün kullanıcılar ve servisler kullanır.</td></tr>
+      <tr><td><a href="#nvm">nvm</a></td><td>İstediğin her sürüm</td><td>Geliştirme bilgisayarı için. Sürümler arasında tek komutla geçilir, sadece senin kullanıcın kullanır.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="debian">
+  <h2>Debian deposundan</h2>
+  <p class="lead">Debian'da npm ayrı paket olarak gelir. İkisi birlikte kurulur.</p>
+  <p class="r"><code>sudo apt update</code><span>Paket listesini yeniler.</span></p>
+  <p class="r"><code>sudo apt install nodejs npm</code><span>Node.js'i (Debian 13: 20, Debian 12: 18) ve npm'i kurar.</span></p>
+  <p class="r"><code>node -v</code><span>Kurulu Node.js sürümünü yazar.</span></p>
+  <p class="r"><code>npm -v</code><span>Kurulu npm sürümünü yazar.</span></p>
+</section>
+
+<section id="nodesource">
+  <h2>NodeSource deposundan (önerilen)</h2>
+  <p class="lead">Depo, apt'nin paket indirdiği adrestir. NodeSource, Node.js'in güncel sürümlerini Debian paketi olarak yayınlayan bir şirkettir. Node.js projesinin kendisi değildir ama paketleri yaygın olarak kullanılır. Bu pakette npm Node.js'in içinde gelir. Betik sadece 64 bit Intel/AMD (amd64) ve ARM (arm64) sunucularda çalışır.</p>
+  <p class="r"><code>sudo apt remove nodejs npm</code><span>Debian'ın paketleri kuruluysa iki kurulum karışmasın diye önce kaldırır. Kurulu değilse atla.</span></p>
+  <p class="r"><code>sudo apt install curl</code><span>Betiği indirmek için gereken aracı kurar.</span></p>
+  <p class="r"><code>curl -fsSL https://deb.nodesource.com/setup_26.x -o nodesource_setup.sh</code><span>Node.js 26 LTS deposunu ekleyen betiği indirir. 24 LTS için adresteki <code>26</code> yerine <code>24</code> yaz.</span></p>
+  <p class="r"><code>sudo bash nodesource_setup.sh</code><span>Deponun anahtarını ve adresini ekler, paket listesini yeniler.</span></p>
+  <p class="r"><code>sudo apt install nodejs</code><span>Node.js'i ve npm'i kurar.</span></p>
+  <p class="r"><code>node -v</code><span><code>v26</code> ile başlayan sürümü yazmalı.</span></p>
+  <p><code>sudo apt upgrade</code>, Node.js'i 26 serisinin içinde günceller. Bir sonraki LTS sürümüne geçmek için o sürümün betiği aynı şekilde çalıştırılır ve <code>sudo apt install nodejs</code> yeniden yazılır.</p>
+</section>
+
+<section id="nvm">
+  <h2>nvm ile</h2>
+  <p class="lead">nvm (Node Version Manager), Node.js sürümlerini kendi kullanıcının klasörüne kurar ve aralarında geçiş yapar. <code>sudo</code> gerekmez, bir projede 24, ötekinde 26 kullanılabilir.</p>
+  <p class="r"><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash</code><span>nvm'yi kurar ve <code>~/.bashrc</code> dosyasına yükleme satırlarını ekler.</span></p>
+  <p class="r"><code>source ~/.bashrc</code><span>nvm komutunu bu terminalde hemen kullanılır yapar. Yeni açılan terminallerde gerekmez.</span></p>
+  <p class="r"><code>nvm install --lts</code><span>En yeni LTS sürümünü kurar ve kullanmaya başlar.</span></p>
+  <p class="r"><code>nvm install 24</code><span>Node.js 24'ün en yeni sürümünü kurar.</span></p>
+  <p class="r"><code>nvm use 24</code><span>Bu terminalde Node.js 24'e geçer.</span></p>
+  <p class="r"><code>nvm alias default 26</code><span>Yeni açılan terminallerde Node.js 26 kullanılsın.</span></p>
+  <p class="r"><code>nvm ls</code><span>Kurulu sürümleri listeler, kullanılanı okla gösterir.</span></p>
+  <div class="note"><p>nvm sadece onu kuran kullanıcının terminalinde çalışır. <code>sudo</code> ile çalıştırılan komutlar ve systemd servisleri nvm'in kurduğu Node.js'i görmez. Sunucuda servis olarak çalışacak uygulama için NodeSource kullan.</p></div>
+</section>
+
+<section id="npm">
+  <h2>npm komutları</h2>
+  <p class="lead">Komutlar proje klasöründe, <code>sudo</code> olmadan çalıştırılır. Paketler projedeki <code>node_modules</code> klasörüne kurulur.</p>
+  <p class="r"><code>npm init -y</code><span>Boş bir klasörde varsayılan değerlerle <code>package.json</code> oluşturur.</span></p>
+  <p class="r"><code>npm install express</code><span>Paketi projeye kurar ve <code>package.json</code> dosyasına yazar. Örnekteki paket web sunucusu yazmaya yarar.</span></p>
+  <p class="r"><code>npm install --save-dev nodemon</code><span>Sadece geliştirirken gereken bir paket kurar. Örnekteki paket kod değişince uygulamayı yeniden başlatır.</span></p>
+  <p class="r"><code>npm install</code><span><code>package.json</code> dosyasındaki bütün paketleri kurar. Projeyi indirince ilk iş budur.</span></p>
+  <p class="r"><code>npm ci</code><span><code>package-lock.json</code> dosyasındaki sürümleri birebir kurar, önce <code>node_modules</code> klasörünü siler. Sunucuda ve otomatik kurulumlarda bu kullanılır.</span></p>
+  <p class="r"><code>npm ci --omit=dev</code><span>Canlı sunucu için: geliştirme paketlerini kurmaz.</span></p>
+  <p class="r"><code>npm run build</code><span><code>package.json</code> içindeki <code>build</code> betiğini çalıştırır. Betik adları projeye göre değişir.</span></p>
+  <p class="r"><code>npm start</code><span>Uygulamayı <code>start</code> betiğiyle başlatır.</span></p>
+  <p class="r"><code>npm outdated</code><span>Yeni sürümü çıkmış paketleri listeler.</span></p>
+  <p class="r"><code>npm update</code><span>Paketleri <code>package.json</code> izin verdiği en yeni sürümlere günceller.</span></p>
+  <p class="r"><code>npm uninstall express</code><span>Paketi projeden kaldırır.</span></p>
+  <p class="r"><code>npm audit</code><span>Kurulu paketlerdeki bilinen güvenlik açıklarını listeler.</span></p>
+  <p class="r"><code>npx eslint .</code><span>Projede kurulu <code>eslint</code> aracını, yolunu yazmadan çalıştırır.</span></p>
+  <div class="note"><p><code>npm install -g</code> ile genele kurulan paketler NodeSource ve Debian kurulumunda <code>sudo</code> ister, nvm'de istemez. Proje paketlerini hiçbir zaman <code>sudo</code> ile kurma.</p></div>
+</section>
+
+<section id="servis">
+  <h2>Uygulamayı servis olarak çalıştırmak</h2>
+  <p class="lead">systemd (Debian'da servisleri başlatan ve izleyen sistem) uygulamayı açılışta başlatır, çökerse yeniden açar. Örnekte uygulama <code>/srv/uygulama</code> klasöründe, giriş dosyası <code>server.js</code> ve 3000 portunu dinliyor.</p>
+  <p class="r"><code>sudo nano /etc/systemd/system/uygulama.service</code><span>Servis dosyasını açar. Aşağıdaki kutuyu yapıştır.</span></p>
+  <div class="blk"><div class="bh"><span>/etc/systemd/system/uygulama.service</span></div><pre><code>[Unit]
+Description=Node.js uygulamasi
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/srv/uygulama
+ExecStart=/usr/bin/node server.js
+Environment=NODE_ENV=production PORT=3000
+Restart=always
+
+[Install]
+WantedBy=multi-user.target</code></pre></div>
+  <p><code>/usr/bin/node</code>, NodeSource ve Debian kurulumunun yoludur. <code>www-data</code>, web sunucusunun kullandığı yetkisi kısıtlı Linux kullanıcısıdır. <code>NODE_ENV=production</code> birçok paketi canlı sunucu ayarlarıyla çalıştırır. Uygulama klasöre dosya yazıyorsa (yüklenen resimler, SQLite veritabanı) klasörün sahibini değiştir: <code>sudo chown -R www-data: /srv/uygulama</code>.</p>
+  <p class="r"><code>sudo systemctl daemon-reload</code><span>systemd'ye yeni servis dosyasını okutur.</span></p>
+  <p class="r"><code>sudo systemctl enable --now uygulama</code><span>Servisi başlatır ve açılışta kendiliğinden başlamasını sağlar.</span></p>
+  <p class="r"><code>sudo systemctl restart uygulama</code><span>Kod değişince uygulamayı yeniden başlatır.</span></p>
+  <p class="r"><code>sudo journalctl -u uygulama -f</code><span>Uygulamanın çıktısını ve hatalarını canlı izler, çıkmak için Ctrl+C.</span></p>
+  <p>Uygulamayı dışarıya 3000 portundan değil, bir web sunucusu (gelen istekleri karşılayıp uygulamaya ileten Nginx ya da Apache) üzerinden aç: <a href="nginx.html#proxy">Nginx ters vekil</a>, <a href="apache.html#proxy">Apache ters vekil</a>. İki örnek de 3000 portunu kullanır.</p>
+</section>
+
+<section id="kaldirma">
+  <h2>Kaldırma</h2>
+  <p class="lead">Projelerin <code>node_modules</code> klasörleri kendi klasörlerinde kalır, kaldırma onlara dokunmaz.</p>
+  <p class="r"><code>sudo apt purge nodejs</code><span>Node.js'i kaldırır. Debian kurulumunda npm de onunla birlikte kalkar.</span></p>
+  <p class="r"><code>sudo apt autoremove</code><span>Artık kullanılmayan bağımlılıkları kaldırır.</span></p>
+  <p class="r"><code>sudo rm -f /etc/apt/sources.list.d/nodesource.sources /usr/share/keyrings/nodesource.gpg /etc/apt/preferences.d/nodejs /etc/apt/preferences.d/nsolid</code><span>NodeSource deposunu, anahtarını ve öncelik ayarlarını siler.</span></p>
+  <p class="r"><code>sudo apt update</code><span>Paket listesini depo olmadan yeniler.</span></p>
+  <p class="r"><code>rm -rf ~/.nvm</code><span>nvm'yi ve onunla kurulan bütün Node.js sürümlerini siler. Sonra <code>~/.bashrc</code> dosyasının sonundaki <code>NVM_DIR</code> satırlarını da sil.</span></p>
+  <div class="note warn"><p><code>rm -rf</code> onay sormaz ve geri alınamaz. Yolu yazarken <code>~/.nvm</code> dışında bir şey yazmadığından emin ol.</p></div>
+</section>
+
+<section id="kaynaklar">
+  <h2>Kaynaklar</h2>
+  <ul class="links">
+    <li><a href="https://packages.debian.org/trixie/nodejs">Debian paketleri: nodejs (trixie)</a></li>
+    <li><a href="https://packages.debian.org/bookworm/nodejs">Debian paketleri: nodejs (bookworm)</a></li>
+    <li><a href="https://nodejs.org/en/about/previous-releases">Node.js: sürümler ve destek süreleri</a></li>
+    <li><a href="https://nodejs.org/en/download">Node.js: indirme</a></li>
+    <li><a href="https://github.com/nodesource/distributions">NodeSource: Debian ve Ubuntu paketleri</a></li>
+    <li><a href="https://deb.nodesource.com/setup_26.x">NodeSource: Node.js 26 kurulum betiği</a></li>
+    <li><a href="https://github.com/nvm-sh/nvm">nvm: kurulum ve kullanım</a></li>
+    <li><a href="https://docs.npmjs.com/cli/commands/npm-install">npm belgesi: npm install</a></li>
+    <li><a href="https://docs.npmjs.com/cli/commands/npm-ci">npm belgesi: npm ci</a></li>
+    <li><a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html">systemd belgesi: servis dosyası</a></li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<footer><div>node.js kurulumu · cep rehberi. Kişisel kullanım için hazırlandı.</div></footer>
+
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/sayfa.js" defer></script>
+</body>
+</html>

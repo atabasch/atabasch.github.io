@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHP kurulumu, Debian 13 ve 12 · cep rehberi</title>
+<meta name="description" content="Debian 13 ve 12'ye PHP kurulumu: PHP-FPM, eklentiler, php.ini ayarları, Composer, Nginx ve Apache bağlantısı, Sury deposuyla PHP 8.6. Türkçe, adım adım.">
+<link rel="canonical" href="https://note.atabasch.com/debian/php.html">
+<meta property="og:title" content="PHP kurulumu, Debian 13 ve 12 · cep rehberi">
+<meta property="og:description" content="Debian 13 ve 12'ye PHP kurulumu: PHP-FPM, eklentiler, php.ini ayarları, Composer, Nginx ve Apache bağlantısı, Sury deposuyla PHP 8.6. Türkçe, adım adım.">
+<meta property="og:url" content="https://note.atabasch.com/debian/php.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.surum{font-size:15px;color:var(--mut)}
+</style>
+</head>
+<body data-konu="debian">
+
+<header>
+  <div class="bar">
+    <a class="brand" href="#top">php kurulumu · cep rehberi</a>
+    <div class="srch">
+      <input id="q" type="search" placeholder="Komut ara: restart, composer, php.ini…" aria-label="Komutlarda ara" autocomplete="off">
+      <span id="msg" aria-live="polite"></span>
+    </div>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div>
+    <div>
+      <h1>php kurulumu · cep rehberi</h1>
+      <p>PHP, web sitelerinin sunucu tarafında çalışan bir programlama dilidir. Ziyaretçi bir sayfa istediğinde PHP kodu sunucuda çalışır, veritabanından bilgileri alır ve tarayıcıya hazır bir HTML sayfası gönderir. WordPress ve Laravel PHP ile yazılmıştır.</p>
+      <p class="surum">Debian 13 (trixie) ve Debian 12 (bookworm) için yazıldı. Son kontrol: 2026-12-17.</p>
+    </div>
+    <svg viewBox="0 0 800 340" role="img" aria-label="Terminalde sudo apt install php-fpm ve php -v komutları, yanında Debian 13 için PHP 8.4, Debian 12 için PHP 8.2 etiketleri">
+      <rect width="800" height="340" fill="#efeee9"/>
+      <rect x="60" y="50" width="460" height="240" rx="10" fill="#111"/>
+      <rect x="60" y="50" width="460" height="40" rx="10" fill="#333"/>
+      <g fill="#d8d8d4"><circle cx="90" cy="70" r="7"/><circle cx="114" cy="70" r="7"/><circle cx="138" cy="70" r="7"/></g>
+      <g font-family="JetBrains Mono,monospace" font-size="21" font-weight="600">
+        <text x="85" y="140" fill="#ffe600">$ sudo apt install php-fpm</text>
+        <text x="85" y="185" fill="#ffe600">$ php -v</text>
+        <text x="85" y="230" fill="#d8d8d4">PHP 8.4 (cli)</text>
+      </g>
+      <g stroke="#111" stroke-width="4">
+        <rect x="560" y="90" width="190" height="70" rx="8" fill="#ffe600"/>
+        <rect x="560" y="190" width="190" height="70" rx="8" fill="#fff"/>
+      </g>
+      <g font-family="JetBrains Mono,monospace" font-size="22" font-weight="600" fill="#111">
+        <text x="580" y="122">Debian 13</text><text x="580" y="148" font-size="17">PHP 8.4</text>
+        <text x="580" y="222">Debian 12</text><text x="580" y="248" font-size="17">PHP 8.2</text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<div class="wrap">
+<nav class="kat" aria-label="Debian kurulumları"></nav>
+
+<main>
+
+<section id="kavramlar">
+  <h2>Temel kavramlar</h2>
+  <p class="lead">Sayfadaki komutlar bu altı kelimeyi kullanır.</p>
+  <dl class="terms">
+    <div><dt>PHP-FPM</dt><dd>PHP'yi web sunucusundan ayrı, kendi servisi olarak çalıştıran paket. Nginx PHP'yi kendisi çalıştıramaz, istekleri PHP-FPM'e iletir.</dd></div>
+    <div><dt>Apache modülü</dt><dd>PHP'yi Apache'nin içine ekleyen paket (<code>libapache2-mod-php</code>). Ayrı servis gerekmez, sadece Apache ile çalışır.</dd></div>
+    <div><dt>CLI</dt><dd>Terminalde çalışan PHP (<code>php</code> komutu). Composer ve zamanlanmış görevler bunu kullanır, ayarları web tarafından ayrıdır.</dd></div>
+    <div><dt>Eklenti (extension)</dt><dd>PHP'ye yeni yetenek ekleyen paket: MySQL'e bağlanmak, resim işlemek, zip açmak gibi. Debian'da her biri ayrı paket olarak kurulur.</dd></div>
+    <div><dt>php.ini</dt><dd>PHP'nin ayar dosyası: yüklenebilecek dosya boyutu, bellek sınırı, saat dilimi. Web ve CLI için ayrı dosyalar vardır.</dd></div>
+    <div><dt>Composer</dt><dd>PHP'nin paket yöneticisi. Projenin ihtiyaç duyduğu hazır kütüphaneleri (paketleri) indirir ve güncel tutar. Hangi paketlerin gerektiği <code>composer.json</code> dosyasında yazar.</dd></div>
+  </dl>
+</section>
+
+<section id="kurulum">
+  <h2>Kurulum</h2>
+  <p class="lead">Debian'ın kendi deposundan kurulur. Debian 13'te PHP 8.4, Debian 12'de 8.2 gelir. Hangi paketin kurulacağı web sunucusuna göre değişir. Web sunucusu (Nginx ya da Apache), siteyi ziyaretçinin tarayıcısına gönderen programdır ve PHP dosyalarını çalıştırmak için PHP'ye ihtiyaç duyar.</p>
+  <p class="r"><code>sudo apt update</code><span>Paket listesini yeniler.</span></p>
+  <p class="r"><code>sudo apt install php-fpm php-cli</code><span>Nginx kullanıyorsan: PHP-FPM servisini ve terminal PHP'sini kurar, servisi başlatır.</span></p>
+  <p class="r"><code>sudo apt install libapache2-mod-php</code><span>Apache kullanıyorsan: PHP'yi Apache modülü olarak kurar ve modülü açar.</span></p>
+  <p class="r"><code>php -v</code><span>Kurulu sürümü yazar.</span></p>
+  <div class="note warn"><p><code>sudo apt install php</code> yazarsan Debian, PHP ile birlikte Apache'yi de kurar. Sunucuda Nginx varsa iki program 80 portu için çakışır ve Apache açılamaz. Nginx ile çalışıyorsan <code>php-fpm</code> paketini kur.</p></div>
+</section>
+
+<section id="eklentiler">
+  <h2>Eklentiler</h2>
+  <p class="lead">Debian'da eklenti paketlerinin adı <code>php-</code> ile başlar ve kurulunca kendiliğinden açılır. Sürüm numarası yazmazsan Debian'ın varsayılan PHP sürümüne kurulur.</p>
+  <p class="r"><code>php -m</code><span>Terminal PHP'sinde açık olan eklentileri listeler. Debian bir eklentiyi web ve terminal için birlikte açar.</span></p>
+  <p class="r"><code>apt search '^php-'</code><span>Adı <code>php-</code> ile başlayan bütün paketleri listeler, eklentiler de içinde.</span></p>
+  <p class="r"><code>sudo apt install php-mysql php-pgsql php-sqlite3 php-curl php-mbstring php-xml php-zip php-gd php-intl php-bcmath</code><span>WordPress ve Laravel gibi uygulamaların istediği yaygın eklentileri kurar. Kullanmadığın veritabanının eklentisini çıkarabilirsin.</span></p>
+  <p class="r"><code>sudo systemctl restart php8.4-fpm</code><span>Debian 13: yeni eklentiyi web tarafında açmak için PHP-FPM'i yeniden başlatır.</span></p>
+  <p class="r"><code>sudo systemctl restart php8.2-fpm</code><span>Debian 12'de aynı iş.</span></p>
+  <p class="r"><code>sudo systemctl restart apache2</code><span>Apache modülü kullanıyorsan PHP-FPM yerine Apache yeniden başlatılır.</span></p>
+  <p class="r"><code>sudo phpdismod gd</code><span>Bir eklentiyi kaldırmadan kapatır. Açmak için <code>sudo phpenmod gd</code>. Sonra servisi yeniden başlat.</span></p>
+</section>
+
+<section id="dosyalar">
+  <h2>Dosyalar nerede?</h2>
+  <p class="lead">Yollardaki <code>8.4</code> Debian 13 içindir. Debian 12'de yerine <code>8.2</code> yazar.</p>
+  <dl class="terms">
+    <div><dt>/etc/php/8.4/fpm/php.ini</dt><dd>PHP-FPM'in, yani Nginx ile çalışan sitelerin ayarları.</dd></div>
+    <div><dt>/etc/php/8.4/apache2/php.ini</dt><dd>Apache modülünün ayarları.</dd></div>
+    <div><dt>/etc/php/8.4/cli/php.ini</dt><dd>Terminaldeki <code>php</code> komutunun ve Composer'ın ayarları.</dd></div>
+    <div><dt>/etc/php/8.4/fpm/pool.d/www.conf</dt><dd>PHP-FPM'in hangi kullanıcıyla ve kaç işlemle çalışacağı.</dd></div>
+    <div><dt>/run/php/php8.4-fpm.sock</dt><dd>Soket dosyası: Nginx, PHP'ye istekleri bu dosya üzerinden iletir.</dd></div>
+    <div><dt>/var/log/php8.4-fpm.log</dt><dd>PHP-FPM servisinin logu. Sitenin PHP hataları web sunucusunun hata logunda görünür.</dd></div>
+  </dl>
+</section>
+
+<section id="ayarlar">
+  <h2>php.ini ayarları</h2>
+  <p class="lead">En sık değiştirilenler dosya yükleme sınırı, bellek ve saat dilimidir. Web ve terminal için ayrı dosyalar olduğundan doğru dosyayı düzenle.</p>
+  <p class="r"><code>php --ini</code><span>Terminal PHP'sinin okuduğu <code>php.ini</code> dosyasını ve ek ayar dosyalarını gösterir.</span></p>
+  <p class="r"><code>sudo nano /etc/php/8.4/fpm/php.ini</code><span>Debian 13'te Nginx ile çalışan sitelerin ayarlarını açar (Debian 12'de yoldaki <code>8.4</code> yerine <code>8.2</code>).</span></p>
+  <p>Dosyada aşağıdaki satırları bul (Ctrl+W ile arama yapılır), değerleri değiştir. Başında <code>;</code> olan satır kapalıdır, <code>;</code> silinince açılır.</p>
+  <div class="blk"><div class="bh"><span>php.ini, sık değişen ayarlar</span></div><pre><code>upload_max_filesize = 64M
+post_max_size = 64M
+memory_limit = 256M
+max_execution_time = 60
+date.timezone = Europe/Istanbul</code></pre></div>
+  <p><code>upload_max_filesize</code> tek dosyanın, <code>post_max_size</code> bütün formun boyut sınırıdır ve ondan küçük olmamalıdır. Nginx'te ayrıca <code>client_max_body_size 64m;</code> satırı gerekir, yoksa Nginx 1 MB'tan büyük yüklemeleri reddeder.</p>
+  <p class="r"><code>sudo systemctl restart php8.4-fpm</code><span>Debian 13'te ayarları uygular. Debian 12'de <code>php8.2-fpm</code>, Apache modülünde <code>apache2</code> yazılır.</span></p>
+</section>
+
+<section id="web">
+  <h2>Web sunucusuna bağlamak</h2>
+  <p class="lead">Nginx PHP dosyalarını PHP-FPM'e iletmek için bir ayar bloğu ister. Apache modülünde ek ayar gerekmez.</p>
+  <h3>Nginx</h3>
+  <p>Site dosyasına eklenecek <code>location ~ \.php$</code> bloğu, Debian 13 ve 12 için ayrı ayrı <a href="nginx.html#php">Nginx sayfasının PHP bölümünde</a>.</p>
+  <h3>Apache, PHP-FPM ile</h3>
+  <p>Apache'de modül yerine PHP-FPM kullanmak, aynı sunucuda farklı PHP sürümleri çalıştırmayı kolaylaştırır. Önce <code>sudo apt install php-fpm</code> ile kur. Komutlar Debian 13 içindir, Debian 12'de <code>8.4</code> yerine <code>8.2</code> yaz.</p>
+  <p class="r"><code>sudo a2enmod proxy_fcgi setenvif</code><span>Apache'nin istekleri PHP-FPM'e iletmesini sağlayan modülleri açar.</span></p>
+  <p class="r"><code>sudo a2enconf php8.4-fpm</code><span>PHP-FPM paketinin hazır Apache ayarını açar.</span></p>
+  <p class="r"><code>sudo a2dismod php8.4</code><span>Apache modülü de kuruluysa kapatır, iki yöntem birlikte çalışmaz. Modül kurulu değilse "does not exist" hatası verir, bu adımı atla.</span></p>
+  <p class="r"><code>sudo systemctl restart apache2</code><span>Değişiklikleri uygular.</span></p>
+  <h3>Çalıştığını denemek</h3>
+  <p class="r"><code>echo '&lt;?php phpinfo();' | sudo tee /var/www/html/info.php</code><span>Deneme dosyası yazar. Tarayıcıda <code>http://sunucu-ip/info.php</code> açılınca PHP bilgileri görünür.</span></p>
+  <p class="r"><code>sudo rm /var/www/html/info.php</code><span>Denedikten sonra sil.</span></p>
+  <div class="note warn"><p><code>phpinfo()</code> sayfası sunucunun sürümlerini, yollarını ve ayarlarını herkese gösterir. Saldırganlar bu bilgiyi kullanır, dosyayı sunucuda bırakma.</p></div>
+</section>
+
+<section id="composer">
+  <h2>Composer</h2>
+  <p class="lead">Composer, PHP projelerinin kullandığı hazır kütüphaneleri indirir. İndirilen paketler projedeki <code>vendor/</code> klasörüne, listesi <code>composer.json</code> ve <code>composer.lock</code> dosyalarına yazılır.</p>
+  <p class="r"><code>sudo apt install composer unzip</code><span>Debian'ın Composer'ını kurar (Debian 13: 2.8, Debian 12: 2.5). <code>unzip</code> paketleri daha hızlı açar.</span></p>
+  <p class="r"><code>composer --version</code><span>Kurulu sürümü yazar.</span></p>
+  <h3>En yeni sürüm</h3>
+  <p>Composer'ın sitesindeki kurulum dört satırdır. Doğrulama satırındaki kod her yeni sürümde değiştiği için buraya yazılmadı. <a href="https://getcomposer.org/download/">getcomposer.org/download</a> sayfasındaki dört satırı proje dışındaki bir klasörde çalıştır, sonra:</p>
+  <p class="r"><code>sudo mv composer.phar /usr/local/bin/composer</code><span>Composer'ı her klasörden <code>composer</code> adıyla çalışır yapar.</span></p>
+  <h3>Sık kullanılanlar</h3>
+  <p>Komutlar proje klasöründe, <code>sudo</code> olmadan çalıştırılır.</p>
+  <p class="r"><code>composer create-project laravel/laravel blog</code><span>Örnek: <code>blog</code> klasöründe yeni bir Laravel projesi açar.</span></p>
+  <p class="r"><code>composer require guzzlehttp/guzzle</code><span>Projeye bir paket ekler ve <code>composer.json</code> dosyasına yazar. Örnekteki paket web istekleri gönderir.</span></p>
+  <p class="r"><code>composer install</code><span><code>composer.lock</code> dosyasındaki paketleri aynı sürümleriyle kurar. Projeyi indirince ilk iş budur.</span></p>
+  <p class="r"><code>composer install --no-dev --optimize-autoloader</code><span>Canlı sunucu için: sadece gereken paketleri kurar, yüklemeyi hızlandırır.</span></p>
+  <p class="r"><code>composer update</code><span>Paketleri <code>composer.json</code> izin verdiği en yeni sürümlere günceller ve <code>composer.lock</code> dosyasını yeniler.</span></p>
+  <p class="r"><code>composer remove guzzlehttp/guzzle</code><span>Paketi projeden çıkarır.</span></p>
+  <div class="note"><p>Composer'ı <code>sudo</code> ile çalıştırma. Paketlerdeki betikler yönetici yetkisiyle çalışır ve <code>vendor/</code> klasörü root'a ait olur.</p></div>
+</section>
+
+<section id="gunluk">
+  <h2>Servis ve loglar</h2>
+  <p class="lead">PHP-FPM servisinin adında sürüm numarası vardır: Debian 13'te <code>php8.4-fpm</code>, Debian 12'de <code>php8.2-fpm</code>. Örnekler Debian 13 içindir.</p>
+  <p class="r"><code>systemctl status php8.4-fpm</code><span>Servisin çalışıp çalışmadığını gösterir, çıkmak için <code>q</code>.</span></p>
+  <p class="r"><code>sudo systemctl reload php8.4-fpm</code><span>Ayarları, çalışan istekleri kesmeden yeniden okur.</span></p>
+  <p class="r"><code>sudo systemctl restart php8.4-fpm</code><span>Servisi yeniden başlatır, eklenti değişikliğinden sonra gerekir.</span></p>
+  <p class="r"><code>sudo php-fpm8.4 -t</code><span>PHP-FPM ayar dosyalarında hata var mı diye bakar.</span></p>
+  <p class="r"><code>sudo tail -f /var/log/php8.4-fpm.log</code><span>Servis logunu canlı izler, çıkmak için Ctrl+C.</span></p>
+  <p class="r"><code>sudo tail -f /var/log/nginx/error.log</code><span>Sitedeki PHP hatalarını izler, satırlarda <code>PHP message:</code> yazar. Apache'de <code>/var/log/apache2/error.log</code>.</span></p>
+</section>
+
+<section id="resmi-depo">
+  <h2>Daha yeni sürüm: Sury deposu</h2>
+  <p class="lead">Depo, apt'nin paket indirdiği adrestir. Debian'ın PHP paketlerini hazırlayan Ondřej Surý, yeni PHP sürümlerini de kendi deposunda (deb.sury.org) ücretsiz yayınlar. Bu depoda PHP 8.5, 8.6 ve eski sürümler bulunur.</p>
+  <div class="note"><p>PHP ekibi 8.2'ye 31 Aralık 2026'dan sonra güvenlik güncellemesi yayınlamaz. Debian 12'deki paketi Haziran 2028'e kadar Debian'ın LTS (uzun süreli destek) ekibi yamalar. Debian 13'teki 8.4, PHP ekibinden 2028 sonuna kadar güvenlik güncellemesi alır. Yeni bir proje ya da en yeni sürümü isteyen bir uygulama yoksa Debian'ın sürümü yeterlidir.</p></div>
+  <p class="r"><code>sudo apt install curl</code><span>Betiği indirmek için gereken aracı kurar, kuruluysa bir şey yapmaz.</span></p>
+  <p class="r"><code>curl -sSL https://packages.sury.org/php/README.txt | bash</code><span>Deponun anahtarını ve adresini ekler, paket listesini yeniler. İçeride <code>sudo</code> kullanır, şifreni sorar.</span></p>
+  <p class="r"><code>sudo apt install php8.6-fpm php8.6-cli php8.6-mysql php8.6-curl php8.6-mbstring php8.6-xml php8.6-zip</code><span>PHP 8.6'yı ve yaygın eklentileri kurar. Eski sürüm silinmez, ikisi yan yana çalışır.</span></p>
+  <p>Nginx site dosyasında soket satırını <code>fastcgi_pass unix:/run/php/php8.6-fpm.sock;</code> yap ve Nginx'i yeniden yükle (<code>sudo systemctl reload nginx</code>).</p>
+  <p class="r"><code>sudo update-alternatives --config php</code><span>Terminaldeki <code>php</code> komutunun hangi sürümü çalıştıracağını seçtirir.</span></p>
+  <div class="note warn"><p>Depo eklendikten sonra <code>php-fpm</code>, <code>php-mysql</code> gibi sürüm numarası olmayan paketler en yeni PHP'yi gösterir. Bunlar kuruluysa <code>sudo apt upgrade</code> yeni bir PHP sürümünü daha yan yana kurar. Bu depoyla çalışırken paketleri hep sürüm numarasıyla kur: <code>php8.6-gd</code>.</p></div>
+</section>
+
+<section id="kaldirma">
+  <h2>Kaldırma</h2>
+  <p class="lead">PHP'nin bütün paketleri <code>php8.4-common</code> paketine bağlıdır. Onu kaldırmak eklentileri, PHP-FPM'i ve Apache modülünü de kaldırır.</p>
+  <p class="r"><code>sudo apt purge php8.4-common</code><span>Debian 13'te PHP 8.4'ü bütün eklentileri ve ayar dosyalarıyla kaldırır. Kaldırılacak paketleri listeler ve onay ister.</span></p>
+  <p class="r"><code>sudo apt purge php8.2-common</code><span>Debian 12'de aynı iş.</span></p>
+  <p class="r"><code>sudo apt autoremove</code><span>Artık kullanılmayan bağımlılıkları kaldırır.</span></p>
+  <div class="note warn"><p><code>purge</code>, <code>/etc/php/</code> altında elle değiştirdiğin <code>php.ini</code> ayarlarını da siler. Onay vermeden önce listede Composer gibi silinmesini istemediğin bir paket var mı diye bak. Site dosyalarına (<code>/var/www</code>) dokunmaz.</p></div>
+</section>
+
+<section id="kaynaklar">
+  <h2>Kaynaklar</h2>
+  <ul class="links">
+    <li><a href="https://packages.debian.org/trixie/php">Debian paketleri: php (trixie)</a></li>
+    <li><a href="https://packages.debian.org/bookworm/php">Debian paketleri: php (bookworm)</a></li>
+    <li><a href="https://wiki.debian.org/PHP">Debian Wiki: PHP</a></li>
+    <li><a href="https://www.php.net/supported-versions.php">PHP: sürümlerin destek süreleri</a></li>
+    <li><a href="https://www.php.net/manual/en/install.unix.debian.php">PHP belgesi: Debian'a kurulum</a></li>
+    <li><a href="https://www.php.net/manual/en/ini.core.php">PHP belgesi: php.ini ayarları</a></li>
+    <li><a href="https://deb.sury.org/">deb.sury.org: PHP deposu</a></li>
+    <li><a href="https://packages.sury.org/php/README.txt">Sury: depo ekleme betiği</a></li>
+    <li><a href="https://getcomposer.org/download/">Composer: indirme</a></li>
+    <li><a href="https://getcomposer.org/doc/01-basic-usage.md">Composer belgesi: temel kullanım</a></li>
+    <li><a href="https://packages.debian.org/trixie/composer">Debian paketleri: composer (trixie)</a></li>
+    <li><a href="https://packages.debian.org/bookworm/composer">Debian paketleri: composer (bookworm)</a></li>
+    <li><a href="https://packages.debian.org/trixie/amd64/php8.4-fpm/filelist">Debian paketleri: php8.4-fpm dosya listesi (Apache ayarı dahil)</a></li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<footer><div>php kurulumu · cep rehberi. Kişisel kullanım için hazırlandı.</div></footer>
+
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/sayfa.js" defer></script>
+</body>
+</html>

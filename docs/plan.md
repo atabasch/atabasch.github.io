@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**11. Debian, programlama dilleri.** `public/debian/php.html`, `public/debian/python.html` ve `public/debian/nodejs.html`, Debian 13 ve 12 için birlikte. Testte `tests/debian-sayfalar.spec.js` listesine üç satır eklenir. Yeni kural geçerli: PHP, Python, Node.js ve paket yöneticisi (Composer, pip, npm) ilk geçtikleri yerde sade dille anlatılır.
+**12. Debian, yardımcı paketler.** `public/debian/docker.html`, `public/debian/git.html` ve `public/debian/rar.html`, Debian 13 ve 12 için birlikte. Testte `tests/debian-sayfalar.spec.js` listesine üç satır eklenir. Temel kavram kuralı geçerli. Docker ve Git'in kökteki konu sayfalarıyla (`docker.html`, `git.html`) karışmaması için Debian sayfaları sadece kurulumu anlatır ve kullanım için o sayfalara link verir. RAR için `non-free` deposunu açmak gerekir.
 
 ## Adımlar
 
@@ -97,7 +97,15 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
   - İçerik: hero'da veritabanının ne olduğu, sayfa başında "Temel kavramlar" kutusu (tablo, SQL, kullanıcı ve root, istemci, servis, port; MariaDB'de unix_socket root maddesinin içinde, çünkü kutu 3 sütunlu ve 7 madde boş hücre bırakıyor), açıklanmamış terimler (depo, Docker image ve volume, utf8mb4, ufw, log, DBeaver).
   - Test değişmez: davranış aynı, mevcut `tests/debian-sayfalar.spec.js` kontrolleri geçmeye devam eder. Kontrol tarayıcıda: 375 pikselde kavram kutusu taşmıyor, açık ve koyu temada okunuyor.
   - Takım: lider yazar. Komut değişmediği için doğrulayıcı ve kod incelemesi yok.
-- [ ] 11. Debian, programlama dilleri: `debian/php.html`, `debian/python.html`, `debian/nodejs.html`
+- [x] 11. Debian, programlama dilleri: `debian/php.html`, `debian/python.html`, `debian/nodejs.html`
+  - Önce yazılacak test: `tests/debian-sayfalar.spec.js` listesine üç satır. Arama kelimeleri: PHP `restart`, Python `venv`, Node.js `npm`.
+  - Sözleşme:
+    - Sayfalar: 6. adımla aynı yapı (`data-konu="debian"`, boş `nav.kat`, `p.surum`, canonical `https://note.atabasch.com/debian/php.html`, `.../python.html`, `.../nodejs.html`). `.r` satırları: PHP'de `sudo systemctl restart php8.4-fpm`, Python'da `python3 -m venv .venv`, Node.js'te `npm install`.
+    - `nav.js`: PHP'ye `yol: 'debian/php.html'`, Python'a `yol: 'debian/python.html'`, Node.js'e `yol: 'debian/nodejs.html'`.
+    - `public/debian/index.html` `#paketler`: `<a href="php.html">`, `<a href="python.html">`, `<a href="nodejs.html">`.
+    - `sitemap.xml`: üç adres.
+  - İçerik: dilin ve paket yöneticisinin (Composer, pip, npm) ne olduğu sayfa başında sade dille anlatılır. Debian deposundaki sürüm yanında daha yeni sürüm yolu: PHP için Sury deposu, Node.js için NodeSource ya da nvm, Python için uv.
+  - Takım: 1. dalgada tester ve frontend (`nav.js`) aynı anda, lider üç sayfayı, index listesini ve sitemap'i yazar. 2. dalgada icerik-dogrulayici üç sayfayı, `ecc:code-reviewer` `nav.js` değişikliğini okur.
 - [ ] 12. Debian, yardımcı paketler: `debian/docker.html`, `debian/git.html`, `debian/rar.html`
 - [ ] 13. Dokploy sayfası (`public/dokploy.html`): Debian ve Ubuntu'da kurulum ve temel kullanım
   - Açık soru, bu adımdan önce cevaplanmalı: kullanıcının özel bir senaryosu var mı?
@@ -126,3 +134,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-17 | Yeni içerik kuralı | Temel kavramlar ilk geçtikleri yerde sade dille anlatılır (kullanıcı isteği, `docs/kurallar.md`). |
 | 2026-12-17 | 10. PostgreSQL ve MongoDB sayfaları | MongoDB Debian deposunda yok, MongoDB'nin kendi deposu (9.0) anlatılıyor, iki Debian sürümünde de var. İçerik doğrulayıcılar komut hatası bulmadı; eksik açıklamalar (ufw, scram-sha-256, şifrede özel karakter, `pg_dropcluster` uyarısı) eklendi. |
 | 2026-12-17 | 10a. Kural MySQL ve MariaDB'ye uygulandı | İki sayfaya veritabanı tanımı, 6 kavramlık kutu ve açıklamalar (depo, Docker image ve volume, utf8mb4, ufw, log) eklendi. Komutlar değişmedi. |
+| 2026-12-17 | 11. PHP, Python ve Node.js sayfaları | Debian 13'teki Node.js 20 ve Debian 12'deki 18'i Node.js ekibi artık güncellemiyor: sayfa NodeSource ile 26 LTS'i öneriyor. PHP için Sury deposu (8.6), Python için uv (3.15) anlatıldı. İçerik doğrulayıcılar komut hatası bulmadı; yanlış bir cümle (Node.js indirme sayfası NodeSource'u göstermiyor), PHP 8.4 destek türü, eksik uyarı kutuları ve açıklamalar düzeltildi. |
