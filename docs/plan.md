@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**10. Debian, veritabanı 2.** `public/debian/postgresql.html` ve `public/debian/mongodb.html`, Debian 13 ve 12 için birlikte. Testte `tests/debian-sayfalar.spec.js` listesine iki satır eklenir.
+**11. Debian, programlama dilleri.** `public/debian/php.html`, `public/debian/python.html` ve `public/debian/nodejs.html`, Debian 13 ve 12 için birlikte. Testte `tests/debian-sayfalar.spec.js` listesine üç satır eklenir. Yeni kural geçerli: PHP, Python, Node.js ve paket yöneticisi (Composer, pip, npm) ilk geçtikleri yerde sade dille anlatılır.
 
 ## Adımlar
 
@@ -84,7 +84,15 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
     - `sitemap.xml`: iki adres.
   - İçerik kararı: Debian deposunda MySQL yok. MySQL sayfası resmi MySQL APT deposunu ve Docker'ı anlatır, MariaDB'nin Debian'daki varsayılan olduğunu söyler. MariaDB sayfası Debian deposunu, Debian 12 için de MariaDB'nin resmi deposunu anlatır.
   - Takım: 1. dalgada tester ve frontend (`nav.js`) aynı anda, lider iki sayfayı, index listesini ve sitemap'i yazar. 2. dalgada icerik-dogrulayici iki sayfayı, `ecc:code-reviewer` `nav.js` değişikliğini okur.
-- [ ] 10. Debian, veritabanı 2: `debian/postgresql.html`, `debian/mongodb.html`
+- [x] 10. Debian, veritabanı 2: `debian/postgresql.html`, `debian/mongodb.html`
+  - Önce yazılacak test: `tests/debian-sayfalar.spec.js` listesine iki satır, arama kelimesi `restart`.
+  - Sözleşme:
+    - Sayfalar: 6. adımla aynı yapı (`data-konu="debian"`, boş `nav.kat`, `p.surum`, canonical `https://note.atabasch.com/debian/postgresql.html` ve `.../mongodb.html`). `sudo systemctl restart postgresql` ve `sudo systemctl restart mongod` satırları `.r` olarak bulunur.
+    - `nav.js`: PostgreSQL'e `yol: 'debian/postgresql.html'`, MongoDB'ye `yol: 'debian/mongodb.html'`.
+    - `public/debian/index.html` `#paketler`: `<a href="postgresql.html">` ve `<a href="mongodb.html">`.
+    - `sitemap.xml`: iki adres.
+  - İçerik: yeni kural geçerli, sayfanın başında veritabanının, PostgreSQL'in ve MongoDB'nin ne olduğu sade dille anlatılır. Debian deposunda MongoDB yok, sayfa MongoDB'nin kendi deposunu anlatır.
+  - Takım: 1. dalgada tester ve frontend (`nav.js`) aynı anda, lider iki sayfayı, index listesini ve sitemap'i yazar. 2. dalgada icerik-dogrulayici iki sayfayı, `ecc:code-reviewer` `nav.js` değişikliğini okur.
 - [ ] 11. Debian, programlama dilleri: `debian/php.html`, `debian/python.html`, `debian/nodejs.html`
 - [ ] 12. Debian, yardımcı paketler: `debian/docker.html`, `debian/git.html`, `debian/rar.html`
 - [ ] 13. Dokploy sayfası (`public/dokploy.html`): Debian ve Ubuntu'da kurulum ve temel kullanım
@@ -111,3 +119,5 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-16 | 7. Claude Code konusu ve rehber | Örnekler kullanıcının seçimi: blog, yapılacaklar listesi, kitap okuma mobil uygulaması. İçerik doğrulayıcı 6 hata buldu (`/model` seçimi kalıcı kaydeder, Accept edits `rm`'yi de sormadan çalıştırır, `/rewind` uyarısı eksikti gibi), düzeltildi. |
 | 2026-12-16 | 8. Plugin ve skill sayfası | Resmi dizin kurulum sıralaması göstermediği için "en çok kullanılan" yerine "resmi marketplace'te en bilinenler" yazıldı. İçerik doğrulayıcı güvenlik bölümünde ve `--prune` açıklamasında hata buldu, düzeltildi. |
 | 2026-12-17 | 9. MySQL ve MariaDB sayfaları | Debian 12/13 deposunda MySQL yok: sayfa MySQL'in kendi deposunu (8.4 ya da 9.7 LTS) ve Docker'ı anlatıyor. İçerik doğrulayıcı `lsb-release` eksiğini ve şifresiz root girişinin anlatılmadığını buldu, düzeltildi. Debian sayfa testleri tek listede toplandı. Push'u artık lider yapıyor (kullanıcı isteği). |
+| 2026-12-17 | Yeni içerik kuralı | Temel kavramlar ilk geçtikleri yerde sade dille anlatılır (kullanıcı isteği, `docs/kurallar.md`). |
+| 2026-12-17 | 10. PostgreSQL ve MongoDB sayfaları | MongoDB Debian deposunda yok, MongoDB'nin kendi deposu (9.0) anlatılıyor, iki Debian sürümünde de var. İçerik doğrulayıcılar komut hatası bulmadı; eksik açıklamalar (ufw, scram-sha-256, şifrede özel karakter, `pg_dropcluster` uyarısı) eklendi. |

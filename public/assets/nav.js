@@ -4,7 +4,7 @@ const KONULAR = [
   { id: 'git', ad: 'Git ve GitHub', yol: 'git.html' },
   { id: 'debian', ad: 'Debian kurulumları', yol: 'debian/', kategoriler: [
     { ad: 'Web sunucusu', sayfalar: [{ ad: 'Nginx', yol: 'debian/nginx.html' }, { ad: 'Apache', yol: 'debian/apache.html' }] },
-    { ad: 'Veritabanı', sayfalar: [{ ad: 'MySQL', yol: 'debian/mysql.html' }, { ad: 'MariaDB', yol: 'debian/mariadb.html' }, { ad: 'PostgreSQL' }, { ad: 'MongoDB' }] },
+    { ad: 'Veritabanı', sayfalar: [{ ad: 'MySQL', yol: 'debian/mysql.html' }, { ad: 'MariaDB', yol: 'debian/mariadb.html' }, { ad: 'PostgreSQL', yol: 'debian/postgresql.html' }, { ad: 'MongoDB', yol: 'debian/mongodb.html' }] },
     { ad: 'Programlama dili', sayfalar: [{ ad: 'PHP' }, { ad: 'Python' }, { ad: 'Node.js' }] },
     { ad: 'Yardımcı paketler', sayfalar: [{ ad: 'Docker' }, { ad: 'Git' }, { ad: 'RAR' }] },
   ] },

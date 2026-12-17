@@ -5,6 +5,8 @@ const SAYFALAR = [
   { ad: 'apache', yol: '/debian/apache.html', ara: 'reload' },
   { ad: 'mysql', yol: '/debian/mysql.html', ara: 'restart' },
   { ad: 'mariadb', yol: '/debian/mariadb.html', ara: 'restart' },
+  { ad: 'postgresql', yol: '/debian/postgresql.html', ara: 'restart' },
+  { ad: 'mongodb', yol: '/debian/mongodb.html', ara: 'restart' },
 ];
 
 for (const s of SAYFALAR) {

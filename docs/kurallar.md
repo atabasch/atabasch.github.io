@@ -14,6 +14,7 @@ Bu projede geçerli kararlar. Yeni kural eklerken sonuna kısa nedenini yaz ("�
 ## İçerik
 - Her yeni sayfa `public/assets/sablon.html` kopyalanarak başlar — çünkü menü, arama, Kopyala düğmesi ve meta etiketleri hazır gelir.
 - Türkçe, kısa ve düz cümleler kurulur. Bir komut ve yanında tek cümlelik açıklama yazılır. Teknik terim ilk geçtiği yerde parantez içinde açıklanır.
+- Sayfanın temel kavramları ilk geçtikleri yerde bir iki sade cümleyle anlatılır: ne oldukları ve ne işe yaradıkları. Örnek: Docker'da container ve image, Git'te repo ve commit, Debian'da Nginx'in ya da veritabanının ne yaptığı. Okurun bunları bilmediği varsayılır — çünkü site Google'dan gelen yeni başlayanlara da yazılıyor (kullanıcı kararı, 2026-12-17).
 - Her komut kopyalanıp doğrudan çalıştırılabilir olmalı. `sudo` gerekiyorsa komuta yazılır. Bash ile PowerShell arasında fark varsa ikisi de verilir.
 - Komutlar resmi belgeden alınır ve kaynak linki sayfanın sonuna eklenir — çünkü kurulum komutları sürümle değişir.
 - Debian sayfalarının başında bir sürüm satırı bulunur: "Debian 13 (trixie) ve Debian 12 (bookworm) için yazıldı. Son kontrol: YYYY-AA-GG." Komut iki sürümde farklıysa ikisi de verilir ve başına sürüm yazılır — çünkü iki sürüm de kullanılıyor.
