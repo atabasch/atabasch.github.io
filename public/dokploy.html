@@ -127,8 +127,11 @@ main ol li,main ul:not(.links) li{margin:6px 0;max-width:70ch}
 
 <section id="kurulum">
   <h2>Kurulum</h2>
-  <p class="lead">Boş bir sunucu, root yetkisi ve tek komut. Kurulum betiği Docker'ı da kendisi kurar.</p>
-  <h3>Başlamadan önce</h3>
+  <p class="lead">Dokploy'u kurmak için boş bir sunucu, root yetkisi ve tek bir komut yeter. Kurulum betiği Docker'ı da kendisi kurar, ayrıca bir şey hazırlaman gerekmez. Kurulumdan sonra panele tarayıcıdan girersin ve ilk iş olarak paneli kendi alan adına alırsın.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula. Her adımın altında ne işe yaradığı ve neden yapıldığı yazıyor.</p>
+
+  <h3>1. Sunucunun uygun olduğundan emin ol</h3>
+  <p>Kurulum, sunucuda başka bir şey çalışmadığını varsayar. Aşağıdakileri kurulumdan önce kontrol et, sonradan düzeltmek zordur.</p>
   <ul>
     <li><strong>Sunucu:</strong> en az 2 GB RAM ve 30 GB disk. Birkaç Laravel ya da Node.js uygulaması ve veritabanı için 4 GB daha rahat eder, çünkü build sırasında bellek kullanımı artar.</li>
     <li><strong>İşletim sistemi:</strong> resmi test listesinde Ubuntu 24.04, 22.04 ve 20.04, Debian 12 (bookworm) ve 11 ile birkaç Fedora ve CentOS sürümü var. Debian 13 (trixie) bu listede yok. Betik onu engellemiyor ama üretimde kullanacaksan Debian 12 ya da Ubuntu 24.04 seçmek daha az sürprizli.</li>
@@ -136,21 +139,30 @@ main ol li,main ul:not(.links) li{margin:6px 0;max-width:70ch}
     <li><strong>Başka Docker işleri yok:</strong> betik sunucuyu mevcut Docker Swarm kümesinden çıkarır (<code>docker swarm leave --force</code>) ve kendi ağını yeniden kurar. Üzerinde Swarm ya da önemli container'lar çalışan bir sunucuya kurma.</li>
     <li><strong>Güvenlik duvarı:</strong> sunucu sağlayıcının panelindeki güvenlik duvarında 22 (SSH), 80, 443 ve geçici olarak 3000 açık olsun.</li>
   </ul>
-  <p class="r"><code>sudo apt update &amp;&amp; sudo apt install -y curl</code><span>Kurulum betiğini indirecek <code>curl</code> yoksa kurar.</span></p>
-  <p class="r"><code>curl -sSL https://dokploy.com/install.sh | sh</code><span>Dokploy'u kurar. Root kullanıcısıyla çalıştır; betik root değilsen durur.</span></p>
-  <p class="r"><code>curl -sSL https://dokploy.com/install.sh | sudo sh</code><span>Root yerine sudo yetkili bir kullanıcıyla giriş yaptıysan aynı kurulum.</span></p>
-  <p>Betik sırayla şunları yapar: Docker yoksa kurar, Docker Swarm'ı açar, <code>dokploy-network</code> adında ortak bir ağ kurar, Dokploy'un kendi PostgreSQL veritabanını, panelin kendisini ve Traefik'i başlatır. Birkaç dakika sürer.</p>
-  <h3>İlk giriş</h3>
-  <p>Tarayıcıda <code>http://SUNUCU-IP:3000</code> adresini aç. İlk açılışta yönetici hesabı oluşturma ekranı gelir: ad, e-posta ve şifre. Bu hesap panelin sahibidir (Owner), şifreyi kaybetme.</p>
-  <h3>Panelin kendisini alan adına almak</h3>
-  <p>Paneli <code>http://IP:3000</code> üzerinden kullanmak şifreni şifresiz bağlantıda gönderir. İlk iş paneli <code>panel.ornek.com</code> gibi bir adrese HTTPS ile al:</p>
+
+  <h3>2. curl'ü kur</h3>
+  <p>Kurulum betiği internetten <code>curl</code> ile indirilir. Çoğu sunucuda zaten vardır, yoksa bu komut kurar. Sunucuya nasıl bağlanacağını ve <code>sudo</code>'nun ne olduğunu bilmiyorsan önce <a href="debian/#debian-nedir">Debian giriş sayfasına</a> bak.</p>
+  <p class="r"><code>sudo apt update &amp;&amp; sudo apt install -y curl</code><span>Paket listesini yeniler ve <code>curl</code>'ü kurar.</span></p>
+
+  <h3>3. Dokploy'u kur</h3>
+  <p>Sunucuya hangi kullanıcıyla bağlandığına göre iki satırdan birini çalıştır. Betik sırayla şunları yapar: Docker yoksa kurar, Docker Swarm'ı açar, <code>dokploy-network</code> adında ortak bir ağ kurar, Dokploy'un kendi PostgreSQL veritabanını, panelin kendisini ve Traefik'i başlatır. Birkaç dakika sürer.</p>
+  <p class="r"><code>curl -sSL https://dokploy.com/install.sh | sh</code><span>Root kullanıcısıyla bağlandıysan bunu çalıştır. Betik root değilsen durur.</span></p>
+  <p class="r"><code>curl -sSL https://dokploy.com/install.sh | sudo sh</code><span>Root yerine sudo yetkili bir kullanıcıyla bağlandıysan bunu çalıştır.</span></p>
+
+  <h3>4. Panele ilk kez gir</h3>
+  <p>Tarayıcıda <code>http://SUNUCU-IP:3000</code> adresini aç (<code>SUNUCU-IP</code> yerine sunucunun IP adresini yaz). İlk açılışta yönetici hesabı oluşturma ekranı gelir: ad, e-posta ve şifre. Bu hesap panelin sahibidir (Owner), şifreyi kaybetme.</p>
+
+  <h3>5. Paneli alan adına al</h3>
+  <p>Panele <code>http://IP:3000</code> üzerinden girmek, şifreni şifrelenmemiş bir bağlantıda gönderir. Bu yüzden ilk iş paneli <code>panel.ornek.com</code> gibi bir adrese HTTPS ile alırsın:</p>
   <ol>
-    <li>DNS'te <code>panel.ornek.com</code> için sunucunun IP'sine giden bir A kaydı aç.</li>
+    <li>DNS'te <code>panel.ornek.com</code> için sunucunun IP'sine giden bir A kaydı aç. Nasıl yapıldığı <a href="cloudflare.html#dns">Cloudflare sayfasının DNS bölümünde</a>.</li>
     <li>Panelde <strong>Settings → Web Server</strong> bölümünde panelin alan adını gir, sertifika olarak Let's Encrypt seç ve kaydet.</li>
     <li><code>https://panel.ornek.com</code> açılıyorsa yine Web Server ekranındaki <strong>Disable Port 3000</strong> seçeneğini kullan. Artık panele IP ve port ile girilemez.</li>
   </ol>
   <div class="note"><p>3000 portunu kapattıktan sonra alan adı bozulursa panele giremezsin. Sunucuya SSH ile bağlanıp portu geri açabilirsin, komutu <a href="#komutlar">komutlar bölümünde</a>.</p></div>
+
   <h3>Güncelleme ve şifre sıfırlama</h3>
+  <p>Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır.</p>
   <p class="r"><code>curl -sSL https://dokploy.com/install.sh | sh -s update</code><span>Dokploy'u son sürüme günceller. Uygulamaların ve veritabanların silinmez. Önce sürüm notlarına bak.</span></p>
   <p class="r"><code>docker exec -it CONTAINER-ID bash -c "pnpm run reset-password"</code><span>Yönetici şifresini sıfırlar ve yeni rastgele şifreyi ekrana yazar. <code>CONTAINER-ID</code>'yi <code>docker ps</code> çıktısında <code>dokploy</code> image'ını kullanan satırdan al.</span></p>
 </section>
@@ -177,15 +189,23 @@ main ol li,main ul:not(.links) li{margin:6px 0;max-width:70ch}
 
 <section id="uygulama">
   <h2>Uygulama açmak</h2>
-  <p class="lead">Projenin içinde <strong>Create Service → Application</strong>. Sonra iki soruya cevap verirsin: kod nereden gelecek ve nasıl paketlenecek?</p>
-  <h3>Kod nereden gelecek (Provider)</h3>
+  <p class="lead">Dokploy'da sitene ya da API'ne "uygulama" (Application) denir. Uygulama açarken Dokploy'a iki şey söylersin: kod nereden gelecek ve nasıl paketlenecek. Gerisini Dokploy yapar: kodu indirir, Docker image'ı oluşturur ve çalıştırır.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Uygulamayı oluştur</h3>
+  <p>Projenin içinde <strong>Create Service → Application</strong> seç ve uygulamaya bir ad ver. Proje, birbirine ait uygulamaları ve veritabanlarını bir arada tutan klasör gibidir (<a href="#yapi">yapı bölümü</a>).</p>
+
+  <h3>2. Kodun nereden geleceğini seç (Provider)</h3>
+  <p>General sekmesinde kaynak türünü seç. Çoğu zaman GitHub seçilir, çünkü <a href="#otomatik">otomatik güncelleme</a> en kolay onunla kurulur.</p>
   <dl class="terms">
     <div><dt>GitHub, GitLab, Bitbucket, Gitea</dt><dd>Hesabını bağlarsın, depo ve dal seçersin. Otomatik deploy için en rahat yol.</dd></div>
     <div><dt>Git</dt><dd>Herhangi bir Git adresi. Özel depo ise bir <a href="#ssh-keys">SSH anahtarı</a> eklersin.</dd></div>
     <div><dt>Docker</dt><dd>Hazır bir image: <code>nginx:alpine</code> ya da kendi registry'ndeki <code>ghcr.io/kullanici/uygulama:latest</code> gibi.</dd></div>
     <div><dt>Drop</dt><dd>Bilgisayarından bir <code>.zip</code> dosyası sürükleyip bırakırsın, Dokploy açar ve deploy eder. Git kullanmayan küçük işler için.</dd></div>
   </dl>
-  <h3>Nasıl paketlenecek (Build Type)</h3>
+
+  <h3>3. Nasıl paketleneceğini seç (Build Type)</h3>
+  <p>Dokploy kodunu çalıştırmadan önce bir Docker image'ına çevirir. Projende Dockerfile varsa onu seç, yoksa varsayılan Nixpacks çoğu projeyi kendisi tanır.</p>
   <table class="stack">
     <thead><tr><th>Tür</th><th>Ne yapar</th><th>Ne zaman seç</th></tr></thead>
     <tbody>
@@ -196,6 +216,14 @@ main ol li,main ul:not(.links) li{margin:6px 0;max-width:70ch}
       <tr><td>Static</td><td>Klasördeki HTML, CSS ve JS dosyalarını NGINX ile sunar.</td><td>Derleme gerektirmeyen ya da derlenmiş çıktısı depoda olan statik site.</td></tr>
     </tbody>
   </table>
+
+  <h3>4. Ortam değişkenlerini ve kalıcı klasörleri ayarla</h3>
+  <p>Uygulamanın <code>.env</code> değerlerini Environment sekmesine yaz. Kullanıcıların yüklediği dosyalar varsa onlar için bir Volume ekle (aşağıdaki uyarıya bak).</p>
+  <div class="note warn"><p>Container her deploy'da sıfırdan kurulur. Kullanıcıların yüklediği dosyalar (Laravel'de <code>storage/app</code>, WordPress'te <code>wp-content/uploads</code>) bir Volume'e bağlanmazsa ilk deploy'da silinir. Advanced → Mounts bölümünden o klasör için bir Volume ekle.</p></div>
+
+  <h3>5. Deploy et ve izle</h3>
+  <p>General sekmesindeki <strong>Deploy</strong> düğmesine bas. Deployments sekmesinden build kaydını izle. Bittiğinde uygulamaya <a href="#alan-adi">alan adı bağlayabilirsin</a>.</p>
+
   <h3>Uygulama sayfasındaki sekmeler</h3>
   <dl class="terms">
     <div><dt>General</dt><dd>Kaynak, dal, build türü ve Deploy düğmesi. Otomatik deploy anahtarı da burada.</dd></div>
@@ -205,20 +233,21 @@ main ol li,main ul:not(.links) li{margin:6px 0;max-width:70ch}
     <div><dt>Logs</dt><dd>Çalışan container'ın çıktısı: Laravel hataları, <code>console.log</code> satırları.</dd></div>
     <div><dt>Advanced</dt><dd>Kalıcı klasörler (Volume, Bind, File Mount), port açma, CPU ve bellek sınırı, kopya sayısı (replicas), yönlendirmeler, basic auth ve container'ın başlangıç komutunu değiştiren Run Command.</dd></div>
   </dl>
-  <div class="note warn"><p>Container her deploy'da sıfırdan kurulur. Kullanıcıların yüklediği dosyalar (Laravel'de <code>storage/app</code>, WordPress'te <code>wp-content/uploads</code>) bir Volume'e bağlanmazsa ilk deploy'da silinir. Advanced → Mounts bölümünden o klasör için bir Volume ekle.</p></div>
 </section>
 
 <section id="laravel">
   <h2>Laravel uygulaması</h2>
-  <p class="lead">Laravel için resmi bir Dokploy rehberi yok, ama parçalar belli: uygulama, veritabanı, kalıcı <code>storage</code>, kuyruk işçisi ve zamanlanmış görevler.</p>
-  <ol>
-    <li>Projede önce <strong>Database → MySQL</strong> (ya da MariaDB, PostgreSQL) aç. Açılınca verdiği <strong>Internal Host</strong> adını not al.</li>
-    <li><strong>Application</strong> aç, GitHub'dan depoyu ve canlı dalı (<code>main</code>) seç. Projende Dockerfile varsa build türü Dockerfile, yoksa Nixpacks ya da Railpack.</li>
-    <li>Environment sekmesine <code>.env</code> değerlerini yaz (aşağıda). <code>APP_KEY</code>'i bilgisayarında <code>php artisan key:generate --show</code> ile üret.</li>
-    <li>Advanced → Mounts: <code>storage/app</code> klasörüne bir Volume bağla. Yol, Dockerfile'ındaki çalışma klasörüne göre olur (örnek: <code>/var/www/html/storage/app</code>).</li>
-    <li>Domains sekmesinde alan adını ekle. Container Port, uygulamanın container içinde dinlediği port: kendi Dockerfile'ında hangi portu açtıysan o.</li>
-    <li>Deploy'a bas, Deployments sekmesinden build kaydını izle.</li>
-  </ol>
+  <p class="lead">Laravel için resmi bir Dokploy rehberi yok, ama parçalar belli: uygulama, veritabanı, kalıcı <code>storage</code> klasörü, kuyruk işçisi ve zamanlanmış görevler. Önce veritabanı açılır, çünkü uygulamanın ayarlarına veritabanının adresi yazılacak.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Veritabanını aç</h3>
+  <p>Projede <strong>Database → MySQL</strong> (ya da MariaDB, PostgreSQL) aç. Açılınca verdiği <strong>Internal Host</strong> adını not al, 3. adımda <code>DB_HOST</code>'a yazacaksın. Ayrıntı <a href="#veritabani">veritabanı bölümünde</a>.</p>
+
+  <h3>2. Uygulamayı aç</h3>
+  <p><strong>Application</strong> aç, GitHub'dan depoyu ve canlı dalı (<code>main</code>) seç. Projende Dockerfile varsa build türü Dockerfile, yoksa Nixpacks ya da Railpack.</p>
+
+  <h3>3. .env değerlerini yaz</h3>
+  <p>Environment sekmesine aşağıdaki gibi değerleri yaz. <code>APP_KEY</code>'i kendi bilgisayarında <code>php artisan key:generate --show</code> ile üret.</p>
   <div class="blk"><div class="bh"><span>Environment sekmesi (örnek)</span></div><pre><code>APP_ENV=production
 APP_DEBUG=false
 APP_KEY=base64:BURAYA-URETTIGIN-ANAHTAR
@@ -230,7 +259,18 @@ DB_PORT=3306
 DB_DATABASE=laravel
 DB_USERNAME=kullanici
 DB_PASSWORD=gizli</code></pre></div>
+
+  <h3>4. storage klasörünü kalıcı yap</h3>
+  <p>Kullanıcıların yüklediği dosyalar her deploy'da silinmesin diye Advanced → Mounts bölümünde <code>storage/app</code> klasörüne bir Volume bağla. Yol, Dockerfile'ındaki çalışma klasörüne göre olur (örnek: <code>/var/www/html/storage/app</code>).</p>
+
+  <h3>5. Alan adını ekle</h3>
+  <p>Domains sekmesinde alan adını ekle. Container Port, uygulamanın container içinde dinlediği porttur: kendi Dockerfile'ında hangi portu açtıysan o. Ayrıntı <a href="#alan-adi">alan adı bölümünde</a>.</p>
+
+  <h3>6. Deploy et</h3>
+  <p>Deploy'a bas ve Deployments sekmesinden build kaydını izle. Hata varsa kayıtta görünür.</p>
+
   <h3>Migration, kuyruk ve zamanlayıcı</h3>
+  <p>Bunlar uygulama çalıştıktan sonra eklenir ve birbirinden bağımsızdır.</p>
   <dl class="terms">
     <div><dt>Migration</dt><dd>Container başlarken çalışan betiğine (entrypoint) <code>php artisan migrate --force</code> ekle. Böylece her deploy'da tablo değişiklikleri kendiliğinden uygulanır.</dd></div>
     <div><dt>Kuyruk (queue)</dt><dd>Aynı depodan ikinci bir Application aç, adını <code>magaza-worker</code> koy, Advanced → Run Command'a <code>php artisan queue:work</code> yaz. Alan adı ekleme; bu servis dışarıya açılmaz, sadece iş yapar.</dd></div>
@@ -252,14 +292,22 @@ DB_PASSWORD=gizli</code></pre></div>
 
 <section id="otomatik">
   <h2>GitHub ile otomatik deploy</h2>
-  <p class="lead">Hedef şu: <code>main</code> dalına push ettiğinde site birkaç dakika içinde kendiliğinden güncellensin. GitHub için bunun ayarı iki dakika.</p>
-  <ol>
-    <li><strong>Settings → Git → GitHub → Create Github App</strong>. Dokploy GitHub'da senin adına bir GitHub App oluşturur. Kişisel hesabın ya da bir organizasyon için olabilir.</li>
-    <li><strong>Install</strong>'a bas, App'in hangi depoları göreceğini seç (hepsi ya da tek tek), <strong>Install &amp; Authorize</strong>.</li>
-    <li>Uygulamanın General sekmesinde provider olarak GitHub'ı, depoyu ve dalı seç.</li>
-    <li><strong>Autodeploy</strong> anahtarını aç. O kadar. Seçili dala gelen her push yeni bir deploy başlatır.</li>
-  </ol>
+  <p class="lead">Hedef şu: <code>main</code> dalına push ettiğinde site birkaç dakika içinde kendiliğinden güncellensin, panele girip Deploy'a basman gerekmesin. GitHub için bu ayar birkaç dakika sürer ve bir kez yapılır.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. GitHub App oluştur</h3>
+  <p><strong>Settings → Git → GitHub → Create Github App</strong> yolunu izle. Dokploy GitHub'da senin adına bir GitHub App oluşturur. Bu App, GitHub'dan Dokploy'a "yeni kod geldi" haberini taşıyacak. Kişisel hesabın ya da bir organizasyon için olabilir.</p>
+
+  <h3>2. App'i depolarına kur</h3>
+  <p><strong>Install</strong>'a bas, App'in hangi depoları göreceğini seç (hepsi ya da tek tek) ve <strong>Install &amp; Authorize</strong>'a bas.</p>
+
+  <h3>3. Uygulamayı depoya bağla</h3>
+  <p>Uygulamanın General sekmesinde provider olarak GitHub'ı, depoyu ve dalı seç.</p>
+
+  <h3>4. Autodeploy'u aç</h3>
+  <p><strong>Autodeploy</strong> anahtarını aç. O kadar. Seçili dala gelen her push yeni bir deploy başlatır.</p>
   <p>Bu yöntemde webhook kurmana gerek yok; GitHub App push haberini Dokploy'a kendisi iletir. Farklı dallar için farklı uygulamalar açabilirsin: <code>main</code> dalı production ortamındaki uygulamaya, <code>develop</code> dalı staging ortamındaki uygulamaya.</p>
+
   <h3>İnce ayarlar</h3>
   <dl class="terms">
     <div><dt>Watch Paths</dt><dd>Sadece belli klasörler değişince deploy et. Monorepo'da (tek depoda birden çok uygulama) çok işe yarar: API uygulamasına <code>api/*</code>, web uygulamasına <code>web/*</code> yazarsın, birinin değişikliği ötekini yeniden kurmaz. <code>!docs/*</code> gibi ünlemli kalıp hariç tutar.</dd></div>
@@ -271,14 +319,21 @@ DB_PASSWORD=gizli</code></pre></div>
 
 <section id="alan-adi">
   <h2>Alan adı ve HTTPS</h2>
-  <p class="lead">Sıra önemli: önce DNS, sonra Dokploy. DNS sunucuyu göstermeden alan adını eklersen Let's Encrypt sertifikayı veremez.</p>
-  <ol>
-    <li>Alan adının DNS panelinde <code>ornek.com</code> için bir <strong>A kaydı</strong> aç, değeri sunucunun IP adresi. <code>www</code> de kullanılacaksa onun için de bir kayıt aç.</li>
-    <li>Birkaç dakika bekle. Kaydın yayıldığını <code>dig +short ornek.com</code> ile kontrol et; sunucunun IP'si dönmeli.</li>
-    <li>Uygulamanın Domains sekmesinde <strong>Add Domain</strong>: Host <code>ornek.com</code>, Path <code>/</code>, Container Port uygulamanın portu, HTTPS açık, Certificate <strong>Let's Encrypt</strong>.</li>
-  </ol>
+  <p class="lead">Uygulamana <code>ornek.com</code> gibi bir alan adı bağlarsın ve Dokploy HTTPS sertifikasını Let's Encrypt'ten kendisi alır. Burada sıra önemlidir: önce DNS, sonra Dokploy. DNS sunucuyu göstermeden alan adını eklersen Let's Encrypt alan adının sana ait olduğunu doğrulayamaz ve sertifikayı vermez.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. DNS kaydını aç</h3>
+  <p>Alan adının DNS panelinde <code>ornek.com</code> için bir <strong>A kaydı</strong> aç, değeri sunucunun IP adresi. <code>www</code> de kullanılacaksa onun için de bir kayıt aç. Cloudflare kullanıyorsan nasıl yapıldığı <a href="cloudflare.html#dns">Cloudflare sayfasının DNS bölümünde</a>.</p>
+
+  <h3>2. Kaydın yayıldığını kontrol et</h3>
+  <p>DNS değişikliği birkaç dakikada yayılır. Kendi sistemine uyan komutu çalıştır; sunucunun IP'si dönmeli.</p>
   <p class="r"><code>dig +short ornek.com</code><span>Alan adının hangi IP'ye gittiğini gösterir (Linux ve macOS). Sunucunun IP'si çıkmıyorsa DNS henüz yayılmamıştır.</span></p>
   <p class="r"><code>nslookup ornek.com</code><span>Aynı kontrol, Windows'ta PowerShell ya da komut isteminde.</span></p>
+
+  <h3>3. Alan adını Dokploy'a ekle</h3>
+  <p>Uygulamanın Domains sekmesinde <strong>Add Domain</strong>'e bas: Host <code>ornek.com</code>, Path <code>/</code>, Container Port uygulamanın portu, HTTPS açık, Certificate <strong>Let's Encrypt</strong>. Kaydedince birkaç saniye içinde site HTTPS ile açılır.</p>
+
+  <h3>Alanların anlamı</h3>
   <dl class="terms">
     <div><dt>Container Port</dt><dd>Uygulamanın container içinde dinlediği port (Node.js'te çoğu zaman 3000, Static ve Nixpacks'in NGINX ile sunduğu sitelerde 80). Sunucuda dışarı port açmana gerek yok; Traefik içeriden bağlanır. Alan adı kullanan bir uygulamada Advanced → Ports ile ayrıca port açma.</dd></div>
     <div><dt>Path</dt><dd>Aynı alan adının farklı yollarını farklı uygulamalara yollar: <code>ornek.com/</code> web sitesine, <code>ornek.com/api</code> API uygulamasına.</dd></div>
@@ -297,9 +352,17 @@ DB_PASSWORD=gizli</code></pre></div>
 
 <section id="veritabani">
   <h2>Veritabanı</h2>
-  <p class="lead">Projede <strong>Create Service → Database</strong>. Motoru seç (PostgreSQL, MySQL, MariaDB, MongoDB, Redis, libSQL), kullanıcı adı ve şifreyi yaz, Deploy'a bas. Birkaç saniyede hazır.</p>
+  <p class="lead">Dokploy'da veritabanı açmak, sunucuya veritabanı kurmaktan çok daha kolaydır: birkaç alan doldurursun ve hazır olur. Veritabanı kendi container'ında çalışır ve aynı sunucudaki uygulamalar ona dışarıya açılmadan bağlanır.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Veritabanını oluştur</h3>
+  <p>Projede <strong>Create Service → Database</strong> seç. Motoru seç (PostgreSQL, MySQL, MariaDB, MongoDB, Redis, libSQL), kullanıcı adı ve şifreyi yaz.</p>
+  <h3>2. Başlat</h3>
+  <p>Deploy'a bas. Birkaç saniyede hazır olur.</p>
+  <h3>3. Bağlantı bilgisini uygulamaya yaz</h3>
+  <p>Veritabanı sayfasındaki <strong>Internal Host</strong>, kullanıcı adı ve şifreyi uygulamanın Environment sekmesine yaz (Laravel'de <code>DB_HOST</code>, <code>DB_USERNAME</code>, <code>DB_PASSWORD</code>). Sonra uygulamayı yeniden deploy et.</p>
+  <h3>Bilmen gerekenler</h3>
   <dl class="terms">
-    <div><dt>Internal bağlantı</dt><dd>Aynı sunucudaki uygulamaların kullanacağı adres. <strong>Internal Host</strong> sunucu adı gibi davranır (<code>magaza-mysql-abc123</code>), IP yazmana gerek yok. Laravel'de <code>DB_HOST</code>'a bunu yazarsın. Veritabanı dışarıya açılmadan çalışır, en güvenlisi budur.</dd></div>
+    <div><dt>Internal bağlantı</dt><dd>Aynı sunucudaki uygulamaların kullanacağı adres. <strong>Internal Host</strong> sunucu adı gibi davranır (<code>magaza-mysql-abc123</code>), IP yazmana gerek yok. Veritabanı dışarıya açılmadan çalışır, en güvenlisi budur.</dd></div>
     <div><dt>External port</dt><dd>Bilgisayarındaki TablePlus, DBeaver ya da DataGrip ile bağlanmak için bir dış port yazarsın (örnek: 3307). Dokploy sana dış bağlantı adresini verir.</dd></div>
     <div><dt>Yedek</dt><dd>Backups sekmesinde bir <a href="#s3">S3 hedefi</a>, cron zamanı ve kaç kopya tutulacağı seçilir. Oynat simgeli düğme o an elle yedek alır. Redis için yedek yok. Geri yükleme de aynı sekmeden: Restore → dosyayı seç → veritabanı adını yaz.</dd></div>
   </dl>
@@ -309,14 +372,28 @@ DB_PASSWORD=gizli</code></pre></div>
 
 <section id="compose">
   <h2>Docker Compose projeleri</h2>
-  <p class="lead">Elinde çalışan bir <code>docker-compose.yml</code> varsa onu neredeyse olduğu gibi Dokploy'a verebilirsin: <strong>Create Service → Compose</strong>, kaynak olarak Git deposu ya da dosyayı panele yapıştırdığın <strong>Raw</strong>.</p>
-  <p>Kendi bilgisayarında çalışan dosyayı Dokploy'a taşırken şu dört şeyi değiştir:</p>
+  <p class="lead">Elinde kendi bilgisayarında çalışan bir <code>docker-compose.yml</code> varsa onu neredeyse olduğu gibi Dokploy'a verebilirsin. Birkaç küçük değişiklik gerekir, çünkü Dokploy'da web servislerine dışarıdan Traefik ulaşır ve alan adı panelden bağlanır. Compose'un ne olduğu <a href="docker.html#compose">Docker sayfasında</a>.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Compose servisini oluştur</h3>
+  <p>Projede <strong>Create Service → Compose</strong> seç. Kaynak olarak Git deposunu ya da dosyayı panele doğrudan yapıştırdığın <strong>Raw</strong>'u seç.</p>
+
+  <h3>2. Dosyayı Dokploy'a uyarla</h3>
+  <p>Kendi bilgisayarında çalışan dosyada şu dört şeyi değiştir:</p>
   <dl class="terms">
     <div><dt><code>ports</code> yerine <code>expose</code></dt><dd>Web servisleri dışarı port açmaz, Traefik onlara içeriden bağlanır. <code>ports: - "80:80"</code> başka bir sitenin portuyla çakışır.</dd></div>
     <div><dt><code>container_name</code> yazma</dt><dd>Dokploy'un log ve ölçüm ekranları bozulur. Servis adı yeterli.</dd></div>
     <div><dt>Alan adını Domains sekmesinden ekle</dt><dd>Hangi servise ve porta gideceğini seçersin. Dokploy Traefik etiketlerini ve <code>dokploy-network</code> ağını o servise kendisi ekler. Değişiklikten sonra yeniden deploy et.</dd></div>
     <div><dt>Dosya bağlarken <code>../files</code></dt><dd>Mutlak yollar (<code>/home/kullanici/ayar.conf</code>) deploy sırasında temizlenebilir. Dokploy'un dosya ekranına yüklediğin dosyalar <code>../files</code> klasöründe durur, compose'ta oradan bağla. Servisi silince bu klasör de silinir.</dd></div>
   </dl>
+
+  <h3>3. Alan adını bağla</h3>
+  <p>Domains sekmesinde alan adını ekle ve hangi servisin hangi portuna gideceğini seç. Ayrıntı <a href="#alan-adi">alan adı bölümünde</a>.</p>
+
+  <h3>4. Deploy et</h3>
+  <p>Deploy'a bas ve Deployments sekmesinden kaydı izle.</p>
+
+  <h3>Bilmekte fayda olanlar</h3>
   <p><strong>Isolated Deployments</strong> ayarı her compose projesine kendi ağını verir. İki projede de <code>db</code> adında servis varsa birbirine karışmaz. Hazır şablonlarda (template) açık gelir.</p>
   <p>Docker Compose modu varsayılandır. <strong>Stack</strong> modu Swarm ile birden çok sunucuya dağıtmak içindir ve <code>build</code> satırını desteklemez.</p>
 </section>
@@ -451,18 +528,31 @@ volumes:
 
 <section id="s3">
   <h2>S3 Destinations ve yedek</h2>
-  <p class="lead">Yedeklerin gideceği depolama alanı. Adı S3 ama sadece Amazon değil: S3 uyumlu her servis olur.</p>
-  <p><strong>S3</strong>, Amazon'un dosya depolama servisinin adı; zamanla bir standarda dönüştü. Cloudflare R2, Backblaze B2, Wasabi, DigitalOcean Spaces, Hetzner Object Storage ve kendi kurduğun MinIO da aynı dili konuşur. Yedeği bulunduğu sunucudan başka bir yere koymanın sebebi basit: sunucu giderse yedek de gitmesin.</p>
-  <h3>Eklemek</h3>
-  <p><strong>Settings → S3 Destinations → Add</strong>: ad, Access Key, Secret Key, Bucket (kova, dosyaların durduğu klasör), Region ve Endpoint (servisin adresi). <strong>Test</strong> düğmesi bağlantıyı dener. İstersen yedekleri en az 16 karakterlik bir anahtarla şifreleyebilirsin; bu anahtar kaydedildikten sonra değiştirilemez ve kaybolursa yedekler açılmaz.</p>
+  <p class="lead">S3 Destinations, yedeklerin gideceği depolama alanıdır. Adı S3 ama sadece Amazon değil: S3 uyumlu her servis olur. Yedeği bulunduğu sunucudan başka bir yere koymanın sebebi basit: sunucu bozulursa ya da silinirse yedek de onunla gitmesin.</p>
+  <p><strong>S3</strong>, Amazon'un dosya depolama servisinin adı; zamanla bir standarda dönüştü. Cloudflare R2, Backblaze B2, Wasabi, DigitalOcean Spaces, Hetzner Object Storage ve kendi kurduğun MinIO da aynı dili konuşur. Cloudflare R2 iyi bir başlangıç: indirme (egress) ücreti yok ve küçük kullanımda ücretsiz katmanı var (<a href="cloudflare.html#r2">Cloudflare sayfasında R2</a>).</p>
+  <p class="note">Bir veritabanının yedeğini kurmak için aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Depolama servisinde bir kova aç</h3>
+  <p>Seçtiğin serviste (örnek: Cloudflare R2) bir bucket (kova, dosyaların durduğu klasör) oluştur ve bir erişim anahtarı al. Servis sana Access Key, Secret Key, Region ve Endpoint (servisin adresi) bilgilerini verir.</p>
+
+  <h3>2. Hedefi Dokploy'a ekle</h3>
+  <p><strong>Settings → S3 Destinations → Add</strong>: ad, Access Key, Secret Key, Bucket, Region ve Endpoint alanlarını doldur. İstersen yedekleri en az 16 karakterlik bir anahtarla şifreleyebilirsin; bu anahtar kaydedildikten sonra değiştirilemez ve kaybolursa yedekler açılmaz.</p>
+
+  <h3>3. Bağlantıyı dene</h3>
+  <p><strong>Test</strong> düğmesine bas. Hata verirse anahtarları ve Endpoint adresini kontrol et.</p>
+
+  <h3>4. Yedeği planla</h3>
+  <p>Veritabanının Backups sekmesinde hedef olarak bu S3'ü seç, cron zamanını (örnek: her gece 03:00 için <code>0 3 * * *</code>) ve kaç kopya tutulacağını yaz.</p>
+
+  <h3>5. Geri yüklemeyi bir kez dene</h3>
+  <div class="note warn"><p>Hiç geri yüklenmemiş yedek, yedek sayılmaz. İlk yedeği aldıktan sonra bir kez boş bir test veritabanına geri yükleyip açılıyor mu bak.</p></div>
+
   <h3>Nelerin yedeği alınır</h3>
   <dl class="terms">
     <div><dt>Veritabanları</dt><dd>Veritabanının Backups sekmesinden: hedef, cron zamanı, kaç kopya tutulacağı.</dd></div>
     <div><dt>Volume'ler</dt><dd>Uygulamanın Volume Backups bölümünden. Yüklenen dosyalar ve WordPress'in <code>wp-content</code>'i gibi. Sadece adlandırılmış volume'ler, bind mount değil. Tutarlı yedek için yedek sırasında container'ı durdurma seçeneği önerilir. Geri yükleme yeni bir volume adına yapılır.</dd></div>
     <div><dt>Dokploy'un kendisi</dt><dd>Settings'teki Backups bölümünden panelin veritabanı ve ayarları. Sunucu çökerse yeni sunucuya Dokploy kurup bu yedekten dönersin.</dd></div>
   </dl>
-  <p>Cloudflare R2 iyi bir başlangıç: indirme (egress) ücreti yok ve küçük kullanımda ücretsiz katmanı var.</p>
-  <div class="note warn"><p>Hiç geri yüklenmemiş yedek, yedek sayılmaz. İlk yedeği aldıktan sonra bir kez boş bir test veritabanına geri yükleyip açılıyor mu bak.</p></div>
 </section>
 
 <section id="certificates">
@@ -519,7 +609,7 @@ volumes:
 
 <section id="komutlar">
   <h2>Sunucuda işe yarar komutlar</h2>
-  <p class="lead">Panel açılmıyorsa ya da bir şeyin neden çalışmadığını anlamak istiyorsan sunucuya SSH ile bağlanıp bunlara bak.</p>
+  <p class="lead">Panel açılmıyorsa ya da bir şeyin neden çalışmadığını anlamak istiyorsan sunucuya SSH ile bağlanıp bunlara bak. Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır.</p>
   <p class="r"><code>docker service ls</code><span>Dokploy'un kendi servislerini (<code>dokploy</code>, <code>dokploy-postgres</code>) ve kaç kopyasının çalıştığını gösterir.</span></p>
   <p class="r"><code>docker service logs dokploy --tail 100</code><span>Panelin son 100 satır kaydı. Panel açılmıyorsa ilk bakılacak yer.</span></p>
   <p class="r"><code>docker logs dokploy-traefik --tail 100</code><span>Traefik'in kayıtları. Sertifika alınamıyorsa sebebi burada yazar.</span></p>

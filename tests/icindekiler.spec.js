@@ -74,7 +74,7 @@ test('/debian/nginx.html #kurulum numaralı h3 taşır ve "sırayla" notu ilk nu
 // Yeni anlatım düzeni (2026-12-17): en az bir bölümde "sırayla" notu ve ardından numaralı adımlar var.
 const ADIMLI = ['apache', 'mysql', 'mariadb', 'postgresql', 'mongodb', 'php', 'python', 'nodejs', 'docker', 'git', 'rar']
   .map((ad) => `/debian/${ad}.html`)
-  .concat(['/claude/', '/claude/eklentiler.html']);
+  .concat(['/claude/', '/claude/eklentiler.html', '/docker.html', '/git.html', '/dokploy.html', '/cloudflare.html']);
 for (const yol of ADIMLI) {
   test(`${yol} bir bölümde "sırayla" notu ve ardından "1." ile başlayan h3 var`, async ({ page }) => {
     await page.goto(yol);

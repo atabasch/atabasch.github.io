@@ -61,7 +61,7 @@ body.searching .upd{margin:0;padding:36px 0 12px;background:none;color:inherit}
   <div>
     <div>
       <h1>docker · cep rehberi</h1>
-      <p>Hangi komut neyi yapar, hangi sırayla yazılır? Hepsi tek sayfada, sade cümlelerle.</p>
+      <p>Docker, bir uygulamayı ihtiyaç duyduğu her şeyle birlikte paketleyip her bilgisayarda aynı şekilde çalıştıran programdır. "Benim bilgisayarımda çalışıyordu" sorununu ortadan kaldırır. Bu sayfada Docker'ın kurulumu, hangi komutun ne yaptığı ve hangi sırayla yazıldığı sade cümlelerle anlatılıyor.</p>
       <p class="tip">Arama kutusuna yazarak komutları süzebilirsin. <kbd>/</kbd> tuşu aramaya götürür.</p>
     </div>
     <svg viewBox="0 0 800 380" role="img" aria-label="Limanda konteyner taşıyan bir gemi ve konteyner kaldıran vinç">
@@ -118,16 +118,30 @@ body.searching .upd{margin:0;padding:36px 0 12px;background:none;color:inherit}
 
 <section id="kurulum">
   <h2>Kurulum</h2>
-  <p class="lead">Windows ve Mac'te <a href="https://docs.docker.com/get-started/get-docker/">Docker Desktop</a> kur. Linux'ta Docker Engine kurulur. Windows'ta WSL 2 gerekir, kurulum bunu kendisi önerir.</p>
-  <p class="r"><code>docker --version</code><span>Kurulu mu, hangi sürüm?</span></p>
-  <p class="r"><code>docker run hello-world</code><span>Her şey çalışıyor mu? Küçük bir deneme container'ı çalıştırır.</span></p>
-  <p class="r"><code>docker info</code><span>Docker'ın genel durumu: kaç container, kaç image var.</span></p>
-  <div class="note"><p><b>"Cannot connect to the Docker daemon"</b> ya da <b>"error during connect"</b> yazıyorsa Docker Desktop kapalıdır. Önce onu aç.</p></div>
+  <p class="lead">Docker'ı kullanmak için önce bilgisayarına kurman gerekir. Windows ve Mac'te bunun en kolay yolu Docker Desktop'tır: Docker'ı, Compose'u ve bir yönetim penceresini birlikte getirir. Linux sunucularda ise Docker Engine kurulur.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Docker'ı kur</h3>
+  <p>Windows ve Mac'te <a href="https://docs.docker.com/get-started/get-docker/">Docker Desktop</a>'ı indirip kur. Windows'ta Docker'ın çalışması için WSL 2 (Windows içinde Linux çalıştıran özellik) gerekir, kurulum bunu kendisi önerir. Debian sunucuya kuruyorsan <a href="debian/docker.html">Debian'a Docker kurulumu sayfasındaki</a> adımları izle.</p>
+
+  <h3>2. Docker Desktop'ı aç</h3>
+  <p>Windows ve Mac'te Docker komutları ancak Docker Desktop açıkken çalışır. Uygulamayı aç ve alt köşede çalıştığını gösteren yeşil işareti bekle. Linux'ta bu adım yoktur, Docker kurulunca arka planda kendiliğinden çalışır.</p>
+
+  <h3>3. Kurulduğunu kontrol et</h3>
+  <p>Terminali (Windows'ta PowerShell) aç ve şunu yaz:</p>
+  <p class="r"><code>docker --version</code><span>Kurulu Docker sürümünü yazar.</span></p>
+
+  <h3>4. Deneme container'ı çalıştır</h3>
+  <p>Docker'ın gerçekten çalıştığını görmenin en kısa yolu küçük bir deneme image'ını indirip çalıştırmaktır. Çıktıda <code>Hello from Docker!</code> görürsen her şey hazır.</p>
+  <p class="r"><code>docker run hello-world</code><span>Deneme image'ını indirir ve çalıştırır.</span></p>
+  <div class="note"><p><b>"Cannot connect to the Docker daemon"</b> ya da <b>"error during connect"</b> yazıyorsa Docker Desktop kapalıdır. 2. adıma dön.</p></div>
+  <p>Docker'ın genel durumunu görmek istersen:</p>
+  <p class="r"><code>docker info</code><span>Kaç container ve kaç image olduğunu, Docker'ın ayarlarını gösterir.</span></p>
 </section>
 
 <section id="kavramlar">
   <h2>Temel kavramlar</h2>
-  <p class="lead">Altı kelimeyi bilmek yeter.</p>
+  <p class="lead">Docker'ı anlamak için altı kelimeyi bilmek yeter. Kısaca: bir tarif dosyasından (Dockerfile) bir paket (image) oluşturulur, paketten de çalışan kopyalar (container) açılır.</p>
   <dl class="terms">
     <div><dt>Dockerfile</dt><dd>Tarif. Projenin nasıl paketleneceğini adım adım yazar.</dd></div>
     <div><dt>Image</dt><dd>Donmuş paket. Kod ve çalışması için gereken her şey. Değişmez.</dd></div>
@@ -153,20 +167,28 @@ body.searching .upd{margin:0;padding:36px 0 12px;background:none;color:inherit}
 
 <section id="imagelar">
   <h2>Image'lar</h2>
-  <p class="lead">Hazır image'ları indir, listele, etiketle, gönder.</p>
-  <p class="r"><code>docker pull nginx</code><span>Docker Hub'dan image indirir. Sürüm vermezsen <code>latest</code> gelir.</span></p>
+  <p class="lead">Image, bir programın çalışması için gereken her şeyi içeren hazır pakettir. Nginx, PostgreSQL, Node.js gibi yaygın programların resmi image'ları Docker Hub'da hazır bekler. Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır.</p>
+  <p class="r"><code>docker pull nginx</code><span>Docker Hub'dan image indirir. Sürüm vermezsen <code>latest</code> (en son) gelir.</span></p>
   <p class="r"><code>docker pull postgres:17</code><span>Belli bir sürümü indirir. İki noktadan sonrası etikettir (tag).</span></p>
   <p class="r"><code>docker images</code><span>Bilgisayardaki image'ları listeler.</span></p>
-  <p class="r"><code>docker tag benimapp kullanici/benimapp:1.0</code><span>Image'a yeni bir ad ve etiket verir. Göndermeden önce gerekir.</span></p>
-  <p class="r"><code>docker login</code><span>Docker Hub hesabına giriş yapar.</span></p>
-  <p class="r"><code>docker push kullanici/benimapp:1.0</code><span>Image'ı Docker Hub'a gönderir.</span></p>
   <p class="r"><code>docker rmi nginx</code><span>Image siler. Kullanan container varsa önce onu sil.</span></p>
   <p class="r"><code>docker history benimapp</code><span>Image'ın katmanlarını ve boyutlarını gösterir.</span></p>
+
+  <h3>Kendi image'ını Docker Hub'a göndermek</h3>
+  <p>Kendi oluşturduğun bir image'ı başka bir sunucuda kullanmak için Docker Hub'a gönderebilirsin. Bunun için bir Docker Hub hesabın olmalı. Örnekteki <code>kullanici</code> yerine Docker Hub kullanıcı adını, <code>benimapp</code> yerine image'ının adını yaz. Image'ı nasıl oluşturacağın <a href="#dockerfile">Dockerfile bölümünde</a>.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Image'a Docker Hub adını ver</h3>
+  <p>Docker Hub, image adının <code>kullanıcı-adı/image-adı</code> biçiminde olmasını ister. Bu komut var olan image'a bu biçimde yeni bir ad ve sürüm etiketi verir.</p>
+  <p class="r"><code>docker tag benimapp kullanici/benimapp:1.0</code><span>Image'a yeni bir ad ve etiket verir.</span></p>
+  <h3>2. Docker Hub'a giriş yap</h3>
+  <p class="r"><code>docker login</code><span>Docker Hub hesabına giriş yapar.</span></p>
+  <h3>3. Image'ı gönder</h3>
+  <p class="r"><code>docker push kullanici/benimapp:1.0</code><span>Image'ı Docker Hub'a gönderir. Başka bir bilgisayarda <code>docker pull kullanici/benimapp:1.0</code> ile indirilir.</span></p>
 </section>
 
 <section id="calistir">
   <h2>Container çalıştırma</h2>
-  <p class="lead">Kural basit: önce seçenekler, en sonda image adı.</p>
+  <p class="lead">Container, bir image'ın çalışan kopyasıdır. <code>docker run</code> komutu bir image'dan yeni bir container açar ve çalıştırır. Komuta seçenekler eklenir: arka planda çalışsın mı, hangi porttan ulaşılsın, adı ne olsun gibi. Kural basit: önce seçenekler, en sonda image adı.</p>
   <div class="anat" role="img" aria-label="docker run -d -p 8080:80 --name web -e TZ=Europe/Istanbul nginx komutunun parçaları">
     <span><code>docker run</code><small>çalıştır</small></span>
     <span><code>-d</code><small>arka planda</small></span>
@@ -175,18 +197,20 @@ body.searching .upd{margin:0;padding:36px 0 12px;background:none;color:inherit}
     <span><code>-e TZ=Europe/Istanbul</code><small>ortam değişkeni</small></span>
     <span><code>nginx</code><small>image, hep en sonda</small></span>
   </div>
-  <p>Image adından sonra yazdığın her şey, container'ın içinde çalışacak komut sayılır. Seçenekleri image'dan sonra yazarsan çalışmaz.</p>
+  <p>Image adından sonra yazdığın her şey, container'ın içinde çalışacak komut sayılır. Bu yüzden seçenekleri image adından sonra yazarsan çalışmaz.</p>
   <h3>Sık kullanılan seçenekler</h3>
+  <p>Bu seçenekler sırayla değil, ihtiyaca göre birlikte kullanılır. Aralarındaki sıra önemli değildir, yeter ki hepsi image adından önce yazılsın.</p>
   <p class="r"><code>-d</code><span>Arka planda çalışır, terminali bırakır.</span></p>
   <p class="r"><code>-p 8080:80</code><span>Bilgisayarın 8080 portunu container'ın 80 portuna bağlar. Sol taraf hep senin bilgisayarın.</span></p>
   <p class="r"><code>--name web</code><span>Container'a ad verir. Sonraki komutlarda bu adı kullanırsın.</span></p>
-  <p class="r"><code>-e ANAHTAR=deger</code><span>Ortam değişkeni verir. Birden çok kez yazılabilir.</span></p>
+  <p class="r"><code>-e ANAHTAR=deger</code><span>Ortam değişkeni (programa dışarıdan verilen ayar) verir. Birden çok kez yazılabilir.</span></p>
   <p class="r"><code>--env-file .env</code><span>Ortam değişkenlerini dosyadan okur.</span></p>
   <p class="r"><code>-v veri:/data</code><span>Volume bağlar: <code>veri</code> adlı volume, container'da <code>/data</code> olur.</span></p>
   <p class="r"><code>--rm</code><span>Container durunca kendiliğinden silinir. Deneme için ideal.</span></p>
   <p class="r"><code>-it</code><span>İçine girip yazabileceğin bir terminal açar.</span></p>
-  <p class="r"><code>--restart unless-stopped</code><span>Bilgisayar açılınca ya da çökünce kendiliğinden yeniden başlar.</span></p>
+  <p class="r"><code>--restart unless-stopped</code><span>Bilgisayar açılınca ya da container çökünce kendiliğinden yeniden başlar.</span></p>
   <h3>Örnekler</h3>
+  <p>Bu örnekler birbirinden bağımsızdır, istediğini dene.</p>
   <p class="r"><code>docker run -d -p 8080:80 --name web nginx</code><span>Bir web sunucusu açar. Tarayıcıda <code>localhost:8080</code> adresine git.</span></p>
   <p class="r"><code>docker run --rm -it ubuntu bash</code><span>Ubuntu'nun içine girersin. <code>exit</code> yazınca kapanır ve silinir.</span></p>
   <p class="r"><code>docker run -d -p 8080:80 -v ${PWD}:/usr/share/nginx/html nginx</code><span>Bulunduğun klasörü yayınlar (PowerShell). Bash'te <code>${PWD}</code> yerine <code>"$(pwd)"</code> yaz.</span></p>
@@ -194,7 +218,7 @@ body.searching .upd{margin:0;padding:36px 0 12px;background:none;color:inherit}
 
 <section id="yonet">
   <h2>Container yönetimi</h2>
-  <p class="lead">Durdur, başlat, içine gir, loglara bak.</p>
+  <p class="lead">Container açıldıktan sonra onu durdurur, yeniden başlatır, içine girer ya da kayıtlarına (log) bakarsın. Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır. Komutlardaki <code>web</code>, container'a <code>--name</code> ile verdiğin addır.</p>
   <figure class="fig">
     <svg viewBox="0 0 660 250" role="img" aria-label="Container yaşam döngüsü: image docker run ile çalışan container olur. stop ile durur, start ile yeniden çalışır. rm ile durmuş container silinir, rm -f ile çalışan container silinir.">
       <rect class="p" x="10" y="95" width="110" height="56"/><text class="t" x="65" y="128" text-anchor="middle">Image</text>
@@ -226,7 +250,11 @@ body.searching .upd{margin:0;padding:36px 0 12px;background:none;color:inherit}
 
 <section id="dockerfile">
   <h2>Dockerfile</h2>
-  <p class="lead">Projenin köküne <code>Dockerfile</code> adında, uzantısız bir dosya koy. Örnek bir Node.js projesi:</p>
+  <p class="lead">Kendi projeni Docker ile çalıştırmak için önce onun image'ını oluşturman gerekir. Image'ın nasıl oluşturulacağını Dockerfile adlı bir tarif dosyası söyler: hangi hazır image'dan başlanacağını, hangi dosyaların kopyalanacağını ve container açılınca hangi komutun çalışacağını. Aşağıdaki örnek bir Node.js projesi içindir.</p>
+  <p class="note">Aşağıdaki adımları projenin klasöründe sırayla uygula.</p>
+
+  <h3>1. Dockerfile'ı yaz</h3>
+  <p>Projenin köküne <code>Dockerfile</code> adında, uzantısız bir dosya oluştur ve şunu yaz. <code>#</code> ile başlayan satırlar açıklamadır.</p>
   <div class="blk"><div class="bh"><span>Dockerfile</span></div><pre><code><span class="c"># Hangi hazır image'dan başlıyoruz</span>
 FROM node:22-alpine
 <span class="c"># Container içindeki çalışma klasörü</span>
@@ -240,7 +268,22 @@ COPY . .
 EXPOSE 3000
 <span class="c"># Container açılınca çalışacak komut</span>
 CMD ["node", "server.js"]</code></pre></div>
-  <h3>Satırlar ne yapar</h3>
+
+  <h3>2. .dockerignore dosyasını yaz</h3>
+  <p>Image'a girmesini istemediğin dosyaları bu dosyaya yaz. Böylece build hızlanır ve şifrelerin durduğu <code>.env</code> gibi gizli dosyalar image'a girmez.</p>
+  <div class="blk"><div class="bh"><span>.dockerignore</span></div><pre><code>node_modules
+.git
+.env
+*.log</code></pre></div>
+
+  <h3>3. Image'ı oluştur (build)</h3>
+  <p><code>-t</code> image'a ad verir. Komutun sonundaki nokta "bu klasördeki Dockerfile'ı kullan" demektir, unutma.</p>
+  <p class="r"><code>docker build -t benimapp .</code><span>Image oluşturur.</span></p>
+
+  <h3>4. Image'dan container aç</h3>
+  <p class="r"><code>docker run -d -p 3000:3000 --name app benimapp</code><span>Oluşturduğun image'ı çalıştırır. Tarayıcıda <code>localhost:3000</code> adresine git.</span></p>
+
+  <h3>Dockerfile satırları ne yapar?</h3>
   <p class="r"><code>FROM</code><span>Başlangıç image'ı. Her Dockerfile bununla başlar.</span></p>
   <p class="r"><code>WORKDIR</code><span>Sonraki komutların çalışacağı klasör.</span></p>
   <p class="r"><code>COPY</code><span>Bilgisayarından image'ın içine dosya kopyalar.</span></p>
@@ -248,14 +291,15 @@ CMD ["node", "server.js"]</code></pre></div>
   <p class="r"><code>ENV</code><span>Ortam değişkeni tanımlar.</span></p>
   <p class="r"><code>EXPOSE</code><span>Hangi portu kullandığını belirtir. Portu açmaz, açmak için <code>-p</code> gerekir.</span></p>
   <p class="r"><code>CMD</code><span>Container başlayınca çalışacak komut. Bir tane olur.</span></p>
-  <h3>Build et ve çalıştır</h3>
-  <p class="r"><code>docker build -t benimapp .</code><span>Image oluşturur. Sondaki nokta "bu klasör" demek, unutma.</span></p>
+
+  <h3>Build seçenekleri</h3>
+  <p>Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır.</p>
   <p class="r"><code>docker build -t benimapp:1.0 .</code><span>Sürüm etiketiyle build eder.</span></p>
   <p class="r"><code>docker build -f Dockerfile.dev -t benimapp-dev .</code><span>Farklı adlı bir Dockerfile kullanır.</span></p>
   <p class="r"><code>docker build --no-cache -t benimapp .</code><span>Önbelleği kullanmadan, sıfırdan build eder.</span></p>
-  <p class="r"><code>docker run -d -p 3000:3000 --name app benimapp</code><span>Build ettiğin image'ı çalıştırır.</span></p>
+
   <h3>Katmanlar ve önbellek</h3>
-  <p>Her satır bir katmandır. Docker değişmeyen katmanları önbellekten alır. Bir satır değişince, o satır ve altındakiler yeniden yapılır.</p>
+  <p>Dockerfile'daki her satır image'da bir katman olur. Docker değişmeyen katmanları önbellekten alır. Bir satır değişince o satır ve altındakiler yeniden yapılır.</p>
   <div class="layers" role="img" aria-label="Sadece kod değişince ilk dört katman önbellekten gelir, son iki katman yeniden yapılır">
     <div><code>FROM node:22-alpine</code><b>önbellek</b></div>
     <div><code>WORKDIR /app</code><b>önbellek</b></div>
@@ -264,18 +308,15 @@ CMD ["node", "server.js"]</code></pre></div>
     <div class="re"><code>COPY . .</code><b>yeniden</b></div>
     <div class="re"><code>CMD ["node", "server.js"]</code><b>yeniden</b></div>
   </div>
-  <p>Sadece kodun değiştiyse build saniyeler sürer. Bu yüzden <code>package.json</code> önce, kodun geri kalanı sonra kopyalanır.</p>
-  <h3>.dockerignore</h3>
-  <p>Image'a girmesini istemediğin dosyaları yaz. Build hızlanır, gizli dosyalar image'a girmez.</p>
-  <div class="blk"><div class="bh"><span>.dockerignore</span></div><pre><code>node_modules
-.git
-.env
-*.log</code></pre></div>
+  <p>Bu yüzden <code>package.json</code> önce, kodun geri kalanı sonra kopyalanır. Sadece kodun değiştiyse paketler yeniden kurulmaz ve build saniyeler sürer.</p>
 </section>
 
 <section id="compose">
   <h2>Docker Compose</h2>
-  <p class="lead">Uygulama ve veritabanı gibi birkaç container'ı tek dosyada tanımla, tek komutla aç ve kapat.</p>
+  <p class="lead">Gerçek bir proje çoğu zaman birden çok container'dan oluşur: uygulama, veritabanı, belki bir önbellek. Bunları tek tek <code>docker run</code> ile açmak yerine Compose kullanılır. Bütün container'lar tek bir dosyada tanımlanır, tek komutla açılır ve kapanır.</p>
+  <p class="note">Aşağıdaki adımları projenin klasöründe sırayla uygula.</p>
+  <h3>1. compose.yaml dosyasını yaz</h3>
+  <p>Projenin köküne <code>compose.yaml</code> adında bir dosya oluştur. Bu örnekte bir web uygulaması ve onun kullandığı PostgreSQL veritabanı var. <code>gizli</code> yerine güçlü bir şifre yaz.</p>
   <div class="blk"><div class="bh"><span>compose.yaml</span></div><pre><code>services:
   web:
     build: .                 <span class="c"># bu klasördeki Dockerfile'dan build et</span>
@@ -311,11 +352,16 @@ volumes:
     </svg>
     <figcaption>Servisler birbirine adıyla ulaşır: web uygulaması veritabanına <code>db</code> adıyla bağlanır.</figcaption>
   </figure>
-  <p>Komutları <code>compose.yaml</code> dosyasının bulunduğu klasörde çalıştır.</p>
+  <h3>2. Hepsini başlat</h3>
+  <p>Komutları <code>compose.yaml</code> dosyasının bulunduğu klasörde çalıştır. İlk açılışta image'lar indirilip oluşturulduğu için biraz sürebilir.</p>
   <p class="r"><code>docker compose up -d</code><span>Hepsini arka planda açar. Image yoksa build eder ya da indirir.</span></p>
-  <p class="r"><code>docker compose up -d --build</code><span>Önce yeniden build eder, sonra açar. Kod değiştiyse bunu kullan.</span></p>
+  <h3>3. Çalıştığını kontrol et</h3>
+  <p>Container'ların listede <code>running</code> durumunda olduğuna bak. Biri sürekli yeniden başlıyorsa kayıtlarında sebebini görürsün.</p>
   <p class="r"><code>docker compose ps</code><span>Bu projenin container'larını listeler.</span></p>
-  <p class="r"><code>docker compose logs -f</code><span>Tüm servislerin loglarını canlı izler.</span></p>
+  <p class="r"><code>docker compose logs -f</code><span>Tüm servislerin kayıtlarını canlı izler. Çıkmak için Ctrl+C.</span></p>
+  <h3>Sık kullanılan Compose komutları</h3>
+  <p>Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır.</p>
+  <p class="r"><code>docker compose up -d --build</code><span>Önce yeniden build eder, sonra açar. Kod değiştiyse bunu kullan.</span></p>
   <p class="r"><code>docker compose logs -f web</code><span>Sadece bir servisin loglarını izler.</span></p>
   <p class="r"><code>docker compose exec web sh</code><span>Çalışan servisin içine girer.</span></p>
   <p class="r"><code>docker compose restart web</code><span>Bir servisi yeniden başlatır. Yeni kodu almaz.</span></p>
@@ -332,7 +378,7 @@ volumes:
 
 <section id="guncelle" class="upd">
   <h2>Projeyi güncelleme</h2>
-  <p class="lead">Yeni sürümü indirdin, değişikliklerin çalışmasını istiyorsun. Durumuna uyan tarifi seç.</p>
+  <p class="lead">Projenin yeni sürümünü indirdin ve değişikliklerin çalışmasını istiyorsun. Aşağıda dört durum için ayrı tarif var. Durumuna uyanı seç ve kutudaki komutları yukarıdan aşağı sırayla çalıştır.</p>
   <ol class="steps" aria-label="Güncelleme adımları">
     <li>Yeni kodu çek<br><code>git pull</code></li>
     <li>Build et ve yeniden başlat<br><code>up -d --build</code></li>
@@ -340,6 +386,7 @@ volumes:
     <li>Eskiyi temizle<br><code>image prune</code></li>
   </ol>
   <h3>Kendi kodun, Compose ile (en yaygın)</h3>
+  <p>Önce yeni kodu git ile çekersin, sonra Compose değişen servisleri yeniden oluşturup başlatır, en sonda kayıtlara bakıp her şeyin düzgün açıldığını görürsün.</p>
   <div class="blk"><div class="bh"><span>PowerShell / bash</span></div><pre><code>git pull
 docker compose up -d --build
 docker compose logs -f</code></pre></div>
@@ -364,8 +411,9 @@ docker compose up -d</code></pre></div>
 
 <section id="temizlik">
   <h2>Silme ve temizlik</h2>
-  <p class="lead">Docker zamanla çok yer kaplar. Önce ne kadar yer kapladığına bak, sonra temizle.</p>
-  <p class="r"><code>docker system df</code><span>Image, container, volume ve önbellek ne kadar yer kaplıyor?</span></p>
+  <p class="lead">Docker zamanla diskte çok yer kaplar: eski image'lar, durmuş container'lar ve build önbelleği birikir. Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır. Önce ne kadar yer kapladığına bak, sonra gerekeni temizle.</p>
+  <div class="note warn"><p>Silme geri alınamaz. Volume silmek veritabanı verisini de siler. <code>prune</code> komutları silmeden önce onay ister, listeyi okumadan "y" deme.</p></div>
+  <p class="r"><code>docker system df</code><span>Image, container, volume ve önbellek ne kadar yer kaplıyor? İlk buna bak.</span></p>
   <p class="r"><code>docker rm web</code><span>Durmuş bir container'ı siler.</span></p>
   <p class="r"><code>docker rm -f web</code><span>Çalışıyor olsa bile durdurup siler.</span></p>
   <p class="r"><code>docker rmi benimapp</code><span>Image siler.</span></p>
@@ -378,27 +426,26 @@ docker compose up -d</code></pre></div>
   <p class="r"><code>docker volume prune</code><span>Kullanılmayan volume'ları siler. Dikkat.</span></p>
   <p class="r"><code>docker system prune</code><span>Durmuş container'ları, kullanılmayan ağları, isimsiz image'ları ve build önbelleğini siler.</span></p>
   <p class="r"><code>docker system prune -a --volumes</code><span>Kullanılmayan her şeyi siler, volume'lar dahil. En sert temizlik.</span></p>
-  <div class="note warn"><p>Silme geri alınamaz. Volume silmek veritabanı verisini de siler. <code>prune</code> komutları sormadan önce onay ister, listeyi okumadan "y" deme.</p></div>
 </section>
 
 <section id="arama">
   <h2>Arama ve filtreleme</h2>
-  <p class="lead">Docker Hub'da image ara, kendi container'larını ve loglarını süz.</p>
+  <p class="lead">Docker Hub'da image arayabilir, kendi container'larını ve kayıtlarını (log) süzebilirsin. Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır.</p>
   <p class="r"><code>docker search nginx</code><span>Docker Hub'da image arar. Tarayıcıdan da bakabilirsin: <a href="https://hub.docker.com">hub.docker.com</a></span></p>
   <p class="r"><code>docker search --filter is-official=true python</code><span>Sadece resmi image'ları gösterir.</span></p>
   <p class="r"><code>docker ps --filter "name=web"</code><span>Adında "web" geçen container'lar.</span></p>
   <p class="r"><code>docker ps -a --filter "status=exited"</code><span>Sadece durmuş container'lar.</span></p>
   <p class="r"><code>docker images --filter "dangling=true"</code><span>İsimsiz, artık işe yaramayan image'lar.</span></p>
   <p class="r"><code>docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"</code><span>Sadece istediğin sütunları gösterir.</span></p>
-  <p class="r"><code>docker logs --since 10m web</code><span>Son 10 dakikanın logları.</span></p>
-  <p class="r"><code>docker logs web 2&gt;&amp;1 | Select-String error</code><span>Loglarda "error" geçen satırlar (PowerShell).</span></p>
+  <p class="r"><code>docker logs --since 10m web</code><span>Son 10 dakikanın kayıtları.</span></p>
+  <p class="r"><code>docker logs web 2&gt;&amp;1 | Select-String error</code><span>Kayıtlarda "error" geçen satırlar (PowerShell).</span></p>
   <p class="r"><code>docker logs web 2&gt;&amp;1 | grep -i error</code><span>Aynısı, bash ve Mac terminali için.</span></p>
   <p class="r"><code>docker images | Select-String node</code><span>Listeyi bir kelimeyle süzer (PowerShell). Bash'te <code>grep</code>.</span></p>
 </section>
 
 <section id="volume-ag">
   <h2>Volume ve ağ</h2>
-  <p class="lead">Veri kalıcı olsun diye volume, container'lar birbirini bulsun diye ağ.</p>
+  <p class="lead">Container silinince içindeki her şey de silinir. Veritabanı gibi kalıcı olması gereken veriler bu yüzden volume'da tutulur. Ağ ise container'ların birbirini adıyla bulmasını sağlar. Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır.</p>
   <h3>Volume</h3>
   <p class="r"><code>docker volume ls</code><span>Volume'ları listeler.</span></p>
   <p class="r"><code>docker volume create veri</code><span>Yeni bir volume oluşturur.</span></p>
@@ -421,7 +468,7 @@ docker compose up -d</code></pre></div>
   <div class="it"><h3>Değişiklik görünmüyor</h3><p>Büyük ihtimalle <code>--build</code> unutuldu: <code>docker compose up -d --build</code>. Olmazsa <code>docker compose build --no-cache</code>.</p></div>
   <div class="it"><h3>Cannot connect to the Docker daemon / error during connect</h3><p>Docker Desktop kapalı. Aç ve birkaç saniye bekle.</p></div>
   <div class="it"><h3>no space left on device</h3><p>Disk dolu. <code>docker system df</code> ile bak, <code>docker system prune</code> ile temizle.</p></div>
-  <div class="it"><h3>permission denied (Linux)</h3><p>Kullanıcın docker grubunda değil: <code>sudo usermod -aG docker $USER</code>, sonra oturumu kapatıp aç.</p></div>
+  <div class="it"><h3>permission denied (Linux)</h3><p>Kullanıcın docker grubunda değil: <code>sudo usermod -aG docker $USER</code>, sonra oturumu kapatıp aç. Ayrıntısı <a href="debian/docker.html#sudosuz">Debian'a Docker kurulumu sayfasında</a>.</p></div>
   <div class="it"><h3>pull access denied / repository does not exist</h3><p>Image adı yanlış yazılmış ya da özel bir depo. Adı kontrol et, gerekiyorsa <code>docker login</code>.</p></div>
 </section>
 

@@ -116,17 +116,21 @@ main ol li,main ul:not(.links) li{margin:6px 0;max-width:70ch}
 <section id="ekleme">
   <h2>Alan adını Cloudflare'e eklemek</h2>
   <p class="lead">Alan adını nereden aldıysan (Natro, GoDaddy, Namecheap…) orada kalır; sadece DNS'ini Cloudflare yönetir. Bir kez yapılır, 10-15 dakikalık iş.</p>
-  <ol>
-    <li>cloudflare.com'da ücretsiz hesap aç. Panelde <strong>Domains → Onboard a domain</strong>, alan adını <code>www</code>'suz yaz (<code>ornek.com</code>).</li>
-    <li>Cloudflare mevcut DNS kayıtlarını tarar ve listeler. <strong>Tarama her şeyi bulamayabilir.</strong> Eski DNS panelinle yan yana koyup karşılaştır: ana alan adı, <code>www</code>, e-posta kayıtları (MX ve TXT) ve kullandığın alt alan adları tek tek var mı?</li>
-    <li>Plan olarak <strong>Free</strong> seç.</li>
-    <li>Cloudflare sana iki nameserver adı verir (<code>ada.ns.cloudflare.com</code> gibi). Alan adını aldığın firmanın panelinde eski nameserver'ları sil, bu ikisini yaz.</li>
-    <li>Bekle. Genelde birkaç dakika ile birkaç saat arası sürer, en fazla 24 saat. Bitince alan adı panelde <strong>Active</strong> olur ve e-posta gelir.</li>
-  </ol>
   <div class="note warn"><p>Alan adında DNSSEC (DNS cevaplarını imzalayan güvenlik özelliği) açıksa, nameserver'ı değiştirmeden <strong>önce</strong> alan adı firmasında kapat. Açık kalırsa site ve e-posta saatlerce çalışmayabilir. Cloudflare aktif olunca DNSSEC'i Cloudflare panelinden yeniden açarsın.</p></div>
-  <div class="note warn"><p>E-posta kayıtları (MX ve TXT) eksik taşınırsa gelen e-postalar kaybolur. Nameserver'ı değiştirmeden önce bunları mutlaka kontrol et.</p></div>
-  <p>Nameserver'ı değiştirmeden sadece bazı kayıtları Cloudflare'e bağlamak (CNAME ya da partial setup) sadece Business ve Enterprise planlarında var. Ücretsiz planda tek yol nameserver değiştirmek.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Hesap aç ve alan adını ekle</h3>
+  <p>cloudflare.com'da ücretsiz hesap aç. Panelde <strong>Domains → Onboard a domain</strong> seç ve alan adını <code>www</code>'suz yaz (<code>ornek.com</code>).</p>
+  <h3>2. Taranan DNS kayıtlarını kontrol et</h3>
+  <p>Cloudflare alan adının mevcut DNS kayıtlarını tarar ve listeler. <strong>Tarama her şeyi bulamayabilir.</strong> Eski DNS panelinle yan yana koyup karşılaştır: ana alan adı, <code>www</code>, e-posta kayıtları (MX ve TXT) ve kullandığın alt alan adları tek tek var mı? Eksik olanı elle ekle.</p>
+  <div class="note warn"><p>E-posta kayıtları (MX ve TXT) eksik taşınırsa gelen e-postalar kaybolur. Bir sonraki adıma geçmeden önce bunları mutlaka kontrol et.</p></div>
+  <h3>3. Ücretsiz planı seç</h3>
+  <p>Plan olarak <strong>Free</strong> seç. Bu sayfadaki her şey ücretsiz planda çalışır, farklar <a href="#ucretsiz">ücretsiz plan bölümünde</a>.</p>
+  <h3>4. Nameserver'ları değiştir</h3>
+  <p>Cloudflare sana iki nameserver adı verir (<code>ada.ns.cloudflare.com</code> gibi). Nameserver, alan adının DNS'ini hangi firmanın yönettiğini söyleyen kayıttır. Alan adını aldığın firmanın panelinde eski nameserver'ları sil ve bu ikisini yaz.</p>
+  <h3>5. Etkinleşmesini bekle</h3>
+  <p>Değişikliğin yayılması genelde birkaç dakika ile birkaç saat arası sürer, en fazla 24 saat. Bitince alan adı panelde <strong>Active</strong> olur ve sana e-posta gelir. Beklerken durumu şu komutla görebilirsin:</p>
   <p class="r"><code>dig NS ornek.com +short</code><span>Alan adının şu an hangi nameserver'ları kullandığını gösterir. Cloudflare'inkiler çıkıyorsa değişiklik yayılmış demektir.</span></p>
+  <p>Nameserver'ı değiştirmeden sadece bazı kayıtları Cloudflare'e bağlamak (CNAME ya da partial setup) sadece Business ve Enterprise planlarında var. Ücretsiz planda tek yol nameserver değiştirmek.</p>
 </section>
 
 <section id="dns">
@@ -144,6 +148,8 @@ main ol li,main ul:not(.links) li{margin:6px 0;max-width:70ch}
   </table>
   <p><code>@</code> ana alan adı demek. Name'e <code>blog</code> yazarsan kayıt <code>blog.ornek.com</code> için olur. <code>*</code> yazarsan (wildcard) tanımlanmamış bütün alt alan adlarını yakalar; ücretsiz planda da turuncu bulutla kullanılabilir.</p>
   <p>Ana alan adına CNAME yazmak DNS kurallarına göre normalde yasak. Cloudflare bunu "CNAME flattening" ile arka planda A kaydına çevirir, sen fark etmezsin.</p>
+  <h3>Kaydın çalıştığını kontrol etmek</h3>
+  <p>Bu komutlar sırayla değil, kontrol etmek istediğine göre kullanılır. Yeni bir kayıt birkaç dakika içinde görünür.</p>
   <p class="r"><code>dig +short ornek.com</code><span>Alan adının hangi IP'ye gittiğini gösterir. Turuncu bulutlu kayıtta Cloudflare'in IP'leri çıkar, sunucununki değil.</span></p>
   <p class="r"><code>dig +short MX ornek.com</code><span>E-postanın hangi sunucuya gittiğini gösterir.</span></p>
   <p class="r"><code>nslookup ornek.com</code><span>Aynı kontrol Windows'ta (PowerShell ya da komut istemi). PowerShell'de <code>Resolve-DnsName ornek.com</code> da olur.</span></p>
@@ -271,11 +277,14 @@ real_ip_header CF-Connecting-IP;</code></pre></div>
     </tbody>
   </table>
   <h3>Örnek: www'yi ana alan adına yönlendirmek</h3>
-  <ol>
-    <li><code>www</code> için turuncu bulutlu bir DNS kaydı olsun (CNAME <code>www</code> → <code>ornek.com</code>).</li>
-    <li><strong>Rules → Overview → Create rule → Redirect Rule</strong>, şablonlardan <strong>Redirect from WWW to root</strong>.</li>
-    <li>Request URL: <code>https://www.*</code>, Target URL: <code>https://${1}</code>, durum kodu <code>301</code> (kalıcı), Preserve query string açık. Kaydet.</li>
-  </ol>
+  <p>Ziyaretçi <code>www.ornek.com</code> yazsa da <code>ornek.com</code> açılsın istiyorsan bir yönlendirme kuralı kurarsın. Böylece Google sitenin iki ayrı kopyası olduğunu sanmaz.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. www için DNS kaydı aç</h3>
+  <p>Kural ancak istek Cloudflare'e ulaşırsa çalışır. Bu yüzden <code>www</code> için turuncu bulutlu bir DNS kaydı olmalı: CNAME <code>www</code> → <code>ornek.com</code>.</p>
+  <h3>2. Yönlendirme kuralını oluştur</h3>
+  <p><strong>Rules → Overview → Create rule → Redirect Rule</strong> yolunu izle ve şablonlardan <strong>Redirect from WWW to root</strong>'u seç.</p>
+  <h3>3. Kuralı doldur ve kaydet</h3>
+  <p>Request URL: <code>https://www.*</code>, Target URL: <code>https://${1}</code>, durum kodu <code>301</code> (kalıcı), Preserve query string açık. Kaydet.</p>
   <p>301 kalıcı yönlendirmedir; tarayıcılar ve Google bunu hatırlar. Deneme yaparken 302 kullan, emin olunca 301'e çevir.</p>
 </section>
 
@@ -298,16 +307,20 @@ real_ip_header CF-Connecting-IP;</code></pre></div>
   <h2>Cloudflare Tunnel</h2>
   <p class="lead">Sunucunun hiçbir portunu internete açmadan siteyi yayına almak. Sunucudaki <code>cloudflared</code> programı Cloudflare'e kendisi bağlanır, trafik bu bağlantıdan gelir.</p>
   <p>Ne zaman işe yarar? Evdeki bir bilgisayar ya da Raspberry Pi'da çalışan uygulamayı (sabit IP'n yok, modemde port açamıyorsun) yayına almak. Ya da şirket içindeki bir paneli dışarı açmadan erişilir yapmak. Gelen bağlantı olmadığı için güvenlik duvarında 80 ve 443'ü kapatabilirsin; saldırganın vuracağı açık port kalmaz.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. cloudflared'i sunucuya kur</h3>
+  <p>Kutudaki komutlar Cloudflare'in deposunu ekler ve <code>cloudflared</code> programını kurar. Kutunun tamamını kopyalayıp sunucunun terminaline yapıştır.</p>
   <div class="blk"><div class="bh"><span>Debian ve Ubuntu: cloudflared kurulumu</span></div><pre><code>sudo mkdir -p --mode=0755 /usr/share/keyrings
 curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg | sudo tee /usr/share/keyrings/cloudflare-main.gpg &gt;/dev/null
 echo 'deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main' | sudo tee /etc/apt/sources.list.d/cloudflared.list
 sudo apt-get update &amp;&amp; sudo apt-get install cloudflared</code></pre></div>
-  <ol>
-    <li>Panelde <strong>Networking → Tunnels → Create Tunnel</strong>, bir ad ver.</li>
-    <li>İşletim sistemini seç. Ekranda gösterilen komutu sunucuda çalıştır; tünel servis olarak kurulur ve sunucu açılınca kendiliğinden başlar.</li>
-    <li>Tünelin durumu <strong>Healthy</strong> olunca <strong>Routes → Add route → Published application</strong>: alan adı <code>uygulama.ornek.com</code>, Service URL <code>http://localhost:3000</code>.</li>
-  </ol>
+  <h3>2. Panelde tünel oluştur</h3>
+  <p>Cloudflare panelinde <strong>Networking → Tunnels → Create Tunnel</strong> seç ve tünele bir ad ver.</p>
+  <h3>3. Tüneli sunucuya bağla</h3>
+  <p>İşletim sistemini seç. Ekranda bir kurulum komutu gösterilir, onu sunucuda çalıştır. Tünel servis olarak kurulur ve sunucu açılınca kendiliğinden başlar. Komut şuna benzer:</p>
   <p class="r"><code>sudo cloudflared service install TUNNEL-TOKEN</code><span>Tüneli sunucuya servis olarak kurar. <code>TUNNEL-TOKEN</code>'ı paneldeki kurulum ekranından kopyala; şifre gibidir, paylaşma.</span></p>
+  <h3>4. Alan adını uygulamaya yönlendir</h3>
+  <p>Tünelin durumu <strong>Healthy</strong> olunca <strong>Routes → Add route → Published application</strong> seç: alan adı <code>uygulama.ornek.com</code>, Service URL <code>http://localhost:3000</code>. Artık <code>uygulama.ornek.com</code> açıldığında istek tünelden sunucudaki uygulamaya gelir.</p>
   <p>Tunnel bütün planlarda var. DNS kaydını Cloudflare kendisi açar; bu adres turuncu bulutlu olduğu için önbellek, WAF ve kurallar burada da çalışır.</p>
 </section>
 
@@ -325,13 +338,18 @@ sudo apt-get update &amp;&amp; sudo apt-get install cloudflared</code></pre></di
     </tbody>
   </table>
   <h3>Bucket ve erişim anahtarı</h3>
-  <ol>
-    <li><strong>R2 → Create bucket</strong>. Bucket (kova) dosyaların durduğu kutu. Ad küçük harf, rakam ve tire: <code>ornek-yedek</code>.</li>
-    <li><strong>R2 → Overview → API Tokens → Manage → Create Account API token</strong>. İzin olarak <strong>Object Read &amp; Write</strong> seç ve sadece bu bucket'a sınırla.</li>
-    <li>Sana <strong>Access Key ID</strong> ve <strong>Secret Access Key</strong> verilir. Secret bir daha gösterilmez, hemen şifre yöneticine kaydet.</li>
-    <li>Bağlanacağın adres (endpoint): <code>https://HESAP-ID.r2.cloudflarestorage.com</code>. Bölge (region): <code>auto</code>.</li>
-  </ol>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Bucket oluştur</h3>
+  <p><strong>R2 → Create bucket</strong> seç. Bucket (kova) dosyaların durduğu kutudur. Ad küçük harf, rakam ve tireden oluşur: <code>ornek-yedek</code>.</p>
+  <h3>2. Erişim anahtarı oluştur</h3>
+  <p>Programların bucket'a dosya yazabilmesi için bir anahtar gerekir. <strong>R2 → Overview → API Tokens → Manage → Create Account API token</strong> yolunu izle. İzin olarak <strong>Object Read &amp; Write</strong> seç ve anahtarı sadece bu bucket'a sınırla. Böylece anahtar çalınsa bile diğer bucket'larına erişilemez.</p>
+  <h3>3. Anahtarı kaydet</h3>
+  <p>Sana <strong>Access Key ID</strong> ve <strong>Secret Access Key</strong> verilir. Secret bir daha gösterilmez, hemen şifre yöneticine kaydet.</p>
+  <h3>4. Bağlantı adresini not al</h3>
+  <p>Bağlanacağın adres (endpoint): <code>https://HESAP-ID.r2.cloudflarestorage.com</code>. Bölge (region): <code>auto</code>. <code>HESAP-ID</code> R2 ana sayfasında yazar.</p>
   <p>Dokploy'da <a href="dokploy.html#s3">S3 Destinations</a> ekranına bu dört bilgiyi yazarsın ve veritabanı yedeklerin R2'ye gider.</p>
+  <h3>Komut satırından kullanmak</h3>
+  <p>Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır. Panel yerine terminalden çalışmayı tercih edenler için.</p>
   <p class="r"><code>npx wrangler r2 bucket create ornek-yedek</code><span>Bucket'ı komut satırından açar. Wrangler, Cloudflare'in resmi komut satırı aracı; ilk kullanımda tarayıcıdan giriş ister.</span></p>
   <p class="r"><code>rclone copy yedek.sql.gz r2:ornek-yedek/</code><span>Dosyayı R2'ye yükler. Önce aşağıdaki ayar <code>~/.config/rclone/rclone.conf</code> dosyasına yazılır (rclone 1.59 ve üstü).</span></p>
   <div class="blk"><div class="bh"><span>~/.config/rclone/rclone.conf</span></div><pre><code>[r2]
@@ -354,12 +372,15 @@ no_check_bucket = true</code></pre></div>
 <section id="e-posta">
   <h2>E-posta yönlendirme (Email Routing)</h2>
   <p class="lead"><code>info@ornek.com</code>'a gelen e-postaları Gmail'ine iletmek. Ücretsiz, e-posta sunucusu gerekmez.</p>
-  <ol>
-    <li><strong>Compute → Email Service → Email Routing → Onboard Domain</strong>. Cloudflare gerekli MX ve TXT kayıtlarını kendisi ekler.</li>
-    <li><strong>Destination Addresses</strong>'a Gmail adresini ekle, gelen doğrulama e-postasındaki linke tıkla.</li>
-    <li><strong>Routing Rules → Create routing rule</strong>: <code>info</code> → Gmail adresin.</li>
-    <li>Başka bir hesaptan <code>info@ornek.com</code>'a deneme e-postası at (Gmail'in kendisinden atarsan görünmeyebilir).</li>
-  </ol>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. E-posta yönlendirmeyi aç</h3>
+  <p><strong>Compute → Email Service → Email Routing → Onboard Domain</strong> seç. Cloudflare gerekli MX ve TXT kayıtlarını kendisi ekler.</p>
+  <h3>2. Hedef adresini doğrula</h3>
+  <p><strong>Destination Addresses</strong>'a Gmail adresini ekle. Gmail'ine bir doğrulama e-postası gelir, içindeki linke tıkla. Bu adım, başkasının adresine izinsiz e-posta yönlendirilmesini önler.</p>
+  <h3>3. Yönlendirme kuralını yaz</h3>
+  <p><strong>Routing Rules → Create routing rule</strong>: <code>info</code> → Gmail adresin.</p>
+  <h3>4. Dene</h3>
+  <p>Başka bir hesaptan <code>info@ornek.com</code>'a deneme e-postası at. Gmail'in kendisinden atarsan görünmeyebilir.</p>
   <p>Sadece gelen e-postayı iletir; <code>info@ornek.com</code> adına e-posta <strong>göndermez</strong>. Alan adında başka bir e-posta servisi (Google Workspace, Yandex, hosting e-postası) kullanılıyorsa açılmaz, çünkü MX kayıtları çakışır.</p>
 </section>
 
@@ -401,7 +422,7 @@ no_check_bucket = true</code></pre></div>
 
 <section id="komutlar">
   <h2>Kontrol komutları</h2>
-  <p class="lead">Bir şey çalışmıyorsa önce bunlarla durumu gör. Hepsi Linux ve macOS'ta çalışır; Windows karşılığı açıklamada.</p>
+  <p class="lead">Bir şey çalışmıyorsa önce bunlarla durumu gör. Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır. Hepsi Linux ve macOS'ta çalışır; Windows karşılığı açıklamada.</p>
   <p class="r"><code>dig +short ornek.com</code><span>Alan adının IP'si. Turuncu bulutta Cloudflare IP'leri döner. Windows: <code>nslookup ornek.com</code>.</span></p>
   <p class="r"><code>dig NS ornek.com +short</code><span>Nameserver'lar. Cloudflare'e geçiş bitmiş mi?</span></p>
   <p class="r"><code>dig +short TXT ornek.com</code><span>TXT kayıtları: SPF ve doğrulama kayıtları yerinde mi?</span></p>

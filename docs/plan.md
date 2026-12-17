@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**18. Docker, Git, Dokploy ve Cloudflare sayfaları yeni düzende.** Sıralı işler numaralı adımlarla, sırasız listelerde "sırayla değil" notu, önkoşullara link. Önce `tests/icindekiler.spec.js` içindeki `ADIMLI` listesine dört sayfa eklenir ve kırmızı görülür.
+**19. Son kontrol**: bütün sayfalar 375, 768 ve 1280 pikselde, açık ve koyu temada incelenir; `sitemap.xml` tam mı bakılır; kullanıcıya Google Search Console adımları yazılır.
 
 ## Adımlar
 
@@ -170,7 +170,9 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
   - Test: `ADIMLI` listesine `/claude/` ve `/claude/eklentiler.html` eklendi, önce kırmızı görüldü.
   - İçerik doğrulayıcı: `/rewind` uyarısı fazla kesindi (Claude'un düzenlediği dosyalarda Bash değişikliği de geri alınır), eklentiler sayfasında doğrulanamayan kurulum sayısı çelişki yaratıyordu, `/reload-plugins` her kurulumda gerekmiyor. Düzeltildi. Masaüstündeki üçüncü kapsam, `AGENTS.md` için üst klasörler ve `/plugin install` için 2.1.339 sürüm notu eklendi.
   - Açık kalan: "WSL oturumlarında plugin kullanılamaz" cümlesi bu turda doğrulanamadı (8. adımda yazılmıştı).
-- [ ] 18. Docker, Git, Dokploy ve Cloudflare sayfaları yeni düzende
+- [x] 18. Docker, Git, Dokploy ve Cloudflare sayfaları yeni düzende
+  - Docker: kurulum, kendi image'ını Docker Hub'a gönderme, Dockerfile'dan image ve Compose ile başlatma numaralı adımlarla; giriş paragrafı Docker'ın ne olduğunu anlatıyor. Git: kurulum, ilk ayarlar, günlük kayıt döngüsü, dal açıp birleştirme, ilk kez GitHub'a gönderme, SSH anahtarı ve pull request adımlı. Dokploy: kurulum, uygulama açma, Laravel, otomatik deploy, alan adı, veritabanı, Compose ve S3 yedek adımlı. Cloudflare: alan adını ekleme, www yönlendirmesi, Tunnel, R2 ve e-posta yönlendirme adımlı.
+  - Komutlar değişmedi, yeni bilgi az; içerik doğrulayıcı bu adımda çalıştırılmadı.
 - [ ] 19. Son kontrol
   - Bütün sayfalar 3 genişlikte, açık ve koyu temada incelenir. `sitemap.xml` tam mı diye bakılır.
   - Kullanıcıya Google Search Console'a sitemap ekleme adımları yazılır (bunu kullanıcı yapar).
@@ -200,3 +202,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-17 | 15. Yeni anlatım düzeni ve sağda içindekiler | Debian giriş sayfasına Debian, paket listesi ve sudo anlatımı; Nginx sayfası numaralı adımlarla. İnceleme, telefonda bölüm menüsü olan sayfaların aşağı kaydırılamadığını buldu (yayında da vardı), düzeltildi ve teste bağlandı. |
 | 2026-12-17 | 16. Kalan Debian sayfaları yeni düzende | 11 sayfa numaralı adımlarla. Doğrulayıcı MongoDB 9.0'ın Debian 12'yi resmi desteklemediğini buldu, sayfaya not eklendi. |
 | 2026-12-17 | 17. Claude Code sayfaları yeni dille | Kullanıcının Hazırlık örneği esas alındı. Doğrulayıcı `/rewind` uyarısında ve plugin kurulumunda düzeltme buldu, uygulandı. |
+\n| 2026-12-17 | 18. Docker, Git, Dokploy, Cloudflare yeni düzende | Bütün içerik sayfaları artık numaralı adımlı. Test `ADIMLI` listesi 17 sayfayı kapsıyor. |\n

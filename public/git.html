@@ -34,8 +34,8 @@
   <div>
     <div>
       <h1>git ve github · cep rehberi</h1>
-      <p>Kaydet, dal aç, birleştir, gönder, geri al. Hangi komut ne zaman yazılır, hepsi burada.</p>
-      <p class="surum">Git 2.23 ve üstü için yazıldı (<code>switch</code> ve <code>restore</code> bu sürümle geldi). Son kontrol: 2026-12-16.</p>
+      <p>Git, bir projedeki dosyaların her değişikliğini kaydeden ve istenince eski hale döndüren programdır. GitHub ise bu kayıtları internette saklayan ve başkalarıyla paylaşmayı sağlayan sitedir. Bu sayfada kurulumdan başlayarak kaydetme, dal açma, birleştirme, GitHub'a gönderme ve geri alma adım adım anlatılıyor.</p>
+      <p class="surum">Git 2.23 ve üstü için yazıldı (<code>switch</code> ve <code>restore</code> bu sürümle geldi). Son kontrol: 2026-12-17.</p>
     </div>
     <svg viewBox="0 0 800 340" role="img" aria-label="Ana dal ve ondan ayrılıp geri birleşen bir özellik dalı: commit noktaları çizgiler üzerinde">
       <rect width="800" height="340" fill="#efeee9"/>
@@ -80,27 +80,52 @@
 
 <section id="kurulum">
   <h2>Kurulum</h2>
-  <p class="lead">Sisteminin satırını seç, sonra sürümü kontrol et.</p>
-  <p class="r"><code>winget install --id Git.Git -e --source winget</code><span>Windows'ta kurar. İstersen <a href="https://git-scm.com/install/windows">git-scm.com</a>'dan indirip de kurabilirsin.</span></p>
+  <p class="lead">Git'i kullanmak için önce bilgisayarına kurman gerekir. Kurulum komutu işletim sistemine göre değişir. Bir sunucuya kuruyorsan <a href="debian/git.html">Debian'a Git kurulumu sayfasına</a> bak.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Git'i kur</h3>
+  <p>Aşağıdaki üç satırdan sadece kendi işletim sistemine uyanı çalıştır.</p>
+  <p class="r"><code>winget install --id Git.Git -e --source winget</code><span>Windows'ta (PowerShell) kurar. İstersen <a href="https://git-scm.com/install/windows">git-scm.com</a>'dan indirip de kurabilirsin.</span></p>
   <p class="r"><code>brew install git</code><span>Mac'te Homebrew ile kurar. Homebrew yoksa <code>xcode-select --install</code> de Git'i getirir.</span></p>
   <p class="r"><code>sudo apt install git</code><span>Debian ve Ubuntu'da kurar.</span></p>
-  <p class="r"><code>git --version</code><span>Kurulu mu, hangi sürüm?</span></p>
+
+  <h3>2. Kurulduğunu kontrol et</h3>
+  <p>Windows'ta kurulumdan sonra terminali kapatıp yeniden aç, yoksa <code>git</code> komutu bulunamaz.</p>
+  <p class="r"><code>git --version</code><span>Kurulu sürümü yazar. 2.23 ya da üstü olmalı.</span></p>
+  <p>Sırada <a href="#ayarlar">ilk ayarlar</a> var.</p>
 </section>
 
 <section id="ayarlar">
   <h2>İlk ayarlar</h2>
-  <p class="lead">Bir kez yapılır. Commit'lerin kimden geldiği buradan okunur.</p>
-  <p class="r"><code>git config --global user.name "Ad Soyad"</code><span>Commit'lerde görünecek adın.</span></p>
-  <p class="r"><code>git config --global user.email "ad@ornek.com"</code><span>Commit'lerde görünecek e-posta. GitHub'daki e-postanla aynı olsun.</span></p>
-  <p class="r"><code>git config --global init.defaultBranch main</code><span>Yeni repoların ilk dalı <code>main</code> olsun (eskiden <code>master</code> idi).</span></p>
-  <p class="r"><code>git config --global core.autocrlf true</code><span>Sadece Windows'ta: satır sonlarını otomatik çevirir. Mac ve Linux'ta <code>input</code> yaz.</span></p>
-  <p class="r"><code>git config --global core.editor "code --wait"</code><span>Git'in açacağı editör VS Code olsun.</span></p>
+  <p class="lead">Git her commit'e (kayıt) onu kimin yaptığını yazar. Bu yüzden ilk iş adını ve e-postanı tanıtmaktır. Bu ayarlar bir bilgisayarda bir kez yapılır ve bütün projelerinde geçerli olur.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Adını yaz</h3>
+  <p class="r"><code>git config --global user.name "Ad Soyad"</code><span>Commit'lerde görünecek adı ayarlar.</span></p>
+
+  <h3>2. E-postanı yaz</h3>
+  <p>GitHub'daki e-postanla aynı olursa commit'lerin GitHub'da hesabına bağlanır.</p>
+  <p class="r"><code>git config --global user.email "ad@ornek.com"</code><span>Commit'lerde görünecek e-postayı ayarlar.</span></p>
+
+  <h3>3. İlk dalın adını main yap</h3>
+  <p>GitHub yeni repolarda ana dala <code>main</code> der. Git'in de aynı adı kullanması iki tarafın karışmamasını sağlar (eskiden <code>master</code> idi).</p>
+  <p class="r"><code>git config --global init.defaultBranch main</code><span>Yeni repoların ilk dalı <code>main</code> olur.</span></p>
+
+  <h3>4. Satır sonu ayarını yap</h3>
+  <p>Windows ile Mac ve Linux satır sonlarını farklı karakterle yazar. Ayar yapılmazsa aynı dosya her bilgisayarda "değişmiş" görünebilir. Kendi sistemine uyan satırı çalıştır.</p>
+  <p class="r"><code>git config --global core.autocrlf true</code><span>Windows'ta: satır sonlarını kendiliğinden çevirir.</span></p>
+  <p class="r"><code>git config --global core.autocrlf input</code><span>Mac ve Linux'ta.</span></p>
+
+  <h3>5. İsteğe bağlı: editörü seç</h3>
+  <p>Git bazen commit mesajı yazdırmak için bir editör açar. VS Code kullanıyorsan onu seçebilirsin.</p>
+  <p class="r"><code>git config --global core.editor "code --wait"</code><span>Git'in açacağı editör VS Code olur.</span></p>
+  <p>Ayarları kontrol etmek istersen:</p>
   <p class="r"><code>git config --list</code><span>Bütün ayarları gösterir.</span></p>
 </section>
 
 <section id="kavramlar">
   <h2>Temel kavramlar</h2>
-  <p class="lead">Bir değişiklik dört yerden geçer.</p>
+  <p class="lead">Git'te bir değişiklik kaydedilene ve GitHub'a ulaşana kadar dört yerden geçer. Aşağıdaki kelimeler sayfanın her yerinde kullanılıyor.</p>
   <dl class="terms">
     <div><dt>Çalışma klasörü</dt><dd>Dosyaları düzenlediğin yer. Değişiklikler henüz kayıtlı değil.</dd></div>
     <div><dt>Hazırlık alanı (staging)</dt><dd>Bir sonraki commit'e girecek değişikliklerin listesi. <code>git add</code> ile eklenir.</dd></div>
@@ -127,61 +152,113 @@
 
 <section id="repo">
   <h2>Repo başlatma</h2>
-  <p class="lead">Ya sıfırdan başlarsın ya da var olanı indirirsin.</p>
+  <p class="lead">Repo (depo), Git'in takip ettiği proje klasörüdür. Bir projeye iki yoldan başlanır: ya kendi klasörünü sıfırdan repo yaparsın ya da GitHub'daki bir repoyu bilgisayarına indirirsin (clone). Bu komutlar sırayla değil, durumuna göre kullanılır.</p>
+  <h3>Sıfırdan başlamak</h3>
+  <p>Proje klasörünün içindeyken çalıştır. Klasördeki dosyalara dokunmaz, sadece Git'in kayıt tutmaya başlamasını sağlar.</p>
   <p class="r"><code>git init</code><span>Bulunduğun klasörü Git reposu yapar.</span></p>
+  <h3>Var olan bir repoyu indirmek</h3>
+  <p>Adres GitHub'da repo sayfasındaki yeşil <b>Code</b> düğmesindedir.</p>
   <p class="r"><code>git clone https://github.com/kullanici/proje.git</code><span>Uzak repoyu indirir, <code>proje</code> adında klasör açar.</span></p>
-  <p class="r"><code>git clone git@github.com:kullanici/proje.git</code><span>Aynısı, SSH anahtarıyla (bkz. GitHub bölümü).</span></p>
+  <p class="r"><code>git clone git@github.com:kullanici/proje.git</code><span>Aynısı, SSH anahtarıyla (bkz. <a href="#github">GitHub bölümü</a>).</span></p>
   <p class="r"><code>git clone https://github.com/kullanici/proje.git yeni-ad</code><span>Farklı bir klasör adıyla indirir.</span></p>
   <p class="r"><code>git clone --depth 1 https://github.com/kullanici/proje.git</code><span>Sadece son hali indirir, geçmişi almaz. Hızlıdır.</span></p>
 </section>
 
 <section id="gunluk">
   <h2>Günlük iş akışı</h2>
-  <p class="lead">Değiştir, bak, seç, kaydet. Gün boyu bu döngü döner.</p>
-  <p class="r"><code>git status</code><span>Ne değişti, ne hazırlıkta? En sık yazılan komut.</span></p>
+  <p class="lead">Git ile çalışırken gün boyu aynı döngü döner: dosyaları değiştirirsin, neyin değiştiğine bakarsın, kaydetmek istediklerini seçersin ve bir mesajla kaydedersin. Her kayıt (commit) projenin o anki halinin fotoğrafıdır ve istediğin zaman ona dönebilirsin.</p>
+  <p class="note">Bir değişikliği kaydetmek için aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Ne değiştiğine bak</h3>
+  <p>Değişen ve yeni eklenen dosyaları listeler. En sık yazılan Git komutudur, emin olmadığın her an çalıştırabilirsin.</p>
+  <p class="r"><code>git status</code><span>Ne değişti, ne hazırlıkta?</span></p>
+
+  <h3>2. Değişiklikleri satır satır incele</h3>
+  <p>Kaydetmeden önce gerçekten ne değiştiğini görmek, yanlışlıkla bırakılmış bir denemeyi ya da şifreyi kaydetmeni önler.</p>
   <p class="r"><code>git diff</code><span>Henüz hazırlığa eklenmemiş değişiklikleri satır satır gösterir.</span></p>
-  <p class="r"><code>git diff --staged</code><span>Hazırlıktaki, yani commit'e girecek değişiklikleri gösterir.</span></p>
-  <p class="r"><code>git add dosya.txt</code><span>Bir dosyayı hazırlığa ekler.</span></p>
+
+  <h3>3. Kaydedilecekleri seç</h3>
+  <p>Seçilen değişiklikler hazırlık alanına (staging) girer. Bir dosyayı ya da hepsini seçebilirsin.</p>
   <p class="r"><code>git add .</code><span>Bu klasördeki bütün değişiklikleri hazırlığa ekler.</span></p>
-  <p class="r"><code>git add -p</code><span>Değişiklikleri parça parça sorarak ekler. Neyin gireceğini sen seçersin.</span></p>
+  <p class="r"><code>git add dosya.txt</code><span>Sadece bir dosyayı hazırlığa ekler.</span></p>
+
+  <h3>4. Mesajla kaydet</h3>
+  <p>Mesaj ne değiştiğini kısaca söylemeli. Bir ay sonra geçmişe baktığında hangi kaydın ne olduğunu mesajlardan anlarsın.</p>
   <p class="r"><code>git commit -m "Giriş formu eklendi"</code><span>Hazırlıktakileri mesajla kaydeder.</span></p>
+
+  <h3>5. Geçmişe bak</h3>
+  <p class="r"><code>git log --oneline</code><span>Commit geçmişini, her biri tek satır olarak gösterir.</span></p>
+
+  <h3>Diğer sık kullanılanlar</h3>
+  <p>Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır.</p>
+  <p class="r"><code>git diff --staged</code><span>Hazırlıktaki, yani commit'e girecek değişiklikleri gösterir.</span></p>
+  <p class="r"><code>git add -p</code><span>Değişiklikleri parça parça sorarak ekler. Neyin gireceğini sen seçersin.</span></p>
   <p class="r"><code>git commit -am "Yazım hatası düzeltildi"</code><span>Takip edilen dosyalardaki değişiklikleri ekleyip tek seferde kaydeder. Yeni dosyaları almaz.</span></p>
-  <p class="r"><code>git log --oneline</code><span>Commit geçmişi, her biri tek satır.</span></p>
   <p class="r"><code>git log --oneline --graph --all</code><span>Bütün dalları ağaç şeklinde gösterir.</span></p>
-  <p class="r"><code>git show a1b2c3d</code><span>Bir commit'te neyin değiştiğini gösterir. Hash'i <code>git log</code>'dan al.</span></p>
+  <p class="r"><code>git show a1b2c3d</code><span>Bir commit'te neyin değiştiğini gösterir. Hash'i (commit'in kimlik kodu) <code>git log</code>'dan al.</span></p>
   <p class="r"><code>git rm dosya.txt</code><span>Dosyayı siler ve bu silmeyi hazırlığa ekler.</span></p>
   <p class="r"><code>git mv eski.txt yeni.txt</code><span>Dosyanın adını değiştirir ve hazırlığa ekler.</span></p>
 </section>
 
 <section id="dallar">
   <h2>Dallar</h2>
-  <p class="lead">Yeni bir iş için dal aç, bitince ana dala birleştir.</p>
+  <p class="lead">Dal (branch), projenin ayrı bir çalışma kolu demektir. Yeni bir özellik ya da düzeltme için dal açarsın. O dalda istediğin kadar deneme yaparsın, ana dal (<code>main</code>) bozulmaz. İş bitince dalı ana dala birleştirirsin.</p>
+  <p class="note">Yeni bir iş için aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Yeni dal aç</h3>
+  <p class="r"><code>git switch -c yeni-ozellik</code><span>Yeni dal açar ve ona geçer.</span></p>
+
+  <h3>2. Dalda çalış ve kaydet</h3>
+  <p>Dosyaları değiştir ve <a href="#gunluk">günlük iş akışındaki</a> gibi <code>git add</code> ve <code>git commit</code> ile kaydet. Bu kayıtlar sadece bu dalda durur.</p>
+
+  <h3>3. Ana dala geç</h3>
+  <p>Birleştirme, üzerinde durduğun dala yapılır. Bu yüzden önce değişikliklerin gireceği dala, yani <code>main</code>'e geçersin.</p>
+  <p class="r"><code>git switch main</code><span>Ana dala geçer.</span></p>
+
+  <h3>4. Dalı birleştir</h3>
+  <p class="r"><code>git merge yeni-ozellik</code><span>O dalın commit'lerini ana dala birleştirir.</span></p>
+  <p>Aynı satır iki dalda farklı değiştiyse Git çakışma (conflict) bildirir. Ne yapılacağı <a href="#hatalar">sık hatalar bölümünde</a>.</p>
+
+  <h3>5. Dalı sil</h3>
+  <p>Birleştirilen dalın işi bitmiştir, commit'leri artık ana dalda durur.</p>
+  <p class="r"><code>git branch -d yeni-ozellik</code><span>Birleştirilmiş dalı siler.</span></p>
+
+  <h3>Diğer dal komutları</h3>
+  <p>Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır.</p>
   <p class="r"><code>git branch</code><span>Yerel dalları listeler. Üzerinde olduğun dalın yanında <code>*</code> var.</span></p>
   <p class="r"><code>git branch -a</code><span>Uzak dallar dahil hepsini listeler.</span></p>
-  <p class="r"><code>git switch -c yeni-ozellik</code><span>Yeni dal açar ve ona geçer.</span></p>
-  <p class="r"><code>git switch main</code><span>Var olan bir dala geçer.</span></p>
   <p class="r"><code>git switch -</code><span>Bir önceki dala geri döner.</span></p>
-  <p class="r"><code>git merge yeni-ozellik</code><span>O dalı, üzerinde durduğun dala birleştirir. Önce <code>git switch main</code> yap.</span></p>
   <p class="r"><code>git merge --abort</code><span>Çakışmalı bir birleştirmeyi iptal eder, eski hale döner.</span></p>
   <p class="r"><code>git rebase main</code><span>Dalındaki commit'leri main'in en ucuna taşır, geçmiş düz kalır. Başkasıyla paylaşılan dalda yapma.</span></p>
-  <p class="r"><code>git branch -d yeni-ozellik</code><span>Birleştirilmiş dalı siler.</span></p>
-  <p class="r"><code>git branch -D yeni-ozellik</code><span>Birleştirilmemiş olsa bile siler. İçindeki commit'ler kaybolabilir.</span></p>
   <p class="r"><code>git branch -m yeni-ad</code><span>Üzerinde durduğun dalın adını değiştirir.</span></p>
+  <p class="r"><code>git branch -D yeni-ozellik</code><span>Birleştirilmemiş olsa bile siler. İçindeki commit'ler kaybolabilir.</span></p>
   <div class="note warn"><p><code>git branch -D</code> birleştirilmemiş dalı siler, o daldaki commit'ler başka bir dalda yoksa sadece <code>git reflog</code> ile bulunabilir.</p></div>
   <div class="note"><p>Eski yazım <code>git checkout dal</code> ve <code>git checkout -b dal</code> hâlâ çalışır. <code>switch</code> sadece dal değiştirmek için yapılmış, daha anlaşılır.</p></div>
 </section>
 
 <section id="uzak">
   <h2>Uzak repo</h2>
-  <p class="lead">GitHub'a gönder, GitHub'dan al.</p>
-  <p class="r"><code>git remote -v</code><span>Bağlı uzak repoları ve adreslerini gösterir.</span></p>
+  <p class="lead">Uzak repo, projenin GitHub gibi bir sunucudaki kopyasıdır. Kodunu oraya gönderirsen (push) yedeklenmiş olur, başka bilgisayarda indirebilir ve başkalarıyla paylaşabilirsin. Uzaktaki yenilikleri de kendi bilgisayarına alırsın (pull).</p>
+
+  <h3>Projeyi ilk kez GitHub'a göndermek</h3>
+  <p class="note">Aşağıdaki adımları sırayla uygula. Önce <a href="#github">SSH anahtarının</a> kurulu olması gerekir.</p>
+  <h3>1. GitHub'da boş bir repo aç</h3>
+  <p>GitHub'da sağ üstteki <b>+</b> düğmesinden <b>New repository</b> seç, bir ad ver ve <b>Create repository</b>'ye bas. README ya da .gitignore ekleme seçeneklerini boş bırak. Eklenirse GitHub'daki repo boş olmaz ve ilk gönderim <code>rejected</code> hatasıyla reddedilir.</p>
+  <h3>2. Yerel repoyu GitHub'a bağla</h3>
+  <p>Adresi GitHub'ın açtığı sayfadan kopyala. <code>origin</code>, uzak repoya verilen kısa addır.</p>
   <p class="r"><code>git remote add origin git@github.com:kullanici/proje.git</code><span>Yerel repoyu GitHub'daki repoya bağlar.</span></p>
-  <p class="r"><code>git remote set-url origin git@github.com:kullanici/yeni.git</code><span>Uzak reponun adresini değiştirir.</span></p>
-  <p class="r"><code>git push -u origin main</code><span>İlk gönderim. <code>-u</code> bağlantıyı hatırlatır, sonrasında sadece <code>git push</code> yeter.</span></p>
+  <h3>3. İlk gönderimi yap</h3>
+  <p><code>-u</code> yerel dal ile uzak dalı birbirine bağlar. Bundan sonra sadece <code>git push</code> yazman yeter.</p>
+  <p class="r"><code>git push -u origin main</code><span>Ana dalı GitHub'a gönderir.</span></p>
+
+  <h3>Sık kullanılanlar</h3>
+  <p>Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır. Günlük çalışmada en sık <code>git pull</code> (başlarken) ve <code>git push</code> (commit'ten sonra) yazılır.</p>
   <p class="r"><code>git push</code><span>Yeni commit'leri gönderir.</span></p>
   <p class="r"><code>git pull</code><span>Uzaktaki yenilikleri indirir ve dalına birleştirir.</span></p>
   <p class="r"><code>git pull --rebase</code><span>Yenilikleri indirir, senin commit'lerini onların üstüne dizer. Gereksiz birleştirme commit'i oluşmaz.</span></p>
   <p class="r"><code>git fetch</code><span>Sadece indirir, birleştirmez. Önce ne geldiğine bakmak için.</span></p>
+  <p class="r"><code>git remote -v</code><span>Bağlı uzak repoları ve adreslerini gösterir.</span></p>
+  <p class="r"><code>git remote set-url origin git@github.com:kullanici/yeni.git</code><span>Uzak reponun adresini değiştirir.</span></p>
   <p class="r"><code>git push origin yeni-ozellik</code><span>Yeni bir dalı GitHub'a gönderir.</span></p>
   <p class="r"><code>git push origin --delete yeni-ozellik</code><span>GitHub'daki bir dalı siler.</span></p>
   <div class="note warn"><p><code>git push --force</code> uzaktaki geçmişin üzerine yazar, başkalarının commit'leri kaybolabilir. Gerekiyorsa daha güvenli olan <code>git push --force-with-lease</code> kullan. <code>git push origin --delete</code> de GitHub'daki dalı herkes için siler.</p></div>
@@ -189,7 +266,7 @@
 
 <section id="geri-al">
   <h2>Geri alma</h2>
-  <p class="lead">Durumuna uyan satırı seç. Kırmızı uyarılı olanlar geri getirilemeyebilir.</p>
+  <p class="lead">Git'in en büyük faydası yanlış bir şeyi geri alabilmektir. Ama her durum için ayrı bir komut vardır. Bu komutlar sırayla değil, durumuna göre kullanılır: önce durumuna uyan satırı bul, açıklamasını oku, sonra çalıştır. Uyarı kutusundaki komutlar kaydedilmemiş işi geri getirilemez şekilde siler.</p>
   <p class="r"><code>git restore dosya.txt</code><span>Dosyadaki hazırlığa eklenmemiş değişiklikleri siler. Dosya hazırlığa eklenmişse o haline, değilse son commit'teki haline döner.</span></p>
   <p class="r"><code>git restore --staged dosya.txt</code><span>Dosyayı hazırlıktan çıkarır. Değişikliklere dokunmaz.</span></p>
   <p class="r"><code>git commit --amend -m "Yeni mesaj"</code><span>Son commit'in mesajını düzeltir. Unuttuğun dosyayı önce <code>git add</code> ile eklersen o da girer.</span></p>
@@ -205,7 +282,7 @@
 
 <section id="stash">
   <h2>Stash ve etiketler</h2>
-  <p class="lead">Yarım işi kenara koy, sürümlere ad ver.</p>
+  <p class="lead">Stash, yarım kalmış bir işi commit'lemeden kenara koymanı sağlar. Örneğin bir özellik üzerinde çalışırken acil bir hatayı düzeltmen gerekirse yarım işi kenara koyar, hatayı düzeltir, sonra yarım işi geri getirirsin. Etiket (tag) ise bir commit'e "v1.0.0" gibi kalıcı bir ad verir, sürümleri işaretlemek için kullanılır. Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır.</p>
   <p class="r"><code>git stash</code><span>Kaydedilmemiş değişiklikleri kenara koyar, çalışma klasörünü temizler.</span></p>
   <p class="r"><code>git stash -u</code><span>Yeni (takip edilmeyen) dosyaları da kenara koyar.</span></p>
   <p class="r"><code>git stash list</code><span>Kenardakileri listeler.</span></p>
@@ -220,7 +297,7 @@
 
 <section id="gitignore">
   <h2>.gitignore</h2>
-  <p class="lead">Repoya girmesini istemediğin dosyaları projenin kökündeki <code>.gitignore</code> dosyasına yaz.</p>
+  <p class="lead">Bazı dosyalar repoya girmemelidir: indirilen paketler (<code>node_modules</code>) çok büyüktür, <code>.env</code> gibi dosyalar şifre içerir. Git'in görmezden gelmesini istediğin dosyaları projenin kökündeki <code>.gitignore</code> dosyasına yaz. Bu dosyayı ilk commit'ten önce oluşturmak en iyisidir.</p>
   <div class="blk"><div class="bh"><span>.gitignore</span></div><pre><code><span class="c"># bağımlılıklar ve derleme çıktıları</span>
 node_modules/
 dist/
@@ -231,30 +308,52 @@ dist/
 Thumbs.db
 .vscode/
 *.log</code></pre></div>
-  <p class="r"><code>git rm --cached .env</code><span>Yanlışlıkla commit'lenmiş dosyayı takipten çıkarır, diskten silmez. Sonra <code>.gitignore</code>'a ekle.</span></p>
+  <p>Bir dosyayı yanlışlıkla commit'lediysen <code>.gitignore</code>'a eklemek yetmez, çünkü Git onu zaten takip ediyordur. Önce takipten çıkar:</p>
+  <p class="r"><code>git rm --cached .env</code><span>Dosyayı takipten çıkarır, diskten silmez. Sonra <code>.gitignore</code>'a ekle ve commit'le.</span></p>
   <div class="note warn"><p>Şifre ya da anahtar içeren bir dosya bir kez push edildiyse geçmişte kalır. Takipten çıkarmak yetmez, o şifreyi değiştir.</p></div>
 </section>
 
 <section id="github">
   <h2>GitHub</h2>
-  <p class="lead">SSH anahtarı bir kez kurulur, sonra şifre sormadan push edersin.</p>
-  <h3>SSH anahtarı</h3>
-  <p class="r"><code>ssh-keygen -t ecdsa -b 384 -C "ad@ornek.com"</code><span>Yeni anahtar üretir. Sorulara Enter ile geçebilirsin.</span></p>
+  <p class="lead">GitHub, Git repolarını internette saklayan ve paylaşmayı sağlayan bir sitedir. Bilgisayarından GitHub'a her gönderimde şifre yazmamak için bir SSH anahtarı kurulur. Anahtar iki dosyadan oluşur: bilgisayarında kalan özel anahtar ve GitHub'a verilen açık anahtar (<code>.pub</code>). Bu kurulum bir bilgisayarda bir kez yapılır.</p>
+
+  <h3>SSH anahtarı kurmak</h3>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Anahtar üret</h3>
+  <p>Dosya yerini ve şifreyi (passphrase) sorar. Enter ile varsayılanı kabul edebilirsin. Şifre verirsen anahtar dosyası çalınsa bile kullanılamaz.</p>
+  <p class="r"><code>ssh-keygen -t ecdsa -b 384 -C "ad@ornek.com"</code><span>Yeni anahtar çifti üretir.</span></p>
+  <h3>2. Açık anahtarı kopyala</h3>
+  <p>Kendi sistemine uyan satırı çalıştır.</p>
   <p class="r"><code>Get-Content ~/.ssh/id_ecdsa.pub | Set-Clipboard</code><span>Windows PowerShell: açık anahtarı panoya kopyalar.</span></p>
   <p class="r"><code>pbcopy &lt; ~/.ssh/id_ecdsa.pub</code><span>Mac: aynısı. Linux'ta <code>cat ~/.ssh/id_ecdsa.pub</code> yazıp çıktıyı kopyala.</span></p>
-  <p>Sonra GitHub'da <b>Settings → SSH and GPG keys → New SSH key</b> ekranına yapıştır.</p>
-  <p class="r"><code>ssh -T git@github.com</code><span>Bağlantıyı dener. "Hi kullanici!" yazıyorsa tamamdır.</span></p>
+  <h3>3. Anahtarı GitHub'a ekle</h3>
+  <p>GitHub'da <b>Settings → SSH and GPG keys → New SSH key</b> ekranına git. Title kutusuna anahtarı tanıyacağın bir ad yaz (örnek: <code>laptop</code>) ve kopyaladığın satırı Key kutusuna yapıştırıp kaydet.</p>
+  <h3>4. Bağlantıyı dene</h3>
+  <p>İlk bağlantıda GitHub'ın parmak izine güvenip güvenmediğini sorar, <code>yes</code> yaz.</p>
+  <p class="r"><code>ssh -T git@github.com</code><span>"Hi kullanici!" yazıyorsa tamamdır.</span></p>
+  <div class="note warn"><p>Özel anahtar dosyasını (<code>~/.ssh/id_ecdsa</code>, sonunda <code>.pub</code> olmayan) kimseyle paylaşma. GitHub'a sadece <code>.pub</code> dosyası eklenir.</p></div>
+
   <h3>Pull request akışı</h3>
-  <p>Bir değişikliği ana dala gözden geçirerek almak için: dal aç, commit'le, dalı gönder, GitHub'da pull request aç, birleştir.</p>
+  <p>Pull request, bir daldaki değişikliklerin ana dala alınmadan önce gözden geçirilmesini sağlar. Ekipte çalışıyorsan değişiklikler ana dala doğrudan değil, bu yolla girer.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Dal aç, kaydet ve gönder</h3>
+  <p>Kutudaki dört komut yeni bir dal açar, değişiklikleri kaydeder ve dalı GitHub'a gönderir.</p>
   <div class="blk"><div class="bh"><span>PowerShell / bash</span></div><pre><code>git switch -c duzeltme
 git add .
 git commit -m "Menüdeki link düzeltildi"
 git push -u origin duzeltme</code></pre></div>
-  <p>GitHub sayfada "Compare &amp; pull request" düğmesi çıkar. Birleştirdikten sonra yerelde:</p>
+  <h3>2. GitHub'da pull request aç</h3>
+  <p>Repo sayfasında "Compare &amp; pull request" düğmesi çıkar. Ona bas, ne değiştiğini birkaç cümleyle yaz ve <b>Create pull request</b>'e bas.</p>
+  <h3>3. Gözden geçir ve birleştir</h3>
+  <p>Ekip arkadaşın değişikliğe bakar. Her şey yolundaysa <b>Merge pull request</b> ile birleştirilir.</p>
+  <h3>4. Yerelde temizle</h3>
+  <p>Ana dala geçip birleştirilen değişiklikleri indir ve artık gereksiz olan dalı sil.</p>
   <div class="blk"><div class="bh"><span>PowerShell / bash</span></div><pre><code>git switch main
 git pull
 git branch -d duzeltme</code></pre></div>
+
   <h3>GitHub CLI (gh)</h3>
+  <p>gh, GitHub'daki işleri tarayıcıya gitmeden terminalden yapmanı sağlayan ayrı bir programdır. Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır. İlk kullanımda <code>gh auth login</code> ile giriş yap.</p>
   <p class="r"><code>gh auth login</code><span>Terminalden GitHub hesabına giriş yapar.</span></p>
   <p class="r"><code>gh repo clone kullanici/proje</code><span>Repoyu indirir.</span></p>
   <p class="r"><code>gh repo create proje --private --source=. --push</code><span>Bulunduğun klasörden GitHub'da yeni repo açar ve gönderir.</span></p>
@@ -267,11 +366,11 @@ git branch -d duzeltme</code></pre></div>
   <h2>Sık hatalar</h2>
   <p class="lead">Hata mesajının bir kısmını arama kutusuna yapıştırabilirsin.</p>
   <div class="it"><h3>rejected (fetch first) / non-fast-forward</h3><p>GitHub'da senin bilgisayarında olmayan commit'ler var. Önce <code>git pull --rebase</code>, sonra <code>git push</code>.</p></div>
-  <div class="it"><h3>Permission denied (publickey)</h3><p>SSH anahtarı GitHub'a eklenmemiş ya da yanlış anahtar kullanılıyor. GitHub bölümündeki adımları yap, <code>ssh -T git@github.com</code> ile dene.</p></div>
+  <div class="it"><h3>Permission denied (publickey)</h3><p>SSH anahtarı GitHub'a eklenmemiş ya da yanlış anahtar kullanılıyor. <a href="#github">GitHub bölümündeki</a> adımları yap, <code>ssh -T git@github.com</code> ile dene.</p></div>
   <div class="it"><h3>CONFLICT (content): Merge conflict in …</h3><p>Aynı satır iki yerde değişmiş. Dosyadaki <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> ile <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> arasını düzelt, <code>git add dosya</code>, sonra <code>git commit</code>. Vazgeçmek için <code>git merge --abort</code>.</p></div>
   <div class="it"><h3>You are in 'detached HEAD' state</h3><p>Bir dalda değil, eski bir commit'tesin. Burada iş yapacaksan <code>git switch -c yeni-dal</code>, değilse <code>git switch main</code>.</p></div>
   <div class="it"><h3>src refspec main does not match any</h3><p>Ya hiç commit yok ya da dalın adı farklı (örneğin <code>master</code>). <code>git branch</code> ile adına bak.</p></div>
-  <div class="it"><h3>Please tell me who you are</h3><p>Ad ve e-posta ayarlanmamış. İlk ayarlar bölümündeki iki <code>git config</code> komutunu yaz.</p></div>
+  <div class="it"><h3>Please tell me who you are</h3><p>Ad ve e-posta ayarlanmamış. <a href="#ayarlar">İlk ayarlar bölümündeki</a> iki <code>git config</code> komutunu yaz.</p></div>
   <div class="it"><h3>Your local changes would be overwritten</h3><p>Kaydedilmemiş değişikliklerin var. Ya commit'le ya da <code>git stash</code>, sonra işlemi tekrarla ve <code>git stash pop</code>.</p></div>
   <div class="it"><h3>LF will be replaced by CRLF</h3><p>Windows'ta satır sonu uyarısı, zararsızdır.</p></div>
 </section>
