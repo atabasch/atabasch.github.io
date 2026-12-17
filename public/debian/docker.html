@@ -66,7 +66,7 @@
 
 <section id="kavramlar">
   <h2>Temel kavramlar</h2>
-  <p class="lead">Sayfadaki komutlar bu altı kelimeyi kullanır.</p>
+  <p class="lead">Sayfadaki komutlar şu kelimeleri kullanır.</p>
   <dl class="terms">
     <div><dt>Docker Engine</dt><dd>Arka planda çalışan Docker servisi ve <code>docker</code> komutu. Container'ları başlatan, durduran ve izleyen parça budur.</dd></div>
     <div><dt>Image</dt><dd>Uygulamanın donmuş paketi: kodu, kütüphaneleri ve ayarları içerir. Docker Hub (Docker'ın herkese açık image deposu) gibi bir yerden indirilir.</dd></div>
@@ -79,21 +79,38 @@
 
 <section id="yol">
   <h2>Hangi kurulum?</h2>
-  <p class="lead">Debian'ın kendi deposunda <code>docker.io</code> adlı bir paket var ama daha eskidir: Debian 13'te 26, Debian 12'de 20 sürümü. Docker'ın deposunda 29 sürümü var. Docker'ın belgesi kendi deposunu anlatır, bu sayfa da onu izler. Docker, Debian 13 ve Debian 12'yi destekliyor; 64 bit Intel/AMD (amd64) ve ARM (arm64) sunucularda çalışır.</p>
-  <p>İkisi aynı anda kurulursa birbiriyle çakışır. Önce Debian'ın paketlerini kaldır:</p>
+  <p class="lead">Debian'ın kendi deposunda <code>docker.io</code> adlı bir Docker paketi var ama eskidir: Debian 13'te 26, Debian 12'de 20 sürümü kurulur. Docker'ın kendi deposunda ise 29 sürümü var. Docker'ın resmi belgesi kendi deposunu anlatır, bu sayfa da onu izler. Docker, Debian 13 ve 12'yi destekler ve 64 bit Intel/AMD (amd64) ile ARM (arm64) sunucularda çalışır.</p>
+  <p>Terminal, <code>sudo</code>, paket ve depo ne demek bilmiyorsan önce <a href="./#debian-nedir">Debian giriş sayfasına</a> bak.</p>
+  <p class="note">Bu sayfadaki bölümleri yukarıdan aşağı sırayla uygula: önce eski paketleri kaldır, sonra depoyu ekle, sonra Docker'ı kur.</p>
+
+  <h3>1. Debian'ın Docker paketlerini kaldır</h3>
+  <p>Debian'ın paketleri ile Docker'ın paketleri aynı anda kurulursa birbiriyle çakışır. Daha önce hiç Docker kurmadıysan da bu komutu çalıştırmak zararsızdır.</p>
   <p class="r"><code>sudo apt remove $(dpkg --get-selections docker.io docker-compose docker-doc docker-buildx podman-docker containerd runc | cut -f1)</code><span>Debian'ın Docker'la ilgili paketleri kuruluysa kaldırır. Hiçbiri kurulu değilse <code>no packages found</code> uyarısı çıkar, sorun yoktur.</span></p>
-  <p>Kaldırma, daha önce oluşturulmuş image, container ve volume'leri (<code>/var/lib/docker</code>) silmez.</p>
+  <p>Bu komut daha önce oluşturulmuş image, container ve volume'leri (<code>/var/lib/docker</code>) silmez, verilerin yerinde kalır.</p>
 </section>
 
 <section id="depo">
   <h2>Docker deposunu eklemek</h2>
-  <p class="lead">Bu adımlar bir kez yapılır. Komutlar Debian 13 ve 12'de aynıdır, sürüm adını (<code>trixie</code> ya da <code>bookworm</code>) sistemden kendisi okur.</p>
-  <p class="r"><code>sudo apt update</code><span>Paket listesini yeniler.</span></p>
-  <p class="r"><code>sudo apt install ca-certificates curl</code><span>HTTPS ile indirmek için gereken iki aracı kurar.</span></p>
-  <p class="r"><code>sudo install -m 0755 -d /etc/apt/keyrings</code><span>Depo anahtarlarının duracağı klasörü oluşturur.</span></p>
-  <p class="r"><code>sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc</code><span>Docker'ın imza anahtarını indirir. apt, paketlerin gerçekten Docker'dan geldiğini bununla kontrol eder.</span></p>
+  <p class="lead">Depo, paketlerin durduğu sunucudur. Docker'ı Docker'ın kendi deposundan kurmak için önce bu depoyu sisteme tanıtırsın. Bu adımlar bir kez yapılır. Komutlar Debian 13 ve 12'de aynıdır, sürüm adını (<code>trixie</code> ya da <code>bookworm</code>) sistemden kendisi okur.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Paket listesini yenile</h3>
+  <p class="r"><code>sudo apt update</code><span>Paket listesini Debian'ın sunucularından yeniden indirir (<a href="./#paket-listesi">neden?</a>).</span></p>
+
+  <h3>2. Gereken iki aracı kur</h3>
+  <p><code>curl</code> anahtarı indirir, <code>ca-certificates</code> indirme yapılan HTTPS sitesine güvenilip güvenilmeyeceğini bilmeyi sağlar.</p>
+  <p class="r"><code>sudo apt install ca-certificates curl</code><span>İki aracı kurar, zaten kuruluysa bir şey değiştirmez.</span></p>
+
+  <h3>3. Anahtar klasörünü oluştur</h3>
+  <p class="r"><code>sudo install -m 0755 -d /etc/apt/keyrings</code><span>Depo anahtarlarının duracağı klasörü oluşturur. Klasör varsa bir şey değiştirmez.</span></p>
+
+  <h3>4. Docker'ın imza anahtarını indir</h3>
+  <p>apt, her kurulumda paketlerin gerçekten Docker'dan geldiğini ve yolda değiştirilmediğini bu anahtarla kontrol eder.</p>
+  <p class="r"><code>sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc</code><span>Anahtarı indirir.</span></p>
   <p class="r"><code>sudo chmod a+r /etc/apt/keyrings/docker.asc</code><span>Anahtar dosyasını apt'nin okuyabileceği hale getirir.</span></p>
-  <p>Sonra depo adresini yazan dosyayı oluştur. Kutunun tamamını kopyalayıp terminale yapıştır:</p>
+
+  <h3>5. Depo dosyasını oluştur</h3>
+  <p>Bu dosya apt'ye Docker'ın deposunun adresini ve hangi anahtarla doğrulanacağını söyler. Kutunun tamamını kopyalayıp terminale yapıştır ve Enter'a bas.</p>
   <div class="blk"><div class="bh"><span>bash: /etc/apt/sources.list.d/docker.sources</span></div><pre><code>sudo tee /etc/apt/sources.list.d/docker.sources &lt;&lt;EOF
 Types: deb
 URIs: https://download.docker.com/linux/debian
@@ -102,48 +119,68 @@ Components: stable
 Architectures: $(dpkg --print-architecture)
 Signed-By: /etc/apt/keyrings/docker.asc
 EOF</code></pre></div>
-  <p class="r"><code>sudo apt update</code><span>Paket listesini yeni depoyla yeniler. Çıktıda <code>download.docker.com</code> satırı görünmeli.</span></p>
+
+  <h3>6. Paket listesini yeni depoyla yenile</h3>
+  <p>Depo eklendi ama sunucu yeni depoda neler olduğunu henüz bilmiyor. Bu adım atlanırsa Docker paketleri bulunamaz.</p>
+  <p class="r"><code>sudo apt update</code><span>Paket listesini yeniler. Çıktıda <code>download.docker.com</code> satırı görünmeli.</span></p>
 </section>
 
 <section id="kurulum">
   <h2>Kurulum</h2>
-  <p class="lead">Tek komut Docker Engine'i, <code>docker</code> komutunu ve Compose ile Buildx (image oluşturma aracı) eklentilerini kurar.</p>
+  <p class="lead">Depo hazır olduktan sonra Docker tek komutla kurulur. Bu komut Docker Engine'i (container'ları çalıştıran asıl program), <code>docker</code> komutunu ve Compose ile Buildx (image oluşturma aracı) eklentilerini birlikte kurar.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Docker'ı kur</h3>
   <p class="r"><code>sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin</code><span>Docker'ı kurar. Servis kurulumdan sonra kendiliğinden başlar.</span></p>
+
+  <h3>2. Deneme container'ı çalıştır</h3>
+  <p>Docker'ın gerçekten çalıştığını görmenin en kısa yolu küçük bir deneme image'ını indirip çalıştırmaktır.</p>
   <p class="r"><code>sudo docker run hello-world</code><span>Deneme image'ını indirip çalıştırır. Çıktıda <code>Hello from Docker!</code> yazıyorsa kurulum tamam.</span></p>
+
+  <h3>3. Sürümleri kontrol et</h3>
   <p class="r"><code>docker --version</code><span>Kurulu Docker sürümünü yazar.</span></p>
-  <p class="r"><code>docker compose version</code><span>Compose eklentisinin sürümünü yazar. Eski <code>docker-compose</code> (tireli) komutu yerine bu kullanılır.</span></p>
-  <p>Docker'ın sonraki sürümleri <code>sudo apt update</code> ve <code>sudo apt upgrade</code> ile gelir.</p>
+  <p class="r"><code>docker compose version</code><span>Compose eklentisinin sürümünü yazar. Eski <code>docker-compose</code> (tireli) komutu yerine artık bu kullanılır.</span></p>
+  <p>Docker'ın sonraki sürümleri <code>sudo apt update</code> ve <code>sudo apt upgrade</code> ile gelir, ayrıca bir şey yapman gerekmez.</p>
 </section>
 
 <section id="sudosuz">
   <h2>sudo yazmadan kullanmak</h2>
-  <p class="lead">Normalde her <code>docker</code> komutu <code>sudo</code> ister. Kendi kullanıcını <code>docker</code> grubuna eklersen istemez.</p>
-  <p class="r"><code>sudo usermod -aG docker $USER</code><span>Şu anki kullanıcıyı <code>docker</code> grubuna ekler. Grup kurulumla oluşur.</span></p>
-  <p class="r"><code>newgrp docker</code><span>Grubu bu terminalde hemen geçerli yapar. Ya da oturumu kapatıp yeniden aç.</span></p>
-  <p class="r"><code>docker run hello-world</code><span>Bu sefer <code>sudo</code> olmadan çalışmalı.</span></p>
+  <p class="lead">Normalde her <code>docker</code> komutu <code>sudo</code> ister. Kendi kullanıcını <code>docker</code> grubuna eklersen istemez. Bu adım isteğe bağlıdır ama günlük kullanımı çok kolaylaştırır.</p>
   <div class="note warn"><p><code>docker</code> grubundaki kullanıcı, container üzerinden sunucunun bütün dosyalarına erişebilir; yetkisi root ile aynıdır. Bu gruba sadece sunucuyu yönetmesine güvendiğin kullanıcıları ekle.</p></div>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Kullanıcını docker grubuna ekle</h3>
+  <p class="r"><code>sudo usermod -aG docker $USER</code><span>Şu anki kullanıcıyı <code>docker</code> grubuna ekler. Grup Docker kurulurken oluşur.</span></p>
+
+  <h3>2. Grubu geçerli yap</h3>
+  <p>Grup değişikliği normalde yeni oturumda geçerli olur. Bu komut onu açık olan terminalde hemen geçerli yapar. İstersen bunun yerine sunucudan çıkıp yeniden bağlan.</p>
+  <p class="r"><code>newgrp docker</code><span>Grubu bu terminalde geçerli yapar.</span></p>
+
+  <h3>3. sudo'suz dene</h3>
+  <p class="r"><code>docker run hello-world</code><span>Bu sefer <code>sudo</code> olmadan çalışmalı.</span></p>
 </section>
 
 <section id="servis">
   <h2>Servis komutları</h2>
-  <p class="lead">Docker, systemd (Debian'da servisleri başlatan ve izleyen sistem) ile çalışır ve Debian'da açılışta kendiliğinden başlar.</p>
+  <p class="lead">Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır. Docker, systemd (Debian'da servisleri başlatan ve izleyen sistem) ile çalışır ve sunucu açılınca kendiliğinden başlar.</p>
   <p class="r"><code>sudo systemctl status docker</code><span>Servisin çalışıp çalışmadığını gösterir, çıkmak için <code>q</code>.</span></p>
   <p class="r"><code>sudo systemctl restart docker</code><span>Servisi yeniden başlatır. Ayar dosyası (<code>/etc/docker/daemon.json</code>) değişince gerekir.</span></p>
-  <p class="r"><code>sudo systemctl enable docker.service containerd.service</code><span>Açılışta başlamayı açar. Kapatılmışsa geri açmak için.</span></p>
+  <p class="r"><code>sudo systemctl enable docker.service containerd.service</code><span>Açılışta başlamayı açar. Daha önce kapatılmışsa geri açmak için.</span></p>
   <p class="r"><code>sudo journalctl -u docker -f</code><span>Docker servisinin kayıtlarını (log) canlı izler, çıkmak için Ctrl+C.</span></p>
 </section>
 
 <section id="guvenlik">
   <h2>Güvenlik duvarı</h2>
-  <p class="lead">Debian'da güvenlik duvarı varsayılan olarak kurulu gelmez. <code>ufw</code> (basit güvenlik duvarı aracı) kurduysan bunu bil.</p>
+  <p class="lead">Debian'da güvenlik duvarı varsayılan olarak kurulu gelmez. <code>ufw</code> (basit güvenlik duvarı aracı) kurduysan Docker'ın onunla nasıl davrandığını bilmen gerekir, çünkü sonuç çoğu kişinin beklediği gibi değildir.</p>
   <div class="note warn"><p>Docker, bir container portunu dışarı açtığında (<code>-p 8080:80</code> ya da Compose'daki <code>ports:</code>) <code>ufw</code> ve <code>firewalld</code> kurallarını atlar. <code>ufw</code>'de kapalı görünen port internetten açık olabilir.</p></div>
-  <p class="r"><code>docker run -d -p 127.0.0.1:8080:80 nginx</code><span>Portu sadece sunucunun kendisine açar. Önündeki Nginx ya da Apache dışarıya hizmet verir, container doğrudan internete açılmaz. docker grubunda değilsen başına <code>sudo</code> ekle.</span></p>
+  <p>Güvenli yol, container'ın portunu sadece sunucunun kendisine açmak ve dışarıya bir web sunucusu üzerinden hizmet vermektir. Bunun için port numarasının başına <code>127.0.0.1:</code> yazılır:</p>
+  <p class="r"><code>docker run -d -p 127.0.0.1:8080:80 nginx</code><span>Portu sadece sunucunun kendisine açar, container doğrudan internete açılmaz. docker grubunda değilsen başına <code>sudo</code> ekle.</span></p>
   <p>Compose'da aynısı: <code>ports: ["127.0.0.1:8080:80"]</code>. Web sunucusunu container'ın önüne koymak için: <a href="nginx.html#proxy">Nginx ters vekil</a>, <a href="apache.html#proxy">Apache ters vekil</a>.</p>
 </section>
 
 <section id="kullanim">
   <h2>Sonraki adım</h2>
-  <p class="lead">Image indirme, container çalıştırma, Dockerfile, Compose ve temizlik komutları ayrı sayfada.</p>
+  <p class="lead">Docker kuruldu. Image indirme, container çalıştırma, Dockerfile yazma, Compose ve temizlik komutları ayrı sayfada anlatılıyor.</p>
   <ul class="links">
     <li><a href="../docker.html#kavramlar">Docker: temel kavramlar</a></li>
     <li><a href="../docker.html#calistir">Docker: container çalıştırma</a></li>
@@ -154,11 +191,16 @@ EOF</code></pre></div>
 
 <section id="kaldirma">
   <h2>Kaldırma</h2>
-  <p class="lead">Önce paketler kaldırılır. Image, container ve volume'ler ayrıca silinir.</p>
+  <p class="lead">Docker'a artık ihtiyacın yoksa önce paketler kaldırılır. Image, container ve volume'ler paketlerle birlikte silinmez, onlar ayrı bir adımda silinir.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Docker'ı kaldır</h3>
   <p class="r"><code>sudo apt purge docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin docker-ce-rootless-extras</code><span>Docker'ın paketlerini ve ayarlarını kaldırır.</span></p>
+  <h3>2. Image, container ve volume'leri sil</h3>
   <div class="note warn"><p><code>rm -rf</code> onay sormaz ve geri alınamaz. Volume'lerdeki veritabanı ve yüklenen dosyalar da gider. Gerekenleri önce yedekle.</p></div>
   <p class="r"><code>sudo rm -rf /var/lib/docker /var/lib/containerd</code><span>Bütün image, container ve volume'leri siler.</span></p>
+  <h3>3. Depoyu kaldır</h3>
   <p class="r"><code>sudo rm /etc/apt/sources.list.d/docker.sources /etc/apt/keyrings/docker.asc</code><span>Docker deposunu ve anahtarını siler.</span></p>
+  <h3>4. Paket listesini yenile</h3>
   <p class="r"><code>sudo apt update</code><span>Paket listesini depo olmadan yeniler.</span></p>
 </section>
 

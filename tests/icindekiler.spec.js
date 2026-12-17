@@ -70,3 +70,16 @@ test('/debian/nginx.html #kurulum numaralı h3 taşır ve "sırayla" notu ilk nu
   });
   expect(sonuc).toEqual({ h3: true, not: true, once: true });
 });
+
+// Yeni anlatım düzeni (2026-12-17): en az bir bölümde "sırayla" notu ve ardından numaralı adımlar var.
+for (const ad of ['apache', 'mysql', 'mariadb', 'postgresql', 'mongodb', 'php', 'python', 'nodejs', 'docker', 'git', 'rar']) {
+  test(`/debian/${ad}.html bir bölümde "sırayla" notu ve ardından "1." ile başlayan h3 var`, async ({ page }) => {
+    await page.goto(`/debian/${ad}.html`);
+    const var_mi = await page.evaluate(() => [...document.querySelectorAll('main section')].some((k) => {
+      const h3 = [...k.querySelectorAll('h3')].find((h) => /^1\./.test(h.textContent.trim()));
+      const not = [...k.querySelectorAll('.note')].find((n) => n.textContent.includes('sırayla'));
+      return !!(h3 && not && (not.compareDocumentPosition(h3) & Node.DOCUMENT_POSITION_FOLLOWING));
+    }));
+    expect(var_mi).toBe(true);
+  });
+}

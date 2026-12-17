@@ -66,7 +66,7 @@
 
 <section id="kavramlar">
   <h2>Temel kavramlar</h2>
-  <p class="lead">Sayfadaki komutlar bu altı kelimeyi kullanır.</p>
+  <p class="lead">Sayfadaki komutlar şu kelimeleri kullanır.</p>
   <dl class="terms">
     <div><dt>Tablo</dt><dd>Satır ve sütunlardan oluşan veri listesi. Her satır bir kayıt (bir üye), her sütun bir bilgi (ad, e-posta). Bir veritabanında çok sayıda tablo olur.</dd></div>
     <div><dt>SQL</dt><dd>Veritabanıyla konuşma dili. "Tablo aç", "şu kayıtları getir", "kullanıcı ekle" gibi komutlar SQL ile yazılır.</dd></div>
@@ -79,62 +79,82 @@
 
 <section id="kurulum">
   <h2>Kurulum</h2>
-  <p class="lead">Debian'ın kendi deposundan kurulur. Debian 13'te PostgreSQL 17, Debian 12'de 15 gelir. Kurulum ilk kümeyi açar ve hemen başlatır.</p>
-  <p class="r"><code>sudo apt update</code><span>Paket listesini yeniler.</span></p>
-  <p class="r"><code>sudo apt install postgresql</code><span>PostgreSQL sunucusunu ve <code>psql</code> istemcisini kurar, ilk kümeyi (<code>17 main</code> ya da <code>15 main</code>) açar ve başlatır.</span></p>
+  <p class="lead">PostgreSQL, Debian'ın kendi deposunda hazır bekler, ayrıca bir şey eklemeye gerek yoktur. Debian 13'te PostgreSQL 17, Debian 12'de 15 kurulur. Kurulum ilk kümeyi (veritabanlarını tutan sunucu) açar ve hemen başlatır.</p>
+  <p>Terminal, <code>sudo</code>, paket ve paket listesi ne demek bilmiyorsan önce <a href="./#debian-nedir">Debian giriş sayfasına</a> bak.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula. Her adımın altında o komutun ne yaptığı ve neden gerektiği yazıyor.</p>
+
+  <h3>1. Paket listesini yenile</h3>
+  <p>Sunucu, hangi programın hangi sürümle kurulabileceğini bir listeden okur. Liste eskiyse eski bir sürüm kurulabilir ya da paket bulunamaz. Bu yüzden her kurulumdan önce ilk iş listeyi yenilemektir (<a href="./#paket-listesi">paket listesi nedir?</a>).</p>
+  <p class="r"><code>sudo apt update</code><span>Paket listesini Debian'ın sunucularından yeniden indirir.</span></p>
+
+  <h3>2. PostgreSQL'i kur</h3>
+  <p>Bu komut PostgreSQL sunucusunu ve <code>psql</code> istemcisini kurar. Kurulum bitince ilk küme (<code>17 main</code> ya da <code>15 main</code>) açılır, çalışmaya başlar ve sunucu her açıldığında kendiliğinden açılır. Kurulumda şifre sorulmaz.</p>
+  <p class="r"><code>sudo apt install postgresql</code><span>PostgreSQL'i kurar ve ilk kümeyi başlatır.</span></p>
+
+  <h3>3. Çalışıyor mu bak</h3>
+  <p>PostgreSQL'de durum <code>systemctl</code> yerine Debian'ın kendi aracıyla daha net görülür.</p>
   <p class="r"><code>pg_lsclusters</code><span>Kümeleri listeler. <code>Status</code> sütununda <code>online</code> yazıyorsa çalışıyor.</span></p>
   <p class="r"><code>psql --version</code><span>Kurulu sürümü yazar.</span></p>
-  <p><code>systemctl status postgresql</code> komutu <code>active (exited)</code> gösterir, bu normaldir. Bu servis sadece bütün kümeleri birlikte başlatan bir çatıdır. Asıl sunucu <code>postgresql@17-main</code> (Debian 12'de <code>postgresql@15-main</code>) adıyla çalışır.</p>
+  <p><code>systemctl status postgresql</code> komutu <code>active (exited)</code> gösterir ve bu normaldir. Bu servis sadece bütün kümeleri birlikte başlatan bir çatıdır. Asıl sunucu <code>postgresql@17-main</code> (Debian 12'de <code>postgresql@15-main</code>) adıyla çalışır.</p>
+  <p>Kurulum bitti. Sırada <a href="#giris">uygulaman için rol ve veritabanı açmak</a> var.</p>
 </section>
 
 <section id="dosyalar">
   <h2>Dosyalar nerede?</h2>
-  <p class="lead">Yollardaki <code>17</code> Debian 13 içindir. Debian 12'de yerine <code>15</code> yazar.</p>
+  <p class="lead">Debian'da PostgreSQL'in ayarları ve verileri sürüm numarasıyla adlandırılmış klasörlerde durur. Böylece iki sürüm aynı sunucuda yan yana çalışabilir. Aşağıdaki yollardaki <code>17</code> Debian 13 içindir, Debian 12'de yerine <code>15</code> yaz.</p>
   <dl class="terms">
     <div><dt>/etc/postgresql/17/main/postgresql.conf</dt><dd>Ana ayar dosyası: port, dinlenen adres, bellek.</dd></div>
     <div><dt>/etc/postgresql/17/main/pg_hba.conf</dt><dd>Giriş kuralları: hangi rol, hangi adresten, hangi yöntemle girebilir.</dd></div>
     <div><dt>/var/lib/postgresql/17/main/</dt><dd>Veri klasörü. Bütün veritabanları burada durur.</dd></div>
-    <div><dt>/var/log/postgresql/</dt><dd>Loglar, her küme için ayrı dosya: <code>postgresql-17-main.log</code>.</dd></div>
+    <div><dt>/var/log/postgresql/</dt><dd>Kayıt dosyaları (log), her küme için ayrı: <code>postgresql-17-main.log</code>.</dd></div>
   </dl>
 </section>
 
 <section id="giris">
-  <h2>Giriş, kullanıcı ve veritabanı</h2>
-  <p class="lead">Debian'da yönetici rol <code>postgres</code> şifre sormaz. Aynı adlı Linux kullanıcısı olarak girer (peer, sistem kullanıcısıyla giriş). Uygulamalar için ayrı rol ve veritabanı açılır.</p>
-  <p class="r"><code>sudo -u postgres psql</code><span>PostgreSQL'e yönetici olarak girer, şifre sormaz.</span></p>
-  <p>Girişten sonra aşağıdaki SQL kutusunu yapıştır. <code>kullanici</code>, <code>uygulama</code> ve <code>gizli</code> yerine kendi adlarını ve güçlü bir şifre yaz:</p>
+  <h2>Giriş, rol ve veritabanı</h2>
+  <p class="lead">Bir uygulama için genelde iki şey açılır: uygulamanın verilerini tutacak bir veritabanı ve onu kullanacak bir rol (kullanıcı). Debian'da yönetici rol <code>postgres</code> şifre sormaz, aynı adlı Linux kullanıcısı olarak girer (peer, sistem kullanıcısıyla giriş). Uygulamalar bu rolle bağlanamaz, onlar için şifreli ayrı bir rol açılır.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. PostgreSQL'e yönetici olarak gir</h3>
+  <p><code>sudo -u postgres</code>, komutu <code>postgres</code> adlı Linux kullanıcısı olarak çalıştırır. PostgreSQL bu kullanıcıyı tanır ve şifre sormadan içeri alır.</p>
+  <p class="r"><code>sudo -u postgres psql</code><span>PostgreSQL'e yönetici olarak girer.</span></p>
+
+  <h3>2. Rolü ve veritabanını aç</h3>
+  <p>İçerideyken aşağıdaki kutuyu yapıştır. <code>kullanici</code>, <code>uygulama</code> ve <code>gizli</code> yerine kendi adlarını ve güçlü bir şifre yaz.</p>
   <div class="blk"><div class="bh"><span>Rol ve veritabanı açma (SQL)</span></div><pre><code>CREATE USER kullanici WITH PASSWORD 'gizli';
 CREATE DATABASE uygulama OWNER kullanici;</code></pre></div>
-  <p>İlk satır şifreli bir rol açar, ikinci satır sahibi bu rol olan bir veritabanı açar. Veritabanının sahibi (<code>OWNER</code>) içinde tablo açıp silebilir, ayrıca yetki vermek gerekmez.</p>
-  <h3>Aynı iş, psql'e girmeden</h3>
-  <p class="r"><code>sudo -u postgres createuser --pwprompt kullanici</code><span>Yeni rolü açar, şifreyi iki kez sorar.</span></p>
+  <p>İlk satır şifreli bir rol açar, ikinci satır sahibi bu rol olan bir veritabanı açar. Veritabanının sahibi (<code>OWNER</code>) içinde tablo açıp silebilir, ayrıca yetki vermek gerekmez. Sonra <code>\q</code> yazıp çık.</p>
+  <p>Aynı işi psql'e girmeden de yapabilirsin. İlk komut şifreyi iki kez sorar:</p>
+  <p class="r"><code>sudo -u postgres createuser --pwprompt kullanici</code><span>Yeni rolü açar.</span></p>
   <p class="r"><code>sudo -u postgres createdb -O kullanici uygulama</code><span>Sahibi <code>kullanici</code> olan <code>uygulama</code> veritabanını açar.</span></p>
-  <h3>Yeni rolle bağlanmak</h3>
-  <p class="r"><code>psql -h 127.0.0.1 -U kullanici -d uygulama</code><span>Yeni rolle şifre sorarak girer.</span></p>
-  <p><code>-h 127.0.0.1</code> yazmazsan psql Linux kullanıcı adına bakar ve <code>Peer authentication failed</code> hatası verir. Uygulamaların bağlantı ayarında da sunucu olarak <code>127.0.0.1</code>, port olarak <code>5432</code> yazılır.</p>
+
+  <h3>3. Yeni rolle bağlanmayı dene</h3>
+  <p>Şifreli girişin çalıştığını görmek için yeni rolle bağlan. <code>-h 127.0.0.1</code> önemlidir: yazmazsan psql Linux kullanıcı adına bakar ve <code>Peer authentication failed</code> hatası verir.</p>
+  <p class="r"><code>psql -h 127.0.0.1 -U kullanici -d uygulama</code><span>Yeni rolle şifre sorarak girer. Hatasız açılırsa her şey hazır.</span></p>
+  <p>Uygulamanın ayar dosyasına (Laravel'de <code>.env</code>) sunucu olarak <code>127.0.0.1</code>, port <code>5432</code>, bu veritabanı adı, rol adı ve şifresi yazılır.</p>
 </section>
 
 <section id="psql">
   <h2>psql içinde sık kullanılanlar</h2>
-  <p class="lead">Ters bölüyle (<code>\</code>) başlayanlar psql'in kendi komutlarıdır. SQL komutları noktalı virgülle (<code>;</code>) biter.</p>
+  <p class="lead">Bu komutlar sırayla değil, ihtiyaç olduğunda <code>psql</code>'in içinde kullanılır. Ters bölüyle (<code>\</code>) başlayanlar psql'in kendi kısa komutlarıdır. SQL komutları noktalı virgülle (<code>;</code>) biter.</p>
   <p class="r"><code>\l</code><span>Veritabanlarını listeler.</span></p>
   <p class="r"><code>\c uygulama</code><span><code>uygulama</code> veritabanına geçer.</span></p>
   <p class="r"><code>\dt</code><span>Bulunduğun veritabanındaki tabloları listeler.</span></p>
   <p class="r"><code>\du</code><span>Rolleri ve yetkilerini listeler.</span></p>
   <p class="r"><code>\password kullanici</code><span>Rolün şifresini değiştirir, yeni şifreyi iki kez sorar.</span></p>
   <p class="r"><code>DROP DATABASE uygulama;</code><span>Veritabanını içindeki her şeyle siler.</span></p>
-  <div class="note warn"><p><code>DROP DATABASE</code> geri alınamaz, onay da sormaz. Önce yedek al.</p></div>
+  <div class="note warn"><p><code>DROP DATABASE</code> geri alınamaz, onay da sormaz. Önce <a href="#yedek">yedek al</a>.</p></div>
   <p class="r"><code>\q</code><span>psql'den çıkar.</span></p>
 </section>
 
 <section id="yedek">
   <h2>Yedek alma ve geri yükleme</h2>
-  <p class="lead"><code>pg_dump</code> çalışan veritabanını kilitlemeden yedekler. Komutlar terminalde çalışır, psql içinde değil.</p>
+  <p class="lead">Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır. Hepsi psql'in içinde değil, terminalde çalışır. <code>pg_dump</code> çalışan veritabanını kilitlemeden yedekler, yani yedek alınırken uygulama çalışmaya devam eder. Sunucuyu değiştirmeden, sürüm yükseltmeden ya da veri silen bir işten önce mutlaka yedek al.</p>
   <p class="r"><code>sudo -u postgres pg_dump uygulama &gt; uygulama.sql</code><span>Tek veritabanını, tabloları yeniden kuran SQL komutları olarak yedekler.</span></p>
   <p class="r"><code>sudo -u postgres pg_dump -Fc uygulama &gt; uygulama.dump</code><span>Sıkıştırılmış biçimde yedekler, <code>pg_restore</code> ile geri yüklenir.</span></p>
   <p class="r"><code>sudo -u postgres pg_dumpall &gt; hepsi.sql</code><span>Bütün veritabanlarını ve rolleri (şifreleriyle) tek dosyaya yedekler.</span></p>
   <h3>Geri yükleme</h3>
-  <p>SQL yedeği boş bir veritabanına yüklenir. Veritabanı yoksa önce yukarıdaki <code>createdb</code> komutuyla aç.</p>
+  <p>SQL yedeği boş bir veritabanına yüklenir. Veritabanı yoksa önce <a href="#giris">2. adımdaki</a> <code>createdb</code> komutuyla aç.</p>
   <p class="r"><code>sudo -u postgres psql uygulama &lt; uygulama.sql</code><span>SQL yedeğini <code>uygulama</code> veritabanına yükler.</span></p>
   <p class="r"><code>sudo -u postgres pg_restore --clean --if-exists -d uygulama &lt; uygulama.dump</code><span>Sıkıştırılmış yedeği yükler, aynı adlı tabloları önce siler.</span></p>
   <p class="r"><code>sudo -u postgres psql &lt; hepsi.sql</code><span><code>pg_dumpall</code> yedeğini, rolleriyle birlikte yeni bir sunucuya yükler. <code>role "postgres" already exists</code> uyarısı zararsızdır.</span></p>
@@ -143,57 +163,87 @@ CREATE DATABASE uygulama OWNER kullanici;</code></pre></div>
 
 <section id="uzak">
   <h2>Uzaktan bağlanmak</h2>
-  <p class="lead">PostgreSQL varsayılan olarak sadece sunucunun kendisinden bağlantı kabul eder. En güvenli yol portu açmak yerine SSH tüneli (şifreli SSH bağlantısı üzerinden port yönlendirme) kurmaktır.</p>
-  <p class="r"><code>ssh -L 5432:127.0.0.1:5432 kullanici@sunucu</code><span>Kendi bilgisayarında çalıştır: sunucudaki PostgreSQL, bu pencere açık kaldıkça bilgisayarında <code>127.0.0.1:5432</code> adresinden açılır.</span></p>
-  <p>DBeaver ya da pgAdmin (veritabanını tablolar halinde gösteren ücretsiz masaüstü programları) ile <code>127.0.0.1</code>, port <code>5432</code>, rol adın ve şifrenle bağlan. Kendi bilgisayarında da PostgreSQL varsa 5432 doludur. Komutun başındaki <code>5432</code>'yi <code>15432</code> yap ve o porta bağlan.</p>
+  <p class="lead">Debian'da PostgreSQL sadece sunucunun kendisinden gelen bağlantıları kabul eder, bu iyi bir varsayılandır. Veritabanını kendi bilgisayarından tablolar halinde görmek istersen portu açmak yerine SSH tüneli kur: zaten kullandığın şifreli SSH bağlantısının içinden PostgreSQL'e ulaşırsın, port kapalı kalır.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. SSH tünelini aç</h3>
+  <p>Bu komutu sunucuda değil, <strong>kendi bilgisayarında</strong> çalıştır. <code>kullanici@sunucu</code> yerine sunucuya bağlanırken kullandığın adı ve adresi yaz. Pencere açık kaldıkça sunucudaki PostgreSQL senin bilgisayarında <code>127.0.0.1:5432</code> adresinden açılır.</p>
+  <p class="r"><code>ssh -L 5432:127.0.0.1:5432 kullanici@sunucu</code><span>Tüneli açar. Kapatmak için bu pencerede <code>exit</code> yaz.</span></p>
+
+  <h3>2. Veritabanı programıyla bağlan</h3>
+  <p>DBeaver ya da pgAdmin (veritabanını tablolar halinde gösteren ücretsiz masaüstü programları) aç ve sunucu olarak <code>127.0.0.1</code>, port <code>5432</code>, rol adın ve şifrenle bağlan. Kendi bilgisayarında da PostgreSQL çalışıyorsa 5432 doludur. Bu durumda komutun başındaki <code>5432</code>'yi <code>15432</code> yap ve o porta bağlan.</p>
+
   <h3>Portu gerçekten açmak gerekiyorsa</h3>
-  <p class="r"><code>sudo nano /etc/postgresql/17/main/postgresql.conf</code><span>Debian 13. <code>#listen_addresses = 'localhost'</code> satırını <code>listen_addresses = '*'</code> yap (baştaki <code>#</code> silinir).</span></p>
-  <p class="r"><code>sudo nano /etc/postgresql/15/main/postgresql.conf</code><span>Debian 12, aynı değişiklik.</span></p>
-  <p class="r"><code>sudo nano /etc/postgresql/17/main/pg_hba.conf</code><span>Debian 13 (Debian 12'de yoldaki <code>17</code> yerine <code>15</code>). Dosyanın sonuna aşağıdaki satırı ekle.</span></p>
-  <div class="blk"><div class="bh"><span>pg_hba.conf, tek IP'ye izin</span></div><pre><code>host  uygulama  kullanici  203.0.113.10/32  scram-sha-256</code></pre></div>
-  <p>Satırın anlamı: <code>kullanici</code> rolü, <code>uygulama</code> veritabanına, sadece <code>203.0.113.10</code> adresinden (örnek, kendi IP'ni yaz), şifreyle girebilir. <code>scram-sha-256</code>, şifrenin ağda açık gönderilmediği giriş yöntemidir.</p>
-  <p class="r"><code>sudo systemctl restart postgresql</code><span>Dinlenen adres değişikliği yeniden başlatmadan geçmez.</span></p>
-  <p class="r"><code>sudo ufw allow from 203.0.113.10 to any port 5432 proto tcp</code><span>5432 portunu güvenlik duvarında sadece bu IP'ye açar. <code>ufw</code>, sunucuya hangi porttan kimin bağlanabileceğini belirleyen basit güvenlik duvarıdır. Debian'da kurulu gelmez, kurulu ve açık değilse bu kural hiçbir şeyi engellemez.</span></p>
+  <p>Başka bir sunucudaki uygulamanın bu veritabanına bağlanması şartsa üç şey değişir: PostgreSQL bütün ağ adreslerini dinler, giriş kurallarına o sunucu eklenir ve güvenlik duvarı sadece o sunucuya izin verir.</p>
   <div class="note warn"><p>5432 portunu herkese açmak veritabanını internetteki şifre denemelerine açar. <code>pg_hba.conf</code> satırında ve güvenlik duvarında IP sınırı koymadan açma.</p></div>
+  <p>Önce ana ayar dosyasında <code>#listen_addresses = 'localhost'</code> satırını <code>listen_addresses = '*'</code> yap (baştaki <code>#</code> silinir). Kendi sürümüne uyan komutu kullan:</p>
+  <p class="r"><code>sudo nano /etc/postgresql/17/main/postgresql.conf</code><span>Debian 13: ana ayar dosyasını açar.</span></p>
+  <p class="r"><code>sudo nano /etc/postgresql/15/main/postgresql.conf</code><span>Debian 12: ana ayar dosyasını açar.</span></p>
+  <p>Sonra giriş kuralları dosyasının sonuna aşağıdaki satırı ekle (Debian 12'de yoldaki <code>17</code> yerine <code>15</code>):</p>
+  <p class="r"><code>sudo nano /etc/postgresql/17/main/pg_hba.conf</code><span>Giriş kuralları dosyasını açar.</span></p>
+  <div class="blk"><div class="bh"><span>pg_hba.conf, tek IP'ye izin</span></div><pre><code>host  uygulama  kullanici  203.0.113.10/32  scram-sha-256</code></pre></div>
+  <p>Satırın anlamı: <code>kullanici</code> rolü, <code>uygulama</code> veritabanına, sadece <code>203.0.113.10</code> adresinden (örnek, kendi IP'ni yaz), şifreyle girebilir. <code>scram-sha-256</code>, şifrenin ağda açık gönderilmediği giriş yöntemidir. Dinlenen adres değişikliği <code>reload</code> ile geçmez, servisi yeniden başlat ve güvenlik duvarını aç:</p>
+  <p class="r"><code>sudo systemctl restart postgresql</code><span>Ayarların geçmesi için PostgreSQL'i yeniden başlatır.</span></p>
+  <p class="r"><code>sudo ufw allow from 203.0.113.10 to any port 5432 proto tcp</code><span>5432 portunu güvenlik duvarında sadece bu IP'ye açar. <code>ufw</code> Debian'da kurulu gelmez, kurulu ve açık değilse bu kural hiçbir şeyi engellemez.</span></p>
 </section>
 
 <section id="gunluk">
   <h2>Servis ve loglar</h2>
-  <p class="lead">Debian'da <code>postgresql</code> servisi bütün kümeleri birlikte yönetir.</p>
+  <p class="lead">Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır. Debian'da <code>postgresql</code> servisi bütün kümeleri birlikte yönetir. Log, programın tuttuğu olay ve hata kayıtlarıdır. PostgreSQL açılmıyorsa ya da uygulama bağlanamıyorsa ilk bakılacak yer burasıdır.</p>
+  <p class="r"><code>sudo systemctl reload postgresql</code><span><code>pg_hba.conf</code> gibi ayarları bağlantıları koparmadan yeniden okur. Çoğu ayar değişikliğinde bu yeterli.</span></p>
   <p class="r"><code>sudo systemctl restart postgresql</code><span>Bütün kümeleri yeniden başlatır, bağlı uygulamaların bağlantısı kopar.</span></p>
-  <p class="r"><code>sudo systemctl reload postgresql</code><span><code>pg_hba.conf</code> gibi ayarları bağlantıları koparmadan yeniden okur.</span></p>
   <p class="r"><code>sudo systemctl stop postgresql</code><span>Bütün kümeleri durdurur.</span></p>
-  <p class="r"><code>sudo tail -f /var/log/postgresql/postgresql-17-main.log</code><span>Debian 13'te logları canlı izler, çıkmak için Ctrl+C.</span></p>
-  <p class="r"><code>sudo tail -f /var/log/postgresql/postgresql-15-main.log</code><span>Debian 12'de aynı iş.</span></p>
+  <p class="r"><code>sudo tail -f /var/log/postgresql/postgresql-17-main.log</code><span>Debian 13: kayıtları canlı izler, çıkmak için Ctrl+C.</span></p>
+  <p class="r"><code>sudo tail -f /var/log/postgresql/postgresql-15-main.log</code><span>Debian 12: aynı iş.</span></p>
 </section>
 
 <section id="resmi-depo">
   <h2>Daha yeni sürüm: PostgreSQL'in kendi deposu</h2>
-  <p class="lead">Debian 13'teki 17 ve Debian 12'deki 15 hâlâ güncelleme alır (15: Kasım 2027'ye, 17: Kasım 2029'a kadar). En yeni sürüm (19) ya da belli bir sürüm gerekiyorsa PostgreSQL'i geliştiren ekibin (PGDG, PostgreSQL Global Development Group) deposu eklenir.</p>
-  <p class="r"><code>sudo apt install -y postgresql-common</code><span>Depoyu ekleyen betiği getiren paketi kurar.</span></p>
-  <p class="r"><code>sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh</code><span>PGDG deposunu ve anahtarını ekler. Devam etmek için Enter ister.</span></p>
-  <p class="r"><code>sudo apt install postgresql-19</code><span>PostgreSQL 19'u kurar. Eski sürüm ve verileri silinmez, ikisi yan yana durur. Bazı durumlarda 5433 portunda boş bir <code>19 main</code> kümesi de açılır.</span></p>
+  <p class="lead">Debian'ın getirdiği sürümler hâlâ güncelleme alır: 15 Kasım 2027'ye, 17 Kasım 2029'a kadar. Emin değilsen bu bölümü atla. En yeni sürüm (19) ya da belli bir sürüm gerekiyorsa PostgreSQL'i geliştiren ekibin (PGDG, PostgreSQL Global Development Group) deposu eklenir.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Depo betiğini getiren paketi kur</h3>
+  <p class="r"><code>sudo apt install -y postgresql-common</code><span>PGDG deposunu ekleyen betiği getiren paketi kurar. PostgreSQL kuruluysa zaten vardır.</span></p>
+
+  <h3>2. PGDG deposunu ekle</h3>
+  <p>Betik depoyu ve paketlerin gerçekten PostgreSQL ekibinden geldiğini doğrulayan anahtarı ekler. Devam etmek için Enter ister.</p>
+  <p class="r"><code>sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh</code><span>Depoyu ekler ve paket listesini yeniler.</span></p>
+
+  <h3>3. Yeni sürümü kur</h3>
+  <p>Yeni sürüm eskisinin yanına kurulur, eski sürüm ve veriler silinmez. Bazı durumlarda 5433 portunda boş bir <code>19 main</code> kümesi de açılır.</p>
+  <p class="r"><code>sudo apt install postgresql-19</code><span>PostgreSQL 19'u kurar.</span></p>
   <div class="note"><p>Depo eklendikten sonra <code>sudo apt upgrade</code>, <code>postgresql</code> paketi üzerinden en yeni sürümü de kurar ve var olan kümeyi yükseltmek isteyip istemediğini sorabilir. Varsayılan cevap "Hayır"dır, eski küme olduğu gibi çalışmaya devam eder.</p></div>
+
   <h3>Verileri yeni sürüme taşımak</h3>
-  <p>Yeni sürüm kurulunca veriler kendiliğinden taşınmaz, eski kümede kalır. Taşımak için Debian'ın <code>pg_upgradecluster</code> aracı kullanılır. Örnek Debian 13 içindir. Debian 12'de <code>17</code> yerine <code>15</code> yaz.</p>
+  <p>Yeni sürüm kurulunca veriler kendiliğinden taşınmaz, eski kümede kalır. Taşımak için Debian'ın <code>pg_upgradecluster</code> aracı kullanılır. Örnek Debian 13 içindir, Debian 12'de <code>17</code> yerine <code>15</code> yaz.</p>
   <div class="note warn"><p>Önce bütün veritabanlarını yedekle: <code>sudo -u postgres pg_dumpall &gt; hepsi.sql</code>. Taşıma sırasında eski küme sınırlı bağlantıyla çalışır, uygulamalar bağlanamaz.</p></div>
-  <p class="r"><code>pg_lsclusters</code><span>Kümeleri listeler. Listede <code>19 main</code> yoksa sonraki satırı atla.</span></p>
-  <p class="r"><code>sudo pg_dropcluster 19 main --stop</code><span>Kurulumun açtığı boş <code>19 main</code> kümesini siler. Bu küme varken taşıma "already exists" hatası verir.</span></p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Kümeleri listele</h3>
+  <p class="r"><code>pg_lsclusters</code><span>Kümeleri listeler. Listede <code>19 main</code> yoksa 2. adımı atla.</span></p>
+  <h3>2. Boş yeni kümeyi sil</h3>
+  <p>Kurulumun açtığı boş <code>19 main</code> kümesi varken taşıma "already exists" hatası verir. Bu yüzden önce o boş küme silinir.</p>
   <div class="note warn"><p>Bu komutta sadece yeni ve boş kümenin numarası (<code>19</code>) yazar. Yanlışlıkla <code>17</code> yazarsan asıl verilerin silinir.</p></div>
+  <p class="r"><code>sudo pg_dropcluster 19 main --stop</code><span>Boş <code>19 main</code> kümesini siler.</span></p>
+  <h3>3. Eski kümeyi yeni sürüme taşı</h3>
   <p class="r"><code>sudo pg_upgradecluster 17 main -v 19</code><span>17 kümesini 19'a kopyalar. Yeni küme 5432 portunu alır. Eski küme durdurulur, başka porta geçer ve açılışta artık kendiliğinden başlamaz.</span></p>
-  <p>Uygulamanı deneyip her şeyin yerinde olduğunu gördükten sonra eski kümeyi sil:</p>
-  <p class="r"><code>sudo pg_dropcluster 17 main</code><span>Eski 17 kümesini verileriyle birlikte siler.</span></p>
+  <h3>4. Deneyince eski kümeyi sil</h3>
+  <p>Uygulamanı deneyip her şeyin yerinde olduğunu gördükten sonra eski kümeyi sil. Acele etme, birkaç gün beklemek zarar vermez.</p>
   <div class="note warn"><p><code>pg_dropcluster</code> kümedeki bütün veritabanlarını geri getirilemez şekilde siler. Sürüm numarasını iki kez kontrol et.</p></div>
+  <p class="r"><code>sudo pg_dropcluster 17 main</code><span>Eski 17 kümesini verileriyle birlikte siler.</span></p>
 </section>
 
 <section id="kaldirma">
   <h2>Kaldırma</h2>
-  <p class="lead">Veritabanları <code>/var/lib/postgresql</code> içinde durur. Verileri de silmek istiyorsan önce kümeyi sil, sonra paketleri kaldır.</p>
+  <p class="lead">PostgreSQL'e artık ihtiyacın yoksa önce kümeyi, sonra paketleri kaldırırsın. Veritabanları <code>/var/lib/postgresql</code> içinde durur ve paketleri kaldırmak onları silmez. Verileri <code>pg_dropcluster</code> siler.</p>
   <div class="note warn"><p><code>pg_dropcluster</code> bütün veritabanlarını geri getirilemez şekilde siler. Önce yedek al: <code>sudo -u postgres pg_dumpall &gt; hepsi.sql</code>.</p></div>
-  <p class="r"><code>sudo pg_dropcluster 17 main --stop</code><span>Debian 13'te kümeyi durdurur, verilerini ve ayarlarını siler.</span></p>
-  <p class="r"><code>sudo pg_dropcluster 15 main --stop</code><span>Debian 12'de aynı iş.</span></p>
-  <p class="r"><code>sudo apt purge postgresql-common postgresql-client-common</code><span>Bütün PostgreSQL sürümlerini ve istemcileri kaldırır. Veri klasörüne dokunmaz, verileri yukarıdaki <code>pg_dropcluster</code> siler.</span></p>
-  <p class="r"><code>sudo apt autoremove</code><span>Artık kullanılmayan bağımlılıkları kaldırır.</span></p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Kümeyi sil</h3>
+  <p class="r"><code>sudo pg_dropcluster 17 main --stop</code><span>Debian 13: kümeyi durdurur, verilerini ve ayarlarını siler.</span></p>
+  <p class="r"><code>sudo pg_dropcluster 15 main --stop</code><span>Debian 12: aynı iş.</span></p>
+  <h3>2. PostgreSQL paketlerini kaldır</h3>
+  <p class="r"><code>sudo apt purge postgresql-common postgresql-client-common</code><span>Bütün PostgreSQL sürümlerini ve istemcileri kaldırır.</span></p>
+  <h3>3. Artık gerekmeyen paketleri temizle</h3>
+  <p class="r"><code>sudo apt autoremove</code><span>PostgreSQL ile gelen ve artık kullanılmayan paketleri kaldırır.</span></p>
 </section>
 
 <section id="kaynaklar">

@@ -66,7 +66,7 @@
 
 <section id="kavramlar">
   <h2>Temel kavramlar</h2>
-  <p class="lead">Sayfadaki komutlar bu altı kelimeyi kullanır.</p>
+  <p class="lead">Sayfadaki komutlar şu kelimeleri kullanır.</p>
   <dl class="terms">
     <div><dt>Repo</dt><dd>Git'in takip ettiği proje klasörü. Dosyaların bütün geçmişi içindeki gizli <code>.git</code> klasöründe durur.</dd></div>
     <div><dt>Commit</dt><dd>Projenin bir anının kaydı: hangi dosyada ne değişti, kim değiştirdi, ne zaman. Her commit'te adın ve e-postan yazar.</dd></div>
@@ -79,40 +79,79 @@
 
 <section id="kurulum">
   <h2>Kurulum</h2>
-  <p class="lead">Git, Debian'ın kendi deposunda var. Ek depo gerekmez. Debian 13'te 2.47, Debian 12'de 2.39 kurulur; ikisi de bu sayfadaki her komutu destekler.</p>
-  <p class="r"><code>sudo apt update</code><span>Paket listesini yeniler.</span></p>
+  <p class="lead">Git, Debian'ın kendi deposunda hazır bekler, ayrıca bir şey eklemeye gerek yoktur. Debian 13'te 2.47, Debian 12'de 2.39 kurulur. İkisi de bu sayfadaki ve <a href="../git.html">Git sayfasındaki</a> her komutu destekler.</p>
+  <p>Terminal, <code>sudo</code>, paket ve paket listesi ne demek bilmiyorsan önce <a href="./#debian-nedir">Debian giriş sayfasına</a> bak.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula. Her adımın altında o komutun ne yaptığı ve neden gerektiği yazıyor.</p>
+
+  <h3>1. Paket listesini yenile</h3>
+  <p>Sunucu, hangi programın hangi sürümle kurulabileceğini bir listeden okur. Liste eskiyse eski bir sürüm kurulabilir (<a href="./#paket-listesi">paket listesi nedir?</a>).</p>
+  <p class="r"><code>sudo apt update</code><span>Paket listesini Debian'ın sunucularından yeniden indirir.</span></p>
+
+  <h3>2. Git'i kur</h3>
   <p class="r"><code>sudo apt install git</code><span>Git'i kurar.</span></p>
+
+  <h3>3. Kurulduğunu kontrol et</h3>
   <p class="r"><code>git --version</code><span>Kurulu sürümü yazar.</span></p>
-  <p>Güvenlik güncellemeleri <code>sudo apt upgrade</code> ile gelir.</p>
+  <p>Git'in güvenlik güncellemeleri <code>sudo apt upgrade</code> ile gelir. Sırada <a href="#ayarlar">ilk ayarlar</a> var.</p>
 </section>
 
 <section id="ayarlar">
   <h2>İlk ayarlar</h2>
-  <p class="lead">Bir kez yapılır. Komutlar <code>sudo</code> olmadan, Git'i kullanacak kullanıcıyla çalıştırılır. Ad ve e-posta her commit'e yazılır, GitHub'daki e-postanla aynı olursa commit'ler hesabına bağlanır.</p>
+  <p class="lead">Git her commit'e (kayıt) onu kimin yaptığını yazar. Bu yüzden ilk iş adını ve e-postanı tanıtmaktır. Bu ayarlar bir kez yapılır ve <code>sudo</code> olmadan, Git'i kullanacak kullanıcıyla çalıştırılır. E-posta GitHub'daki e-postanla aynı olursa commit'ler GitHub'da hesabına bağlanır.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Adını yaz</h3>
   <p class="r"><code>git config --global user.name "Ad Soyad"</code><span>Commit'lerde görünecek adı ayarlar.</span></p>
+
+  <h3>2. E-postanı yaz</h3>
   <p class="r"><code>git config --global user.email ad@ornek.com</code><span>Commit'lerde görünecek e-postayı ayarlar.</span></p>
-  <p class="r"><code>git config --global init.defaultBranch main</code><span>Yeni repoların ilk dalı <code>master</code> yerine <code>main</code> olsun. GitHub da <code>main</code> kullanır.</span></p>
-  <p class="r"><code>git config --global core.editor nano</code><span>Git'in mesaj yazdırırken açacağı editörü nano (basit terminal editörü) yapar.</span></p>
-  <p class="r"><code>git config --global pull.rebase false</code><span><code>git pull</code>'un iki taraftaki değişiklikleri birleştirme (merge) ile almasını sağlar, her seferindeki uyarıyı kapatır.</span></p>
+
+  <h3>3. İlk dalın adını main yap</h3>
+  <p>Dal (branch), projenin ayrı bir çalışma kolu demektir. GitHub yeni repolarda ana dala <code>main</code> der. Git'in de aynı adı kullanması iki tarafın karışmamasını sağlar.</p>
+  <p class="r"><code>git config --global init.defaultBranch main</code><span>Yeni repoların ilk dalı <code>master</code> yerine <code>main</code> olur.</span></p>
+
+  <h3>4. Editörü seç</h3>
+  <p>Git bazen commit mesajı yazdırmak için bir metin düzenleyici açar. Varsayılan editör yeni başlayanlar için kafa karıştırıcıdır. nano basit ve alt satırında kısayolları gösterir.</p>
+  <p class="r"><code>git config --global core.editor nano</code><span>Git'in açacağı editörü nano yapar.</span></p>
+
+  <h3>5. pull davranışını seç</h3>
+  <p>Bu ayar yapılmazsa <code>git pull</code> her seferinde ne yapacağını soran bir uyarı gösterir. Bu satır iki taraftaki değişikliklerin birleştirme (merge) ile alınmasını seçer.</p>
+  <p class="r"><code>git config --global pull.rebase false</code><span><code>git pull</code>'u birleştirmeyle çalıştırır.</span></p>
+
+  <h3>Ayarları kontrol etmek</h3>
+  <p>Bu komutlar sırayla değil, merak ettiğinde kullanılır.</p>
   <p class="r"><code>git config --list --show-origin</code><span>Bütün ayarları ve hangi dosyada yazdıklarını listeler.</span></p>
   <p class="r"><code>git config user.email</code><span>Tek bir ayarın değerini yazar.</span></p>
 </section>
 
 <section id="ssh">
   <h2>GitHub için SSH anahtarı</h2>
-  <p class="lead">Sunucudan GitHub'daki bir repoyu şifresiz çekmek (pull) ve göndermek (push) için. Anahtar, komutu çalıştıran kullanıcının <code>~/.ssh</code> klasörüne yazılır.</p>
-  <p class="r"><code>ssh-keygen -t ecdsa -b 384 -C "ad@ornek.com"</code><span>Yeni anahtar çifti üretir. GitHub'ın belgesi bugün bu türü gösteriyor. Dosya yerini Enter ile kabul et, istersen anahtara şifre ver.</span></p>
-  <p class="r"><code>cat ~/.ssh/id_ecdsa.pub</code><span>Açık anahtarı yazar. Çıktının tamamını kopyala.</span></p>
-  <p>GitHub'da Settings → SSH and GPG keys → New SSH key yoluna git. Title kutusuna anahtarı tanıyacağın bir ad yaz (örnek: <code>sunucu</code>), türü Authentication Key bırak, kopyaladığın satırı Key kutusuna yapıştır ve kaydet.</p>
-  <p class="r"><code>ssh -T git@github.com</code><span>Bağlantıyı dener. İlk seferde sunucunun parmak izini sorar, <code>yes</code> yaz. <code>Hi kullanici!</code> ile başlayan cevap başarı demektir.</span></p>
-  <p class="r"><code>git clone git@github.com:kullanici/proje.git</code><span>Repoyu SSH ile indirir. Adres GitHub'da Code → SSH sekmesindedir.</span></p>
-  <div class="note"><p>Anahtara şifre verdiysen her bağlantıda sorar. Oturum boyunca bir kez sorması için: <code>eval "$(ssh-agent -s)"</code> ve ardından <code>ssh-add ~/.ssh/id_ecdsa</code>.</p></div>
+  <p class="lead">Sunucudan GitHub'daki bir repoyu çekmek (pull) ve göndermek (push) için GitHub'ın seni tanıması gerekir. Her seferinde şifre yazmak yerine bir SSH anahtarı kullanılır. Anahtar iki dosyadan oluşur: sunucuda kalan özel anahtar ve GitHub'a verilen açık anahtar (<code>.pub</code>). Anahtar, komutu çalıştıran kullanıcının <code>~/.ssh</code> klasörüne yazılır.</p>
   <div class="note warn"><p>Özel anahtar dosyasını (<code>~/.ssh/id_ecdsa</code>, sonunda <code>.pub</code> olmayan) kimseyle paylaşma ve hiçbir yere yapıştırma. GitHub'a sadece <code>.pub</code> dosyası eklenir.</p></div>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Anahtar üret</h3>
+  <p>Dosya yerini sorduğunda Enter ile varsayılanı kabul et. Sonra anahtara şifre (passphrase) ister: istersen ver, istersen boş bırakıp Enter'a bas. Şifre verirsen anahtar dosyası çalınsa bile kullanılamaz.</p>
+  <p class="r"><code>ssh-keygen -t ecdsa -b 384 -C "ad@ornek.com"</code><span>Yeni anahtar çifti üretir. GitHub'ın belgesi bugün bu türü gösteriyor.</span></p>
+
+  <h3>2. Açık anahtarı kopyala</h3>
+  <p class="r"><code>cat ~/.ssh/id_ecdsa.pub</code><span>Açık anahtarı ekrana yazar. <code>ecdsa-sha2</code> ile başlayan satırın tamamını kopyala.</span></p>
+
+  <h3>3. Anahtarı GitHub'a ekle</h3>
+  <p>GitHub'da Settings → SSH and GPG keys → New SSH key yoluna git. Title kutusuna anahtarı tanıyacağın bir ad yaz (örnek: <code>sunucu</code>), türü Authentication Key bırak, kopyaladığın satırı Key kutusuna yapıştır ve kaydet.</p>
+
+  <h3>4. Bağlantıyı dene</h3>
+  <p>İlk bağlantıda GitHub'ın parmak izini gösterip ona güvenip güvenmediğini sorar, <code>yes</code> yaz.</p>
+  <p class="r"><code>ssh -T git@github.com</code><span><code>Hi kullanici!</code> ile başlayan cevap başarı demektir.</span></p>
+
+  <h3>5. Repoyu SSH ile indir</h3>
+  <p class="r"><code>git clone git@github.com:kullanici/proje.git</code><span>Repoyu SSH ile indirir. Adres GitHub'da repo sayfasında Code → SSH sekmesindedir.</span></p>
+  <div class="note"><p>Anahtara şifre verdiysen her bağlantıda sorar. Oturum boyunca bir kez sorması için: <code>eval "$(ssh-agent -s)"</code> ve ardından <code>ssh-add ~/.ssh/id_ecdsa</code>.</p></div>
 </section>
 
 <section id="kullanim">
   <h2>Sonraki adım</h2>
-  <p class="lead">Repo oluşturma, commit, dallar, push, pull ve geri alma komutları ayrı sayfada.</p>
+  <p class="lead">Git kuruldu ve ayarlandı. Repo oluşturma, commit, dallar, push, pull ve geri alma komutları ayrı sayfada anlatılıyor.</p>
   <ul class="links">
     <li><a href="../git.html#kavramlar">Git: temel kavramlar</a></li>
     <li><a href="../git.html#gunluk">Git: günlük iş akışı</a></li>
@@ -123,11 +162,15 @@
 
 <section id="kaldirma">
   <h2>Kaldırma</h2>
-  <p class="lead">Kaldırma, sunucudaki repolara, onların geçmişine ve <code>~/.ssh</code> klasöründeki anahtarlara dokunmaz.</p>
+  <p class="lead">Git'e artık ihtiyacın yoksa kaldırabilirsin. Kaldırma, sunucudaki repolara, onların geçmişine ve <code>~/.ssh</code> klasöründeki anahtarlara dokunmaz.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Git'i kaldır</h3>
   <p class="r"><code>sudo apt purge git</code><span>Git'i kaldırır.</span></p>
-  <p class="r"><code>sudo apt autoremove</code><span>Artık kullanılmayan bağımlılıkları kaldırır.</span></p>
-  <p class="r"><code>rm ~/.gitconfig</code><span>Kullanıcının global Git ayarlarını (ad, e-posta) siler.</span></p>
+  <h3>2. Artık gerekmeyen paketleri temizle</h3>
+  <p class="r"><code>sudo apt autoremove</code><span>Git ile gelen ve artık kullanılmayan paketleri kaldırır.</span></p>
+  <h3>3. İsteğe bağlı: ayarları sil</h3>
   <div class="note warn"><p><code>rm</code> onay sormaz ve geri alınamaz. Git'i yeniden kuracaksan bu dosyayı silme, ayarların kalır.</p></div>
+  <p class="r"><code>rm ~/.gitconfig</code><span>Kullanıcının global Git ayarlarını (ad, e-posta) siler.</span></p>
 </section>
 
 <section id="kaynaklar">

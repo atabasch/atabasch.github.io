@@ -67,13 +67,14 @@
 
 <section id="once">
   <h2>Önce: MySQL mi, MariaDB mi?</h2>
-  <p class="lead">Debian 13 ve 12'nin deposunda <code>mysql-server</code> paketi yoktur. <code>default-mysql-server</code> paketi de MySQL değil MariaDB kurar.</p>
-  <p>MariaDB, MySQL'in ilk geliştiricilerinin MySQL'i kopyalayıp ayrı geliştirdiği veritabanıdır. Komutları ve SQL dili büyük ölçüde aynıdır. WordPress, Laravel ve çoğu PHP uygulaması MariaDB ile de çalışır. Uygulaman özellikle MySQL istemiyorsa <a href="mariadb.html">MariaDB kurulumu</a> daha kısa yoldur. MySQL gerekiyorsa iki yol var: MySQL'in kendi APT deposu (APT, Debian'ın paket yöneticisi) ya da Docker.</p>
+  <p class="lead">Debian 13 ve 12'nin kendi deposunda MySQL yoktur. <code>sudo apt install default-mysql-server</code> yazsan bile MySQL değil MariaDB kurulur. Bu yüzden önce hangisine ihtiyacın olduğuna karar ver.</p>
+  <p>MariaDB, MySQL'in ilk geliştiricilerinin MySQL'i kopyalayıp ayrı geliştirdiği veritabanıdır. Komutları ve SQL dili büyük ölçüde aynıdır. WordPress, Laravel ve çoğu PHP uygulaması MariaDB ile de sorunsuz çalışır. Uygulaman özellikle MySQL istemiyorsa <a href="mariadb.html">MariaDB kurulumu</a> daha kısa yoldur, çünkü Debian'ın kendi deposundan tek komutla kurulur.</p>
+  <p>MySQL gerekiyorsa bu sayfada iki yol var: MySQL'in kendi deposunu ekleyip sisteme kurmak ya da Docker ile bir kutu içinde çalıştırmak. Sunucunda Docker yoksa birinci yolu seç.</p>
 </section>
 
 <section id="kavramlar">
   <h2>Temel kavramlar</h2>
-  <p class="lead">Sayfadaki komutlar bu altı kelimeyi kullanır.</p>
+  <p class="lead">Sayfadaki komutlar şu kelimeleri kullanır.</p>
   <dl class="terms">
     <div><dt>Tablo</dt><dd>Satır ve sütunlardan oluşan veri listesi. Her satır bir kayıt (bir üye), her sütun bir bilgi (ad, e-posta). Bir veritabanında çok sayıda tablo olur.</dd></div>
     <div><dt>SQL</dt><dd>Veritabanıyla konuşma dili. "Tablo aç", "şu kayıtları getir", "kullanıcı ekle" gibi komutlar SQL ile yazılır.</dd></div>
@@ -86,103 +87,162 @@
 
 <section id="kurulum">
   <h2>Kurulum: resmi MySQL deposu</h2>
-  <p class="lead">MySQL, deposunu ekleyen küçük bir paket (<code>mysql-apt-config</code>) verir. Depo Debian 13 ve 12'yi destekler ve LTS (uzun süre güncelleme alan) sürümleri sunar.</p>
-  <p class="r"><code>sudo apt install wget gnupg lsb-release</code><span>İndirme aracını ve depo paketinin önceden istediği iki yardımcıyı kurar.</span></p>
-  <p class="r"><code>wget https://dev.mysql.com/get/mysql-apt-config_0.8.40-1_all.deb</code><span>Depo paketini indirir (sürüm numarası değiştiyse güncel adı indirme sayfasından al).</span></p>
-  <p class="r"><code>sudo dpkg -i mysql-apt-config_0.8.40-1_all.deb</code><span>İndirilen paket dosyasını (<code>.deb</code>) kurar: depoyu ekler ve sürüm seçme ekranını açar.</span></p>
-  <p>Seçim ekranında "MySQL Server &amp; Cluster" satırından <strong>mysql-8.4-lts</strong> ya da listede varsa <strong>mysql-9.7-lts</strong> seç, sonra <strong>Ok</strong>. MySQL 8.0'ın desteği Nisan 2026'da bitti, yeni kurulumda seçme.</p>
-  <p class="r"><code>sudo apt update</code><span>Yeni deponun paket listesini indirir, bu adım atlanmaz.</span></p>
-  <p class="r"><code>sudo apt install mysql-server</code><span>MySQL sunucusunu ve istemcisini kurar, kurulum sırasında root şifresini sorar.</span></p>
-  <p class="r"><code>systemctl status mysql</code><span><code>active (running)</code> yazıyorsa çalışıyor, çıkmak için <code>q</code>.</span></p>
+  <p class="lead">Debian'da olmayan bir programı kurmak için önce o programın deposu (paketlerin durduğu sunucu) sisteme eklenir. MySQL bunu kolaylaştırmak için deposunu ekleyen küçük bir paket verir: <code>mysql-apt-config</code>. Bu depo Debian 13 ve 12'yi destekler ve LTS (uzun süre güncelleme alan) sürümler sunar.</p>
+  <p>Paket, depo ve <code>sudo</code> ne demek bilmiyorsan önce <a href="./#paket-listesi">Debian giriş sayfasına</a> bak.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula. Her adımın altında o komutun ne yaptığı ve neden gerektiği yazıyor.</p>
+
+  <h3>1. Gereken araçları kur</h3>
+  <p><code>wget</code> dosyayı internetten indirir. Diğer ikisini MySQL'in depo paketi kurulmadan önce ister: <code>gnupg</code> paketlerin imzasını doğrular, <code>lsb-release</code> Debian sürümünü söyler.</p>
+  <p class="r"><code>sudo apt install wget gnupg lsb-release</code><span>Üç yardımcı aracı kurar, zaten kuruluysa bir şey değiştirmez.</span></p>
+
+  <h3>2. Depo paketini indir</h3>
+  <p>Bu dosya MySQL'in deposunu sisteme ekleyecek olan pakettir. Sürüm numarası zamanla değişir. Komut "404 Not Found" verirse güncel dosya adını <a href="https://dev.mysql.com/downloads/repo/apt/">MySQL indirme sayfasından</a> al.</p>
+  <p class="r"><code>wget https://dev.mysql.com/get/mysql-apt-config_0.8.40-1_all.deb</code><span>Depo paketini bulunduğun klasöre indirir.</span></p>
+
+  <h3>3. Depo paketini kur ve sürümü seç</h3>
+  <p><code>.deb</code> uzantılı dosyalar elle indirilmiş Debian paketleridir ve <code>dpkg</code> ile kurulur. Kurulum sırasında mavi bir seçim ekranı açılır.</p>
+  <p class="r"><code>sudo dpkg -i mysql-apt-config_0.8.40-1_all.deb</code><span>Depoyu ekler ve sürüm seçme ekranını açar.</span></p>
+  <p>Ekranda ok tuşlarıyla "MySQL Server &amp; Cluster" satırına gel, Enter'a bas ve <strong>mysql-8.4-lts</strong> ya da listede varsa <strong>mysql-9.7-lts</strong> seç. Sonra <strong>Ok</strong> satırına gelip Enter'a bas. MySQL 8.0'ın desteği Nisan 2026'da bitti, yeni kurulumda seçme.</p>
+
+  <h3>4. Paket listesini yenile</h3>
+  <p>Depo eklendi ama sunucu yeni depoda neler olduğunu henüz bilmiyor. Liste yenilenmeden <code>mysql-server</code> bulunamaz, bu adım atlanmaz.</p>
+  <p class="r"><code>sudo apt update</code><span>Yeni deponun paket listesini de indirir.</span></p>
+
+  <h3>5. MySQL'i kur</h3>
+  <p>Bu komut MySQL sunucusunu ve terminal istemcisini kurar. Kurulum sırasında root kullanıcısı için şifre sorar. Güçlü bir şifre yaz ve bir yere not et. Şifreyi boş bırakırsan root şifre yerine Linux'taki yönetici yetkisiyle girer, yani <code>sudo mysql</code> ile açılır.</p>
+  <p class="r"><code>sudo apt install mysql-server</code><span>MySQL'i kurar, hemen ve her açılışta kendiliğinden başlatır.</span></p>
+
+  <h3>6. Çalışıyor mu bak</h3>
+  <p class="r"><code>systemctl status mysql</code><span>Yeşil renkte <code>active (running)</code> yazıyorsa çalışıyor. Çıkmak için <code>q</code>.</span></p>
   <p class="r"><code>mysql --version</code><span>Kurulu sürümü yazar.</span></p>
-  <p>Root şifresini boş bırakırsan root, şifre yerine sistem kullanıcısıyla girer ve <code>sudo mysql</code> ile açılır.</p>
+  <p>Kurulum bitti. Sırada <a href="#guvenlik">ilk güvenlik ayarı</a> var.</p>
+
   <h3>Sürüm değiştirmek ya da depo anahtarı hatası</h3>
-  <p class="r"><code>sudo dpkg-reconfigure mysql-apt-config</code><span>Sürüm seçme ekranını yeniden açar, ardından <code>sudo apt update</code> çalıştır.</span></p>
-  <p>Depo anahtarı, paketlerin gerçekten MySQL'den geldiğini doğrulayan imzadır. <code>sudo apt update</code> MySQL deposu için anahtar (<code>NO_PUBKEY</code> ya da <code>EXPKEYSIG</code>) hatası verirse <code>mysql-apt-config</code>'in güncel sürümünü indirme sayfasından alıp yukarıdaki gibi yeniden kur. Yeni paket güncel anahtarı getirir.</p>
+  <p>Sonradan başka bir sürüme geçmek istersen seçim ekranını yeniden açabilirsin. Ardından <code>sudo apt update</code> ve <code>sudo apt upgrade</code> çalıştır.</p>
+  <p class="r"><code>sudo dpkg-reconfigure mysql-apt-config</code><span>Sürüm seçme ekranını yeniden açar.</span></p>
+  <p>Depo anahtarı, paketlerin gerçekten MySQL'den geldiğini doğrulayan imzadır ve belli aralıklarla yenilenir. <code>sudo apt update</code> MySQL deposu için <code>NO_PUBKEY</code> ya da <code>EXPKEYSIG</code> hatası verirse <code>mysql-apt-config</code>'in güncel sürümünü indirip 2. ve 3. adımları tekrarla. Yeni paket güncel anahtarı getirir.</p>
 </section>
 
 <section id="docker">
   <h2>Kurulum: Docker ile</h2>
-  <p class="lead">Docker, bir programı ihtiyaç duyduğu her şeyle birlikte container (yalıtılmış kutu) içinde çalıştıran araçtır. Sunucuda Docker varsa MySQL'i sisteme kurmadan böyle çalıştırabilirsin. Docker kurulumu ve komutları <a href="../docker.html">Docker sayfasında</a>.</p>
-  <p>Container, image denen hazır bir paketten açılır: <code>mysql:8.4</code>, Docker Hub'daki (image deposu) resmi MySQL 8.4 image'ıdır. Veritabanı dosyaları volume'da (birim, container silinse de kalan veri klasörü) durur.</p>
-  <p class="r"><code>docker run -d --name mysql --restart unless-stopped -e MYSQL_ROOT_PASSWORD=gizli -p 127.0.0.1:3306:3306 -v mysql-veri:/var/lib/mysql mysql:8.4</code><span>MySQL 8.4'ü arka planda başlatır, root şifresini <code>gizli</code> yapar, veriyi <code>mysql-veri</code> biriminde saklar, portu sadece sunucunun kendisine açar.</span></p>
-  <p class="r"><code>docker exec -it mysql mysql -u root -p</code><span>Container içindeki MySQL'e root olarak girer.</span></p>
-  <p class="r"><code>docker logs -f mysql</code><span>MySQL loglarını canlı izler, çıkmak için Ctrl+C.</span></p>
-  <p><code>gizli</code> yerine güçlü bir şifre yaz. 9.7 LTS için etiketi <code>mysql:9.7</code> yap; <code>latest</code> etiketi LTS olmayan sürüme gider.</p>
+  <p class="lead">Docker, bir programı ihtiyaç duyduğu her şeyle birlikte container (yalıtılmış kutu) içinde çalıştıran araçtır. Sunucunda Docker kuruluysa MySQL'i sisteme kurmadan bir kutu içinde çalıştırabilirsin. Kutuyu silince sistemde iz kalmaz. Docker kurulumu <a href="docker.html">Debian'a Docker kurulumu sayfasında</a>, komutları <a href="../docker.html">Docker sayfasında</a>.</p>
+  <p>Container, image denen hazır bir paketten açılır: <code>mysql:8.4</code>, Docker Hub'daki (image deposu) resmi MySQL 8.4 image'ıdır. Veritabanı dosyaları volume'da (container silinse de kalan veri klasörü) durur.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. MySQL'i başlat</h3>
+  <p>Komut uzun ama her parçası bir ayar: <code>-d</code> arka planda çalıştırır, <code>--restart unless-stopped</code> sunucu yeniden açılınca MySQL'i de açar, <code>MYSQL_ROOT_PASSWORD</code> root şifresini belirler, <code>-p 127.0.0.1:3306:3306</code> portu sadece sunucunun kendisine açar, <code>-v</code> veriyi <code>mysql-veri</code> biriminde saklar. <code>gizli</code> yerine güçlü bir şifre yaz.</p>
+  <p class="r"><code>docker run -d --name mysql --restart unless-stopped -e MYSQL_ROOT_PASSWORD=gizli -p 127.0.0.1:3306:3306 -v mysql-veri:/var/lib/mysql mysql:8.4</code><span>MySQL 8.4'ü arka planda başlatır.</span></p>
+  <p>9.7 LTS istiyorsan sondaki etiketi <code>mysql:9.7</code> yap. <code>latest</code> etiketini kullanma, LTS olmayan sürüme gider.</p>
+
+  <h3>2. Açıldığını izle</h3>
+  <p>İlk açılışta MySQL veri klasörünü hazırlar, bu birkaç saniye sürer. Kayıtlarda <code>ready for connections</code> yazısını görünce hazırdır.</p>
+  <p class="r"><code>docker logs -f mysql</code><span>MySQL kayıtlarını canlı izler, çıkmak için Ctrl+C.</span></p>
+
+  <h3>3. MySQL'e gir</h3>
+  <p class="r"><code>docker exec -it mysql mysql -u root -p</code><span>Container içindeki MySQL'e root olarak girer, 1. adımdaki şifreyi sorar.</span></p>
+  <p>Docker ile kurduysan <a href="#guvenlik">ilk güvenlik ayarı</a> gerekmez, <a href="#giris">kullanıcı açma</a> bölümüne geç.</p>
 </section>
 
 <section id="guvenlik">
   <h2>İlk güvenlik ayarı</h2>
-  <p class="lead">APT ile kurulumdan sonra bir kez çalıştırılır: anonim kullanıcıları (adı olmayan, şifresiz girilebilen deneme hesapları) ve test veritabanını siler, root'un uzaktan girişini kapatır.</p>
+  <p class="lead">Depodan kurulan MySQL'de deneme amaçlı bazı hesaplar ve ayarlar açık gelir. Bu komut kurulumdan sonra bir kez çalıştırılır ve bunları kapatır: anonim kullanıcıları (adı olmayan, şifresiz girilebilen deneme hesapları) ve test veritabanını siler, root'un uzaktan girişini kapatır.</p>
   <p class="r"><code>sudo mysql_secure_installation</code><span>Güvenlik sorularını sırayla sorar.</span></p>
+  <p>Sorulara şöyle cevap ver:</p>
   <ul>
-    <li>"VALIDATE PASSWORD component": şifre kuralı ister misin? Kendi kullanımın için <code>n</code> yeterli.</li>
+    <li>"VALIDATE PASSWORD component": şifrelere kural konsun mu? Kendi kullanımın için <code>n</code> yeterli.</li>
     <li>Root şifresini değiştirme sorusu: kurulumda verdiysen <code>n</code>.</li>
-    <li>Kalan sorular (anonim kullanıcı, root'un uzaktan girişi, test veritabanı, yetkileri yenileme): <code>y</code>.</li>
+    <li>Kalan sorular (anonim kullanıcı, root'un uzaktan girişi, test veritabanı, yetkileri yenileme): hepsine <code>y</code>.</li>
   </ul>
 </section>
 
 <section id="giris">
-  <h2>Giriş ve kullanıcı</h2>
-  <p class="lead">Uygulamalar root ile değil, kendi kullanıcısıyla bağlanır.</p>
-  <p class="r"><code>mysql -u root -p</code><span>MySQL'e root olarak girer, kurulumda verdiğin şifreyi sorar.</span></p>
-  <p class="r"><code>sudo mysql</code><span>Kurulumda root şifresini boş bıraktıysan root olarak böyle girilir.</span></p>
-  <p>Girişten sonra aşağıdaki SQL (veritabanı sorgu dili) kutusunu yapıştır. <code>uygulama</code>, <code>kullanici</code> ve <code>gizli</code> yerine kendi adlarını ve güçlü bir şifre yaz:</p>
+  <h2>Giriş, veritabanı ve kullanıcı</h2>
+  <p class="lead">Bir uygulama için genelde iki şey açılır: uygulamanın verilerini tutacak bir veritabanı ve sadece o veritabanına erişebilen bir kullanıcı. Uygulamaya root şifresini vermezsin. Böylece uygulamada bir açık çıksa bile diğer veritabanların güvende kalır.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. MySQL'e root olarak gir</h3>
+  <p class="r"><code>mysql -u root -p</code><span>Kurulumda verdiğin root şifresini sorar.</span></p>
+  <p>Kurulumda root şifresini boş bıraktıysan şöyle gir:</p>
+  <p class="r"><code>sudo mysql</code><span>Root olarak şifresiz girer.</span></p>
+
+  <h3>2. Veritabanını ve kullanıcıyı aç</h3>
+  <p>İçerideyken aşağıdaki kutuyu yapıştır. <code>uygulama</code>, <code>kullanici</code> ve <code>gizli</code> yerine kendi adlarını ve güçlü bir şifre yaz.</p>
   <div class="blk"><div class="bh"><span>Veritabanı ve kullanıcı açma (SQL)</span></div><pre><code>CREATE DATABASE uygulama CHARACTER SET utf8mb4;
 CREATE USER 'kullanici'@'localhost' IDENTIFIED BY 'gizli';
 GRANT ALL PRIVILEGES ON uygulama.* TO 'kullanici'@'localhost';</code></pre></div>
   <p>İlk satır veritabanını açar. <code>utf8mb4</code>, Türkçe harfler ve emoji dahil her karakteri saklayan karakter setidir. İkinci satır kullanıcıyı açar: <code>@'localhost'</code> bu kullanıcının sadece sunucunun kendisinden girebileceğini söyler. Üçüncü satır kullanıcıya bu veritabanında her işi yapma yetkisi verir.</p>
-  <p class="r"><code>mysql -u kullanici -p uygulama</code><span>Yeni kullanıcıyla girer, şifreyi sorar.</span></p>
+
+  <h3>3. Çık ve yeni kullanıcıyla dene</h3>
+  <p class="r"><code>exit</code><span>MySQL'den çıkar.</span></p>
+  <p class="r"><code>mysql -u kullanici -p uygulama</code><span>Yeni kullanıcıyla girer. Şifreyi sorar ve hatasız açılırsa her şey hazır.</span></p>
+  <p>Uygulamanın ayar dosyasına (Laravel'de <code>.env</code>) sunucu olarak <code>127.0.0.1</code>, port <code>3306</code>, bu veritabanı adı, kullanıcı adı ve şifresi yazılır.</p>
+
   <h3>Sık kullanılan SQL komutları</h3>
+  <p>Bu komutlar sırayla değil, ihtiyaç olduğunda MySQL'in içinde kullanılır. Her SQL komutu noktalı virgülle biter.</p>
   <p class="r"><code>SHOW DATABASES;</code><span>Veritabanlarını listeler.</span></p>
   <p class="r"><code>SELECT user, host FROM mysql.user;</code><span>Kullanıcıları listeler.</span></p>
   <p class="r"><code>SHOW GRANTS FOR 'kullanici'@'localhost';</code><span>Kullanıcının yetkilerini gösterir.</span></p>
   <p class="r"><code>ALTER USER 'kullanici'@'localhost' IDENTIFIED BY 'yeni-gizli';</code><span>Kullanıcının şifresini değiştirir.</span></p>
   <p class="r"><code>DROP DATABASE uygulama;</code><span>Veritabanını içindeki her şeyle siler.</span></p>
-  <div class="note warn"><p><code>DROP DATABASE</code> geri alınamaz, onay da sormaz. Önce yedek al.</p></div>
-  <p class="r"><code>exit</code><span>MySQL'den çıkar.</span></p>
+  <div class="note warn"><p><code>DROP DATABASE</code> geri alınamaz, onay da sormaz. Önce <a href="#yedek">yedek al</a>.</p></div>
 </section>
 
 <section id="yedek">
   <h2>Yedek alma ve geri yükleme</h2>
-  <p class="lead">Yedek, tabloları yeniden kuran SQL komutlarından oluşan bir metin dosyasıdır.</p>
-  <p class="r"><code>mysqldump -u root -p --single-transaction uygulama &gt; uygulama.sql</code><span>Tek veritabanını, çalışırken kilitlemeden yedekler.</span></p>
+  <p class="lead">Yedek, tabloları ve içlerindeki verileri yeniden kuran SQL komutlarından oluşan bir metin dosyasıdır. Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır. Sunucuyu değiştirmeden, büyük bir güncellemeden ya da veri silen bir işten önce mutlaka yedek al.</p>
+  <p class="r"><code>mysqldump -u root -p --single-transaction uygulama &gt; uygulama.sql</code><span>Tek veritabanını yedekler. <code>--single-transaction</code> yedek alınırken uygulamanın çalışmaya devam etmesini sağlar.</span></p>
   <p class="r"><code>mysqldump -u root -p --single-transaction --all-databases &gt; hepsi.sql</code><span>Bütün veritabanlarını tek dosyaya yedekler.</span></p>
-  <p class="r"><code>mysqldump -u root -p --single-transaction uygulama | gzip &gt; uygulama.sql.gz</code><span>Yedeği sıkıştırarak yazar.</span></p>
-  <p class="r"><code>mysql -u root -p uygulama &lt; uygulama.sql</code><span>Yedeği <code>uygulama</code> veritabanına geri yükler (veritabanı önceden açılmış olmalı).</span></p>
-  <p>Root şifresini boş bıraktıysan bu komutlarda <code>-u root -p</code> yerine başa <code>sudo</code> yaz (ör. <code>sudo mysqldump --single-transaction uygulama &gt; uygulama.sql</code>).</p>
+  <p class="r"><code>mysqldump -u root -p --single-transaction uygulama | gzip &gt; uygulama.sql.gz</code><span>Yedeği sıkıştırarak yazar, dosya birkaç kat küçülür.</span></p>
+  <p class="r"><code>mysql -u root -p uygulama &lt; uygulama.sql</code><span>Yedeği <code>uygulama</code> veritabanına geri yükler. Veritabanı önceden açılmış olmalı.</span></p>
+  <p>Root şifresini boş bıraktıysan bu komutlarda <code>-u root -p</code> yerine başa <code>sudo</code> yaz, örnek: <code>sudo mysqldump --single-transaction uygulama &gt; uygulama.sql</code>.</p>
   <div class="note warn"><p>Geri yükleme, yedekte bulunan tabloları önce siler sonra yeniden kurar. Veritabanındaki güncel veriler yedekteki haliyle değişir.</p></div>
 </section>
 
 <section id="uzak">
   <h2>Uzaktan bağlanmak</h2>
-  <p class="lead">En güvenli yol 3306 portunu açmak yerine SSH tüneli (şifreli SSH bağlantısı üzerinden port yönlendirme) kurmaktır.</p>
-  <p class="r"><code>ssh -L 3306:127.0.0.1:3306 kullanici@sunucu</code><span>Kendi bilgisayarında çalıştır: sunucudaki MySQL, sen bu pencereyi açık tuttukça bilgisayarında <code>127.0.0.1:3306</code> adresinden açılır.</span></p>
-  <p>DBeaver ya da MySQL Workbench (veritabanını tablolar halinde gösteren ücretsiz masaüstü programları) ile <code>127.0.0.1</code>, port <code>3306</code>, MySQL kullanıcın ve şifrenle bağlan. Kendi bilgisayarında da MySQL varsa 3306 doludur. Komutun başındaki <code>3306</code>'yı <code>13306</code> yap ve o porta bağlan.</p>
-  <p>MySQL'in kendi varsayılanı bütün ağ arayüzlerini dinlemektir (<code>bind-address</code>, hangi adresin dinleneceği ayarı). Sadece sunucunun kendisinden bağlansın istiyorsan önce kontrol et:</p>
+  <p class="lead">Veritabanını kendi bilgisayarından tablolar halinde görmek istersen akla ilk gelen 3306 portunu internete açmaktır. Bu, veritabanını dünyadaki şifre deneme saldırılarına açar. Daha güvenli yol SSH tünelidir: zaten kullandığın şifreli SSH bağlantısının içinden MySQL'e ulaşırsın, port kapalı kalır.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. SSH tünelini aç</h3>
+  <p>Bu komutu sunucuda değil, <strong>kendi bilgisayarında</strong> çalıştır. <code>kullanici@sunucu</code> yerine sunucuya bağlanırken kullandığın adı ve adresi yaz. Pencere açık kaldıkça sunucudaki MySQL senin bilgisayarında <code>127.0.0.1:3306</code> adresinden açılır.</p>
+  <p class="r"><code>ssh -L 3306:127.0.0.1:3306 kullanici@sunucu</code><span>Tüneli açar. Kapatmak için bu pencerede <code>exit</code> yaz.</span></p>
+
+  <h3>2. Veritabanı programıyla bağlan</h3>
+  <p>DBeaver ya da MySQL Workbench (veritabanını tablolar halinde gösteren ücretsiz masaüstü programları) aç ve sunucu olarak <code>127.0.0.1</code>, port <code>3306</code>, MySQL kullanıcı adın ve şifrenle bağlan. Kendi bilgisayarında da MySQL çalışıyorsa 3306 doludur. Bu durumda komutun başındaki <code>3306</code>'yı <code>13306</code> yap ve o porta bağlan.</p>
+
+  <h3>MySQL sadece sunucunun kendisini dinlesin</h3>
+  <p>MySQL'in kendi varsayılanı bütün ağ arayüzlerini dinlemektir. Güvenlik duvarın yoksa bu, portun internete açık olması demektir. Hangi adresin dinlendiğini <code>bind-address</code> ayarı belirler. Önce MySQL'e girip kontrol et:</p>
   <p class="r"><code>SELECT @@bind_address;</code><span>MySQL içinde çalıştır: <code>*</code> ya da <code>0.0.0.0</code> çıkarsa her yerden bağlantı kabul ediliyor demektir.</span></p>
-  <p class="r"><code>sudo nano /etc/mysql/mysql.conf.d/mysqld.cnf</code><span>Ayar dosyasını açar, <code>[mysqld]</code> altına <code>bind-address = 127.0.0.1</code> satırını ekle.</span></p>
+  <p>Öyleyse ayar dosyasını aç ve <code>[mysqld]</code> satırının altına <code>bind-address = 127.0.0.1</code> ekle, sonra servisi yeniden başlat:</p>
+  <p class="r"><code>sudo nano /etc/mysql/mysql.conf.d/mysqld.cnf</code><span>MySQL ayar dosyasını açar.</span></p>
   <p class="r"><code>sudo systemctl restart mysql</code><span>Ayarın geçmesi için servisi yeniden başlatır.</span></p>
-  <div class="note warn"><p>3306 portunu herkese açık bırakmak veritabanını internetteki şifre denemelerine açar. Uzaktan erişim gerekiyorsa güvenlik duvarında sadece kendi IP adresine izin ver.</p></div>
-  <p class="r"><code>sudo ufw allow from 203.0.113.10 to any port 3306 proto tcp</code><span>3306 portunu güvenlik duvarında sadece bu IP'ye açar (<code>203.0.113.10</code> örnek, kendi IP'ni yaz). <code>ufw</code>, sunucuya hangi porttan kimin bağlanabileceğini belirleyen basit güvenlik duvarıdır. Debian'da kurulu gelmez, kurulu ve açık değilse bu kural hiçbir şeyi engellemez.</span></p>
+
+  <h3>Portu gerçekten açmak gerekiyorsa</h3>
+  <div class="note warn"><p>3306 portunu herkese açık bırakma. Başka bir sunucudan bağlanman şartsa güvenlik duvarında sadece o sunucunun IP adresine izin ver.</p></div>
+  <p class="r"><code>sudo ufw allow from 203.0.113.10 to any port 3306 proto tcp</code><span>3306 portunu sadece bu IP'ye açar (<code>203.0.113.10</code> örnek, kendi IP'ni yaz). <code>ufw</code> Debian'da kurulu gelmez, kurulu ve açık değilse bu kural hiçbir şeyi engellemez.</span></p>
+  <p>Bu durumda <code>bind-address</code> da <code>0.0.0.0</code> olmalı ve kullanıcı <code>'kullanici'@'localhost'</code> yerine <code>'kullanici'@'203.0.113.10'</code> olarak açılmalıdır.</p>
 </section>
 
 <section id="gunluk">
   <h2>Servis ve loglar</h2>
-  <p class="lead">APT ile kurulumda servisin adı <code>mysql</code>. Log, programın tuttuğu olay ve hata kayıtlarıdır. Bir şey çalışmıyorsa ilk bakılacak yer burasıdır.</p>
+  <p class="lead">Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır. Depodan kurulumda servisin adı <code>mysql</code>'dir. Log, programın tuttuğu olay ve hata kayıtlarıdır. MySQL açılmıyorsa ya da uygulama bağlanamıyorsa ilk bakılacak yer burasıdır.</p>
   <p class="r"><code>sudo systemctl restart mysql</code><span>Servisi yeniden başlatır, ayar değişikliğinden sonra gerekir.</span></p>
   <p class="r"><code>sudo systemctl stop mysql</code><span>Servisi durdurur.</span></p>
-  <p class="r"><code>sudo tail -f /var/log/mysql/error.log</code><span>Hata logunu canlı izler, çıkmak için Ctrl+C.</span></p>
+  <p class="r"><code>sudo tail -f /var/log/mysql/error.log</code><span>Hata kayıtlarını canlı izler, çıkmak için Ctrl+C.</span></p>
   <p class="r"><code>sudo journalctl -u mysql</code><span>Servisin başlama ve durma kayıtlarını gösterir.</span></p>
 </section>
 
 <section id="kaldirma">
   <h2>Kaldırma</h2>
-  <p class="lead">MySQL paketlerini ayarlarıyla birlikte kaldırır.</p>
-  <div class="note warn"><p>Veritabanları <code>/var/lib/mysql</code> içinde durur. Kaldırırken veri klasörlerinin silinmesi sorulursa evet dersen bütün veritabanları geri getirilemez şekilde silinir. Önce yedek al.</p></div>
+  <p class="lead">MySQL'e artık ihtiyacın yoksa paketleri ayarlarıyla birlikte kaldırabilirsin.</p>
+  <div class="note warn"><p>Veritabanları <code>/var/lib/mysql</code> içinde durur. Kaldırırken veri klasörlerinin silinmesi sorulursa evet dersen bütün veritabanları geri getirilemez şekilde silinir. Önce <a href="#yedek">yedek al</a>.</p></div>
+  <p class="note">Depodan kurduysan aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. MySQL'i kaldır</h3>
   <p class="r"><code>sudo apt purge mysql-server mysql-community-server</code><span>MySQL sunucusunu ve ayarlarını kaldırır.</span></p>
-  <p class="r"><code>sudo apt autoremove --purge</code><span>Artık kullanılmayan bağımlılıkları ayarlarıyla birlikte kaldırır.</span></p>
-  <p class="r"><code>docker rm -f mysql</code><span>Docker ile kurduysan container'ı kaldırır, <code>mysql-veri</code> birimindeki veri kalır.</span></p>
+  <h3>2. Artık gerekmeyen paketleri temizle</h3>
+  <p class="r"><code>sudo apt autoremove --purge</code><span>MySQL ile gelen ve artık kullanılmayan paketleri ayarlarıyla birlikte kaldırır.</span></p>
+  <h3>Docker ile kurduysan</h3>
+  <p class="r"><code>docker rm -f mysql</code><span>Container'ı durdurup kaldırır. <code>mysql-veri</code> birimindeki veri kalır, tamamen silmek için <code>docker volume rm mysql-veri</code>.</span></p>
 </section>
 
 <section id="kaynaklar">

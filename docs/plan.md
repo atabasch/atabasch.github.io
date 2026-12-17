@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**16. Kalan Debian sayfaları yeni düzende**: kullanıcı Nginx örneğini ve telefonda "Bu sayfada" kutusunun boyunu onaylayınca başlar. İlk commit Apache, MySQL, MariaDB, PostgreSQL, MongoDB.
+**17. Claude Code rehberi ve eklentiler sayfası doğal, yönlendirici dille baştan yazılır.** Kullanıcının örneği: "Proje için bilgisayarda boş bir klasör oluşturulur. Her adımda geri dönebilmek için projeye git eklenir…" Sıralı işler numaralı adımlarla, `docs/kurallar.md` İçerik kuralları geçerli.
 
 ## Adımlar
 
@@ -161,7 +161,10 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
   - Kullanıcı kararı (2026-12-17): liste sağda ayrı sütun; önce Nginx örneği, onaydan sonra diğer sayfalar.
   - Ek düzeltme: telefonda (900 piksel altı) bölüm menüsü olan sayfalar (Docker, Git, Claude, Dokploy, Cloudflare) aşağı kaydırılamıyordu, sayfa sürekli menüye geri çekiliyordu. Test `tests/ortak.spec.js` içinde.
   - Açık kalan: 1200 piksel altında liste içeriğin üstünde yan yana dizili kutu; 375 pikselde yaklaşık 430 piksel yer kaplıyor. Kullanıcı isterse telefonda kapalı açılan kutuya çevrilir.
-- [ ] 16. Kalan Debian sayfaları yeni düzende: Apache, MySQL, MariaDB, PostgreSQL, MongoDB, PHP, Python, Node.js, Docker, Git, RAR (üç commit: web+veritabanı, diller, yardımcılar)
+- [x] 16. Kalan Debian sayfaları yeni düzende: Apache, MySQL, MariaDB, PostgreSQL, MongoDB, PHP, Python, Node.js, Docker, Git, RAR
+  - Test: `tests/icindekiler.spec.js` her sayfada en az bir bölümde "sırayla" notu ve ardından "1." ile başlayan `h3` arar. Önce 11 sayfada kırmızı görüldü.
+  - Tek commit: commit kancası kırmızı testle commit'e izin vermediği için üç commit yerine bir commit atıldı.
+  - İçerik doğrulayıcı yeni açıklamalardaki 12 iddiayı okudu: MongoDB 9.0 belgesi resmi destek listesinde Debian 12'yi saymıyor (depoda paket var, sayfaya not ve 8.0 yolu eklendi), Apache'de "reload yetmez" yumuşatıldı, Laravel `mariadb` için sürüm notu eklendi.
 - [ ] 17. Claude Code rehberi ve eklentiler sayfası doğal, yönlendirici dille baştan yazılır
 - [ ] 18. Docker, Git, Dokploy ve Cloudflare sayfaları yeni düzende
 - [ ] 19. Son kontrol
@@ -191,3 +194,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-17 | 11b. Tema yenileme | Krem ve bal sarısı palet, ferah yazı, yuvarlak köşeler, üst menüde açık/koyu düğmesi (seçim saklanıyor). Telefonda düğme kayan menünün sağında sabit duruyor. İnceleme arama kutusu odağını, koyu temada bir bölümün soluk yazısını ve kartlardaki fazla çizgiyi buldu, düzeltildi. |
 | 2026-12-17 | 12. Docker, Git ve RAR sayfaları (Debian) | Docker resmi deposundan (Debian'ın docker.io paketi eski), Git Debian deposundan, RAR için non-free deposu. İçerik doğrulayıcılar komut hatası bulmadı; rar'ın 40 günlük deneme olduğu, 7zip-rar (sadece Debian 13), eksik uyarılar ve açıklamalar düzeltildi, açılmayan iki kılavuz linki değiştirildi. GitHub belgesi artık ecdsa anahtarı gösterdiği için kökteki Git sayfası da ecdsa'ya geçti. |
 | 2026-12-17 | 15. Yeni anlatım düzeni ve sağda içindekiler | Debian giriş sayfasına Debian, paket listesi ve sudo anlatımı; Nginx sayfası numaralı adımlarla. İnceleme, telefonda bölüm menüsü olan sayfaların aşağı kaydırılamadığını buldu (yayında da vardı), düzeltildi ve teste bağlandı. |
+| 2026-12-17 | 16. Kalan Debian sayfaları yeni düzende | 11 sayfa numaralı adımlarla. Doğrulayıcı MongoDB 9.0'ın Debian 12'yi resmi desteklemediğini buldu, sayfaya not eklendi. |

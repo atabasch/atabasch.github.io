@@ -66,7 +66,7 @@
 
 <section id="kavramlar">
   <h2>Temel kavramlar</h2>
-  <p class="lead">Sayfadaki komutlar bu altı kelimeyi kullanır.</p>
+  <p class="lead">Sayfadaki komutlar şu kelimeleri kullanır.</p>
   <dl class="terms">
     <div><dt>python3</dt><dd>Python kodunu çalıştıran program (yorumlayıcı). Debian'da komutun adı <code>python3</code>, <code>python</code> değil.</dd></div>
     <div><dt>pip</dt><dd>Python'un paket yöneticisi. Başkalarının yazdığı hazır kütüphaneleri (paketleri) PyPI adlı paket deposundan indirip kurar.</dd></div>
@@ -79,51 +79,95 @@
 
 <section id="kurulum">
   <h2>Kurulum</h2>
-  <p class="lead">Debian 13'te Python 3.13, Debian 12'de 3.11 gelir. Python çoğu kurulumda hazırdır, pip ve sanal ortam aracı ayrı paketlerdir.</p>
-  <p class="r"><code>python3 --version</code><span>Kurulu sürümü yazar. "command not found" derse Python kurulu değildir.</span></p>
-  <p class="r"><code>sudo apt update</code><span>Paket listesini yeniler.</span></p>
+  <p class="lead">Python çoğu Debian kurulumunda zaten hazırdır, çünkü Debian'ın kendi araçları da Python kullanır. Debian 13'te Python 3.13, Debian 12'de 3.11 gelir. Proje geliştirmek için gereken pip (paket yöneticisi) ve sanal ortam aracı ise ayrı paketlerdir ve elle kurulur.</p>
+  <p>Terminal, <code>sudo</code>, paket ve paket listesi ne demek bilmiyorsan önce <a href="./#debian-nedir">Debian giriş sayfasına</a> bak.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula. Her adımın altında o komutun ne yaptığı ve neden gerektiği yazıyor.</p>
+
+  <h3>1. Python kurulu mu bak</h3>
+  <p class="r"><code>python3 --version</code><span>Kurulu sürümü yazar. "command not found" derse Python kurulu değildir, 3. adım onu da kurar.</span></p>
+
+  <h3>2. Paket listesini yenile</h3>
+  <p>Sunucu, hangi programın hangi sürümle kurulabileceğini bir listeden okur. Liste eskiyse paket bulunamayabilir (<a href="./#paket-listesi">paket listesi nedir?</a>).</p>
+  <p class="r"><code>sudo apt update</code><span>Paket listesini Debian'ın sunucularından yeniden indirir.</span></p>
+
+  <h3>3. Python, pip ve sanal ortam aracını kur</h3>
+  <p>Bu üç paketle Python projesi geliştirmek için gereken her şey hazır olur. Python zaten kuruluysa ona dokunmaz, sadece eksikleri ekler.</p>
   <p class="r"><code>sudo apt install python3 python3-venv python3-pip</code><span>Python'u, sanal ortam aracını ve pip'i kurar.</span></p>
-  <p class="r"><code>sudo apt install python-is-python3</code><span>İsteğe bağlı: <code>python</code> komutunu da <code>python3</code>'e yönlendirir. Eski betikler ve kılavuzlar için kolaylık.</span></p>
-  <p class="r"><code>sudo apt install build-essential python3-dev</code><span>Bazı paketler kurulurken C kodu derlenir ve "gcc not found" ya da "Python.h" hatası verir. Bu iki paket derleyiciyi ve gereken başlık dosyalarını kurar.</span></p>
+
+  <h3>4. İsteğe bağlı: python komutu</h3>
+  <p>Debian'da komutun adı <code>python</code> değil <code>python3</code>'tür. İnternetteki eski kılavuzlar ve betikler <code>python</code> yazar ve "command not found" hatası alır. Bu paket <code>python</code> yazınca da <code>python3</code>'ün çalışmasını sağlar.</p>
+  <p class="r"><code>sudo apt install python-is-python3</code><span><code>python</code> komutunu <code>python3</code>'e yönlendirir.</span></p>
+
+  <h3>5. İsteğe bağlı: derleme araçları</h3>
+  <p>Bazı Python paketleri kurulurken C dilinde yazılmış kısımları derlenir. Bu araçlar yoksa kurulum "gcc not found" ya da "Python.h: No such file" hatasıyla durur. Böyle bir hata görürsen bu iki paketi kur ve tekrar dene.</p>
+  <p class="r"><code>sudo apt install build-essential python3-dev</code><span>Derleyiciyi ve Python'un başlık dosyalarını kurar.</span></p>
+  <p>Kurulum bitti. Sırada <a href="#venv">projen için sanal ortam açmak</a> var. Doğrudan <code>pip install</code> yazarsan bir hata alırsın, sebebi hemen aşağıda.</p>
 </section>
 
 <section id="pip-hatasi">
   <h2>externally-managed-environment hatası</h2>
-  <p class="lead">Debian 12 ve 13'te sanal ortam dışında <code>pip install</code> yazınca bu hata gelir. Bu bir arıza değil, koruma: pip'in kurduğu paket Debian'ın kendi araçlarının kullandığı bir paketin üzerine yazıp onları bozabilir.</p>
+  <p class="lead">Debian 12 ve 13'te sanal ortam dışında <code>pip install</code> yazınca bu hata gelir. Bu bir arıza değil, bir korumadır: pip'in kurduğu paket, Debian'ın kendi araçlarının kullandığı bir paketin üzerine yazıp onları bozabilir. Debian bunu engellemek için sistem Python'una pip ile paket kurulmasına izin vermez.</p>
   <div class="blk"><div class="bh"><span>Görülen hata</span></div><pre><code>error: externally-managed-environment
 
 × This environment is externally managed</code></pre></div>
   <p>Ne kuracağına göre üç doğru yol var:</p>
   <ul>
-    <li>Bir projenin kütüphanesi (Django, requests): projede <a href="#venv">sanal ortam</a> aç, pip'i orada kullan.</li>
-    <li>Terminalde çalışan bir program (httpie, yt-dlp): <a href="#pipx">pipx</a> ile kur.</li>
-    <li>Debian'ın paketlediği bir kütüphane: apt ile kur, örnek <code>sudo apt install python3-requests</code>. Paket adları <code>python3-</code> ile başlar.</li>
+    <li>Bir projenin kütüphanesi (Django, requests gibi): projede <a href="#venv">sanal ortam</a> aç, pip'i orada kullan. En sık durum budur.</li>
+    <li>Terminalde çalışan bir program (httpie, yt-dlp gibi): <a href="#pipx">pipx</a> ile kur.</li>
+    <li>Debian'ın paketlediği bir kütüphane: apt ile kur, örnek <code>sudo apt install python3-requests</code>. Bu paketlerin adı <code>python3-</code> ile başlar.</li>
   </ul>
   <div class="note warn"><p>İnternette önerilen <code>pip install --break-system-packages</code> hatayı susturur ama koruduğu şeyi de kapatır. Sistem Python'una kurulan paket, apt güncellemelerinden sonra Debian araçlarını bozabilir. Kullanma.</p></div>
 </section>
 
 <section id="venv">
   <h2>Sanal ortam ve pip</h2>
-  <p class="lead">Her proje kendi klasöründe bir <code>.venv</code> klasörü açar. Ortam etkinken <code>python</code> ve <code>pip</code> komutları bu klasördeki Python'u kullanır, <code>sudo</code> gerekmez.</p>
-  <p class="r"><code>python3 -m venv .venv</code><span>Proje klasöründe <code>.venv</code> adlı sanal ortamı açar.</span></p>
+  <p class="lead">Sanal ortam, bir projeye ait ayrı bir paket klasörüdür. Her proje kendi klasöründe bir <code>.venv</code> klasörü açar ve paketleri oraya kurar. Böylece bir projenin istediği Django sürümü ötekini bozmaz, sistem Python'una da dokunulmaz. Ortam etkinken <code>python</code> ve <code>pip</code> komutları bu klasördeki Python'u kullanır ve <code>sudo</code> gerekmez.</p>
+  <p class="note">Aşağıdaki adımları proje klasöründe sırayla uygula. Proje klasörüne <code>cd</code> ile geç, örnek: <code>cd ~/projem</code>.</p>
+
+  <h3>1. Sanal ortamı aç</h3>
+  <p>Bu komut bir kez çalıştırılır ve proje klasöründe <code>.venv</code> adlı klasörü oluşturur.</p>
+  <p class="r"><code>python3 -m venv .venv</code><span>Proje klasöründe sanal ortamı açar.</span></p>
+
+  <h3>2. Ortamı etkinleştir</h3>
+  <p>Ortam açıldı ama terminal hâlâ sistem Python'unu kullanıyor. Bu komut terminale "bu projenin Python'unu kullan" der. Her yeni terminal penceresinde bu komutu tekrar yazman gerekir.</p>
   <p class="r"><code>source .venv/bin/activate</code><span>Sanal ortamı etkinleştirir. Satırın başında <code>(.venv)</code> yazısı görünür.</span></p>
-  <p class="r"><code>pip install requests</code><span>Ortam etkinken paketi sadece bu projeye kurar. Örnekteki paket web istekleri gönderir.</span></p>
-  <p class="r"><code>pip list</code><span>Ortamdaki paketleri listeler.</span></p>
+
+  <h3>3. Paketleri kur</h3>
+  <p>Ortam etkinken <code>pip install</code> artık hata vermez ve paketi sadece bu projeye kurar. Projede <code>requirements.txt</code> dosyası varsa paketleri oradan kur, yoksa tek tek ekle.</p>
+  <p class="r"><code>pip install -r requirements.txt</code><span>Listedeki paketleri sürümleriyle kurar. Projeyi git ile indirince ilk iş budur.</span></p>
+  <p class="r"><code>pip install requests</code><span>Tek bir paketi kurar. Örnekteki paket web istekleri gönderir.</span></p>
+
+  <h3>4. Paket listesini kaydet</h3>
+  <p>Projeye paket ekledikçe listeyi güncelle. Proje başka bir bilgisayara ya da sunucuya taşınınca aynı paketler bu dosyadan kurulur.</p>
   <p class="r"><code>pip freeze &gt; requirements.txt</code><span>Kurulu paketleri sürümleriyle <code>requirements.txt</code> dosyasına yazar.</span></p>
-  <p class="r"><code>pip install -r requirements.txt</code><span>Listedeki paketleri kurar. Projeyi yeni sunucuya taşıyınca ortam açıldıktan sonra ilk iş budur.</span></p>
+  <div class="note"><p><code>.venv</code> klasörü başka klasöre ya da sunucuya kopyalanınca çalışmaz. Git'e (kod geçmişini tutan araç) ekleme: <code>.gitignore</code> dosyasına <code>.venv/</code> satırını yaz. Yeni yerde ortamı yeniden aç ve <code>requirements.txt</code>'den kur.</p></div>
+
+  <h3>Sık kullanılanlar</h3>
+  <p>Bu komutlar sırayla değil, ihtiyaç olduğunda ortam etkinken kullanılır.</p>
+  <p class="r"><code>pip list</code><span>Ortamdaki paketleri listeler.</span></p>
   <p class="r"><code>pip install --upgrade requests</code><span>Paketi en yeni sürüme günceller.</span></p>
   <p class="r"><code>pip uninstall requests</code><span>Paketi ortamdan kaldırır.</span></p>
   <p class="r"><code>deactivate</code><span>Sanal ortamdan çıkar.</span></p>
   <p class="r"><code>.venv/bin/python app.py</code><span>Ortamı etkinleştirmeden, ortamdaki Python ile çalıştırır. Betiklerde ve zamanlanmış görevlerde (komutları belli saatlerde çalıştıran cron gibi) bu biçim kullanılır.</span></p>
-  <div class="note"><p><code>.venv</code> klasörü başka klasöre ya da sunucuya kopyalanınca çalışmaz. Git'e (kod geçmişini tutan araç) ekleme: Git'in görmezden geleceği dosyaların listesi olan <code>.gitignore</code> dosyasına <code>.venv/</code> satırını yaz. Yeni yerde ortamı yeniden aç ve <code>requirements.txt</code>'den kur.</p></div>
 </section>
 
 <section id="pipx">
   <h2>Komut satırı programları: pipx</h2>
-  <p class="lead">pipx her programı kendi sanal ortamına kurar ve komutunu her yerden çalışır yapar. Programlar <code>~/.local/bin</code> klasörüne, sadece senin kullanıcın için kurulur.</p>
+  <p class="lead">Bazı Python paketleri kütüphane değil, terminalde çalışan programdır (httpie, yt-dlp gibi). Bunları her projeye ayrı kurmak anlamsızdır. pipx her programı kendi gizli sanal ortamına kurar ve komutunu her klasörden çalışır yapar. Programlar <code>~/.local/bin</code> klasörüne, sadece senin kullanıcın için kurulur.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. pipx'i kur</h3>
   <p class="r"><code>sudo apt install pipx</code><span>pipx'i kurar.</span></p>
-  <p class="r"><code>pipx ensurepath</code><span><code>~/.local/bin</code> klasörünü komut yoluna (PATH) ekler. Etkisi için terminali kapatıp aç.</span></p>
-  <p class="r"><code>pipx install httpie</code><span>Örnek: web isteklerini terminalden göndermeye yarayan httpie programını kurar.</span></p>
+
+  <h3>2. Komut yolunu ayarla</h3>
+  <p>Terminal bir komutu sadece belli klasörlerde arar (PATH). Bu komut pipx'in programları koyduğu klasörü o listeye ekler. Etkisi için terminali kapatıp yeniden aç.</p>
+  <p class="r"><code>pipx ensurepath</code><span><code>~/.local/bin</code> klasörünü komut yoluna ekler.</span></p>
+
+  <h3>3. Programı kur</h3>
+  <p class="r"><code>pipx install httpie</code><span>Örnek: web isteklerini terminalden göndermeye yarayan httpie programını kurar. Sonra <code>http</code> komutu her yerden çalışır.</span></p>
+
+  <h3>Sık kullanılanlar</h3>
+  <p>Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır.</p>
   <p class="r"><code>pipx list</code><span>pipx ile kurulan programları listeler.</span></p>
   <p class="r"><code>pipx upgrade-all</code><span>Bütün programları günceller.</span></p>
   <p class="r"><code>pipx uninstall httpie</code><span>Programı ve ortamını kaldırır.</span></p>
@@ -131,8 +175,15 @@
 
 <section id="servis">
   <h2>Web uygulamasını servis olarak çalıştırmak</h2>
-  <p class="lead">Flask ya da Django uygulaması sunucuda Gunicorn (Python web uygulamalarını çalıştıran sunucu programı) ile çalıştırılır. systemd (Debian'da servisleri başlatan ve izleyen sistem) onu açılışta başlatır, çökerse yeniden açar. Örnekte uygulama <code>/srv/uygulama</code> klasöründe ve sanal ortamı hazır.</p>
+  <p class="lead">Flask ya da Django uygulamasını terminalde <code>python app.py</code> ile çalıştırırsan terminali kapatınca uygulama da kapanır. Sunucuda uygulama Gunicorn (Python web uygulamalarını çalıştıran sunucu programı) ile çalıştırılır ve systemd'ye (Debian'da servisleri başlatan ve izleyen sistem) teslim edilir. systemd uygulamayı sunucu açılınca başlatır, çökerse yeniden açar.</p>
+  <p>Bu örnekte uygulama <code>/srv/uygulama</code> klasöründe ve <a href="#venv">sanal ortamı</a> hazır.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Gunicorn'u kur</h3>
   <p class="r"><code>/srv/uygulama/.venv/bin/pip install gunicorn</code><span>Gunicorn'u uygulamanın sanal ortamına kurar.</span></p>
+
+  <h3>2. Servis dosyasını yaz</h3>
+  <p>Servis dosyası systemd'ye uygulamanın nerede durduğunu, hangi komutla başlatılacağını ve hangi kullanıcıyla çalışacağını söyler.</p>
   <p class="r"><code>sudo nano /etc/systemd/system/uygulama.service</code><span>Servis dosyasını açar. Aşağıdaki kutuyu yapıştır.</span></p>
   <div class="blk"><div class="bh"><span>/etc/systemd/system/uygulama.service</span></div><pre><code>[Unit]
 Description=Python uygulamasi
@@ -146,36 +197,69 @@ Restart=always
 
 [Install]
 WantedBy=multi-user.target</code></pre></div>
-  <p><code>app:app</code>, <code>app.py</code> dosyasındaki <code>app</code> nesnesi demektir (Flask). Django'da <code>proje.wsgi</code> yazılır: Django'nun Gunicorn gibi sunuculara açılan giriş dosyası, <code>proje</code> yerine kendi proje adın gelir. <code>www-data</code>, web sunucusunun kullandığı yetkisi kısıtlı Linux kullanıcısıdır. Uygulama klasöre dosya yazıyorsa (yüklenen resimler, SQLite veritabanı) klasörün sahibini değiştir: <code>sudo chown -R www-data: /srv/uygulama</code>.</p>
-  <p class="r"><code>sudo systemctl daemon-reload</code><span>systemd'ye yeni servis dosyasını okutur.</span></p>
+  <p><code>app:app</code>, <code>app.py</code> dosyasındaki <code>app</code> nesnesi demektir (Flask). Django'da <code>proje.wsgi</code> yazılır, <code>proje</code> yerine kendi proje adın gelir. <code>www-data</code>, web sunucusunun kullandığı yetkisi kısıtlı Linux kullanıcısıdır. Uygulama klasöre dosya yazıyorsa (yüklenen resimler, SQLite veritabanı) klasörün sahibini değiştir: <code>sudo chown -R www-data: /srv/uygulama</code>.</p>
+
+  <h3>3. systemd'ye yeni dosyayı okut</h3>
+  <p class="r"><code>sudo systemctl daemon-reload</code><span>systemd'nin servis dosyalarını yeniden okumasını sağlar. Dosyayı her değiştirdiğinde gerekir.</span></p>
+
+  <h3>4. Servisi başlat</h3>
   <p class="r"><code>sudo systemctl enable --now uygulama</code><span>Servisi başlatır ve açılışta kendiliğinden başlamasını sağlar.</span></p>
-  <p class="r"><code>sudo systemctl restart uygulama</code><span>Kod değişince uygulamayı yeniden başlatır.</span></p>
+
+  <h3>5. Kayıtlara bak</h3>
+  <p>Uygulama açıldı mı, hata verdi mi burada görürsün.</p>
   <p class="r"><code>sudo journalctl -u uygulama -f</code><span>Uygulamanın çıktısını ve hatalarını canlı izler, çıkmak için Ctrl+C.</span></p>
-  <p>Uygulama sadece sunucunun içinden (<code>127.0.0.1:8000</code>) açılır. Dışarıya bir web sunucusu (gelen istekleri karşılayıp uygulamaya ileten Nginx ya da Apache) üzerinden açılır: <a href="nginx.html#proxy">Nginx ters vekil</a> ya da <a href="apache.html#proxy">Apache ters vekil</a> bölümündeki örnekte <code>3000</code> yerine <code>8000</code> yaz.</p>
+
+  <h3>6. Dışarıya web sunucusuyla aç</h3>
+  <p>Uygulama sadece sunucunun içinden (<code>127.0.0.1:8000</code>) açılır, bu güvenlik için bilerek böyle. Ziyaretçiler ona bir web sunucusu (gelen istekleri karşılayıp uygulamaya ileten Nginx ya da Apache) üzerinden ulaşır: <a href="nginx.html#proxy">Nginx ters vekil</a> ya da <a href="apache.html#proxy">Apache ters vekil</a> bölümündeki örnekte <code>3000</code> yerine <code>8000</code> yaz.</p>
+  <p>Kodu değiştirdiğinde uygulamayı yeniden başlatman gerekir:</p>
+  <p class="r"><code>sudo systemctl restart uygulama</code><span>Uygulamayı yeni kodla yeniden başlatır.</span></p>
 </section>
 
 <section id="yeni-surum">
   <h2>Daha yeni sürüm: uv</h2>
-  <p class="lead">Debian'ın deposunda her sürümde tek bir Python vardır. Python 3.15 gibi daha yeni bir sürüm gerekiyorsa uv kullanılır. uv, Python sürümlerini ve paketleri yöneten hızlı bir araçtır. Debian deposunda yoktur, kendi sitesindeki betikle kurulur.</p>
-  <p class="r"><code>curl -LsSf https://astral.sh/uv/install.sh | sh</code><span>uv'yi <code>~/.local/bin</code> klasörüne, sadece senin kullanıcın için kurar. <code>sudo</code> gerekmez. Sonra terminali kapatıp aç.</span></p>
-  <p class="r"><code>uv python install 3.15</code><span>Python 3.15'i indirir. Sistem Python'una dokunmaz.</span></p>
-  <p class="r"><code>uv venv --python 3.15</code><span>Proje klasöründe Python 3.15 ile <code>.venv</code> sanal ortamını açar. Sürüm inmemişse kendisi indirir.</span></p>
-  <p class="r"><code>uv pip install -r requirements.txt</code><span>Paketleri bu ortama kurar. uv'nin açtığı ortamda <code>pip</code> yoktur, başına <code>uv</code> yazılır.</span></p>
-  <p class="r"><code>uv self update</code><span>uv'yi günceller.</span></p>
+  <p class="lead">Debian'ın deposunda her sürümde tek bir Python vardır. Projen Python 3.15 gibi daha yeni bir sürüm istiyorsa uv kullanılır. uv, Python sürümlerini ve paketleri yöneten hızlı bir araçtır. Debian deposunda yoktur, kendi sitesindeki betikle kurulur. Sistem Python'una dokunmaz, yeni sürümü ayrı bir yere indirir.</p>
   <div class="note warn"><p>Sistemdeki <code>python3</code> komutunu başka bir sürüme yönlendirme (<code>update-alternatives</code> ya da <code>/usr/bin/python3</code> bağlantısını değiştirmek gibi). apt ve Debian'ın başka araçları bu sürüme göre yazılmıştır, çalışmaz hale gelir.</p></div>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. uv'yi kur</h3>
+  <p>uv sadece senin kullanıcın için <code>~/.local/bin</code> klasörüne kurulur, <code>sudo</code> gerekmez. Kurulumdan sonra terminali kapatıp aç.</p>
+  <p class="r"><code>curl -LsSf https://astral.sh/uv/install.sh | sh</code><span>uv'yi kurar.</span></p>
+
+  <h3>2. Yeni Python'u indir</h3>
+  <p class="r"><code>uv python install 3.15</code><span>Python 3.15'i indirir.</span></p>
+
+  <h3>3. Projede bu sürümle sanal ortam aç</h3>
+  <p>Proje klasöründe çalıştır. Sürüm inmemişse uv onu kendisi indirir, yani 2. adımı atlasan da çalışır.</p>
+  <p class="r"><code>uv venv --python 3.15</code><span>Python 3.15 ile <code>.venv</code> sanal ortamını açar.</span></p>
+
+  <h3>4. Paketleri kur</h3>
+  <p>uv'nin açtığı ortamda <code>pip</code> yoktur, paket kurarken başına <code>uv</code> yazılır.</p>
+  <p class="r"><code>uv pip install -r requirements.txt</code><span>Paketleri bu ortama kurar.</span></p>
+  <p>uv'yi daha sonra güncellemek için:</p>
+  <p class="r"><code>uv self update</code><span>uv'yi en yeni sürüme günceller.</span></p>
 </section>
 
 <section id="kaldirma">
   <h2>Kaldırma</h2>
-  <p class="lead"><code>python3</code> paketini kaldırma. Debian'ın birçok aracı ona bağlıdır, apt onlarla birlikte kaldırmayı önerir. Kaldırılacak olanlar projeye özel klasörler ve araçlardır.</p>
-  <p class="r"><code>rm -rf .venv</code><span>Proje klasöründe çalıştır: sanal ortamı ve içindeki bütün paketleri siler. Kod dosyalarına dokunmaz.</span></p>
+  <p class="lead"><code>python3</code> paketini kaldırma. Debian'ın birçok aracı ona bağlıdır, apt onlarla birlikte kaldırmayı önerir ve sistem bozulur. Kaldırılacak olanlar projeye özel klasörler ve sonradan kurduğun araçlardır. Bu komutlar sırayla değil, neyi kaldırmak istiyorsan ona göre kullanılır.</p>
+
+  <h3>Bir projenin sanal ortamını silmek</h3>
   <div class="note warn"><p><code>rm -rf</code> onay sormaz ve geri alınamaz. Komutu doğru klasörde çalıştırdığından emin ol (<code>pwd</code> bulunduğun klasörü yazar).</p></div>
-  <p class="r"><code>sudo apt purge python3-pip python3-venv pipx</code><span>pip'i, sanal ortam aracını ve pipx'i kaldırır. Python'un kendisi kalır.</span></p>
+  <p class="r"><code>rm -rf .venv</code><span>Proje klasöründe çalıştır: sanal ortamı ve içindeki bütün paketleri siler. Kod dosyalarına dokunmaz.</span></p>
+
+  <h3>pip, venv ve pipx'i kaldırmak</h3>
   <div class="note warn"><p>apt onay sormadan önce kaldıracağı paketleri listeler. Listede <code>python3</code> ya da tanımadığın bir paket varsa <code>n</code> yazıp vazgeç.</p></div>
-  <p class="r"><code>uv cache clean</code><span>uv'yi kaldırmadan önce indirdiği dosyaları siler.</span></p>
-  <p class="r"><code>rm -r "$(uv python dir)" "$(uv tool dir)"</code><span>uv ile kurulan Python sürümlerini ve araçları siler.</span></p>
-  <p class="r"><code>rm ~/.local/bin/uv ~/.local/bin/uvx</code><span>uv'nin kendisini siler.</span></p>
+  <p class="r"><code>sudo apt purge python3-pip python3-venv pipx</code><span>pip'i, sanal ortam aracını ve pipx'i kaldırır. Python'un kendisi kalır.</span></p>
+
+  <h3>uv'yi kaldırmak</h3>
   <div class="note warn"><p>Bu silme geri alınamaz. uv'nin indirdiği Python ile açılmış <code>.venv</code> klasörleri de çalışmaz hale gelir, onları sistem Python'uyla yeniden açman gerekir.</p></div>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. İndirilen dosyaları sil</h3>
+  <p class="r"><code>uv cache clean</code><span>uv'nin önbelleğe indirdiği dosyaları siler.</span></p>
+  <h3>2. uv'nin kurduğu Python'ları ve araçları sil</h3>
+  <p class="r"><code>rm -r "$(uv python dir)" "$(uv tool dir)"</code><span>uv ile kurulan Python sürümlerini ve araçları siler.</span></p>
+  <h3>3. uv'nin kendisini sil</h3>
+  <p class="r"><code>rm ~/.local/bin/uv ~/.local/bin/uvx</code><span>uv'yi siler.</span></p>
 </section>
 
 <section id="kaynaklar">

@@ -66,7 +66,7 @@
 
 <section id="kavramlar">
   <h2>Temel kavramlar</h2>
-  <p class="lead">Sayfadaki komutlar bu altı kelimeyi kullanır.</p>
+  <p class="lead">Sayfadaki komutlar şu kelimeleri kullanır.</p>
   <dl class="terms">
     <div><dt>Belge (document)</dt><dd>Tek kayıt, örneğin bir kitap ya da bir üye. Alanları ve değerleri JSON'a benzer biçimde yazılır. Tablolu veritabanlarındaki satıra karşılık gelir.</dd></div>
     <div><dt>Koleksiyon (collection)</dt><dd>Aynı türden belgelerin durduğu yer, örneğin bütün kitaplar. Tablolu veritabanlarındaki tabloya karşılık gelir.</dd></div>
@@ -79,25 +79,56 @@
 
 <section id="kurulum">
   <h2>Kurulum: resmi MongoDB deposu</h2>
-  <p class="lead">MongoDB'nin lisansı (SSPL) Debian'ın özgür yazılım kurallarına uymadığı için Debian deposunda MongoDB sunucusu yoktur. MongoDB'nin kendi deposu (apt'nin paket indirdiği adres) eklenir. Bu depo Debian 13 ve 12 için MongoDB 9.0 verir. MongoDB, Debian'ı resmi olarak sadece x86_64 (Intel ve AMD) işlemcilerde destekler.</p>
-  <p class="r"><code>grep -o -m1 avx /proc/cpuinfo</code><span>Ekrana <code>avx</code> yazmalı. Hiçbir şey yazmıyorsa işlemci MongoDB'yi çalıştıramaz (çok eski işlemciler ve bazı sanal sunucular).</span></p>
-  <p class="r"><code>sudo apt install gnupg curl</code><span>Depo anahtarını indirip açmak için gereken iki aracı kurar.</span></p>
-  <p class="r"><code>curl -fsSL https://pgp.mongodb.com/server-9.asc | sudo gpg -o /usr/share/keyrings/mongodb-server-9.gpg --dearmor</code><span>MongoDB'nin depo anahtarını indirir ve kaydeder. apt bu anahtarla paketlerin gerçekten MongoDB'den geldiğini kontrol eder.</span></p>
+  <p class="lead">MongoDB'nin lisansı (SSPL) Debian'ın özgür yazılım kurallarına uymadığı için Debian deposunda MongoDB sunucusu yoktur. Bu yüzden önce MongoDB'nin kendi deposu (paketlerin durduğu sunucu) sisteme eklenir, sonra MongoDB oradan kurulur. Bu depo Debian 13 ve 12 için MongoDB 9.0 paketleri sunar. MongoDB, Debian'ı resmi olarak sadece x86_64 (Intel ve AMD) işlemcilerde destekler.</p>
+  <p>Paket, depo ve <code>sudo</code> ne demek bilmiyorsan önce <a href="./#paket-listesi">Debian giriş sayfasına</a> bak.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula. Her adımın altında o komutun ne yaptığı ve neden gerektiği yazıyor.</p>
+
+  <h3>1. İşlemci MongoDB'yi çalıştırabiliyor mu bak</h3>
+  <p>Yeni MongoDB sürümleri işlemcide AVX denen bir özellik ister. Çok eski işlemcilerde ve bazı ucuz sanal sunucularda bu özellik yoktur. Kuruluma başlamadan önce kontrol et, yoksa kurulum biter ama sunucu açılmaz.</p>
+  <p class="r"><code>grep -o -m1 avx /proc/cpuinfo</code><span>Ekrana <code>avx</code> yazmalı. Hiçbir şey yazmıyorsa bu sunucuda MongoDB çalışmaz.</span></p>
+
+  <h3>2. Gereken araçları kur</h3>
+  <p><code>curl</code> depo anahtarını indirir, <code>gnupg</code> onu apt'nin okuyabileceği biçime çevirir.</p>
+  <p class="r"><code>sudo apt install gnupg curl</code><span>İki aracı kurar, zaten kuruluysa bir şey değiştirmez.</span></p>
+
+  <h3>3. Depo anahtarını ekle</h3>
+  <p>Anahtar, paketlerin gerçekten MongoDB'den geldiğini ve yolda değiştirilmediğini doğrulamak için kullanılır. apt her kurulumda bu anahtarla kontrol yapar.</p>
+  <p class="r"><code>curl -fsSL https://pgp.mongodb.com/server-9.asc | sudo gpg -o /usr/share/keyrings/mongodb-server-9.gpg --dearmor</code><span>MongoDB'nin depo anahtarını indirir ve kaydeder.</span></p>
+
+  <h3>4. Depoyu ekle</h3>
+  <p>Bu komut depo adresini apt'nin listesine yazar. Adreste Debian sürümünün kod adı geçtiği için kendi sürümüne uyan satırı kullan (<a href="./#surum">hangi sürümdeyim?</a>).</p>
   <p class="r"><code>echo "deb [ signed-by=/usr/share/keyrings/mongodb-server-9.gpg ] https://repo.mongodb.org/apt/debian trixie/mongodb-org/9.0 main" | sudo tee /etc/apt/sources.list.d/mongodb-org-9.0.list</code><span>Debian 13: depoyu ekler.</span></p>
   <p class="r"><code>echo "deb [ signed-by=/usr/share/keyrings/mongodb-server-9.gpg ] https://repo.mongodb.org/apt/debian bookworm/mongodb-org/9.0 main" | sudo tee /etc/apt/sources.list.d/mongodb-org-9.0.list</code><span>Debian 12: depoyu ekler.</span></p>
-  <p class="r"><code>sudo apt update</code><span>Yeni deponun paket listesini indirir, bu adım atlanmaz.</span></p>
+  <div class="note"><p>Depoda Debian 12 için 9.0 paketleri var, ama MongoDB'nin 9.0 kurulum belgesi resmi destek listesinde sadece Debian 13'ü sayıyor. Debian 12'de resmi olarak desteklenen bir sürüm istiyorsan 8.0 kur: 3. ve 4. adımlardaki <code>server-9</code> yerine <code>server-8.0</code>, <code>9.0</code> yerine <code>8.0</code> yaz.</p></div>
+
+  <h3>5. Paket listesini yenile</h3>
+  <p>Depo eklendi ama sunucu yeni depoda neler olduğunu henüz bilmiyor. Liste yenilenmeden <code>mongodb-org</code> bulunamaz, bu adım atlanmaz.</p>
+  <p class="r"><code>sudo apt update</code><span>Yeni deponun paket listesini de indirir.</span></p>
+
+  <h3>6. MongoDB'yi kur</h3>
   <p class="r"><code>sudo apt install -y mongodb-org</code><span>Sunucuyu (<code>mongod</code>), <code>mongosh</code>'u ve yedek araçlarını (<code>mongodump</code>, <code>mongorestore</code>) kurar.</span></p>
-  <p class="r"><code>sudo systemctl enable --now mongod</code><span>Sunucuyu başlatır ve her açılışta kendiliğinden başlamasını sağlar.</span></p>
-  <p class="r"><code>systemctl status mongod</code><span><code>active (running)</code> yazıyorsa çalışıyor, çıkmak için <code>q</code>.</span></p>
+
+  <h3>7. Sunucuyu başlat</h3>
+  <p>Debian'daki pek çok paketin aksine MongoDB kurulunca kendiliğinden başlamaz. Bu komut onu şimdi başlatır ve sunucu her açıldığında kendiliğinden açılmasını sağlar.</p>
+  <p class="r"><code>sudo systemctl enable --now mongod</code><span>MongoDB'yi başlatır ve açılışa ekler.</span></p>
+
+  <h3>8. Çalışıyor mu bak</h3>
+  <p class="r"><code>systemctl status mongod</code><span>Yeşil renkte <code>active (running)</code> yazıyorsa çalışıyor. Çıkmak için <code>q</code>.</span></p>
   <p class="r"><code>mongod --version</code><span>Kurulu sürümü yazar.</span></p>
   <p class="r"><code>mongosh</code><span>Sunucuya bağlanır, <code>test&gt;</code> satırı açılır. Çıkmak için <code>exit</code>.</span></p>
+  <p>Kurulum bitti. Uygulamayı bağlamadan önce mutlaka <a href="#guvenlik">şifreli girişi aç</a>.</p>
 </section>
 
 <section id="guvenlik">
   <h2>Şifreli girişi açmak</h2>
-  <p class="lead">MongoDB kurulunca şifre sormaz: sunucuya bağlanan herkes her veritabanını okuyup silebilir. Uygulamaya geçmeden önce yönetici kullanıcı açılır ve şifreli giriş (yetkilendirme) açılır.</p>
-  <p class="r"><code>mongosh</code><span>Şifre açılmadan önce son kez şifresiz girer.</span></p>
-  <p>Aşağıdaki kutuyu mongosh içine yapıştır. Şifreyi ekranda sorar, <code>yonetici</code> yerine istediğin adı yazabilirsin. Roller kullanıcının neler yapabileceğini belirler: ilki kullanıcı açıp silebilir, ikincisi bütün veritabanlarını okuyup yazabilir.</p>
+  <p class="lead">MongoDB kurulunca şifre sormaz: sunucuya bağlanan herkes her veritabanını okuyup silebilir. Bu yüzden uygulamaya geçmeden önce bir yönetici kullanıcı açılır ve şifreli giriş (yetkilendirme) açılır. Sıra önemlidir: önce kullanıcı, sonra şifre. Tersini yaparsan içeri giremezsin.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Şifresiz son kez gir</h3>
+  <p class="r"><code>mongosh</code><span>MongoDB'ye şifresiz girer.</span></p>
+
+  <h3>2. Yönetici kullanıcıyı aç</h3>
+  <p>Aşağıdaki kutuyu mongosh içine yapıştır. Şifreyi ekranda sorar, <code>yonetici</code> yerine istediğin adı yazabilirsin. Roller kullanıcının neler yapabileceğini belirler: ilki kullanıcı açıp silebilir, ikincisi bütün veritabanlarını okuyup yazabilir. Sonra <code>exit</code> ile çık.</p>
   <div class="blk"><div class="bh"><span>Yönetici kullanıcı (mongosh)</span></div><pre><code>use admin
 db.createUser({
   user: "yonetici",
@@ -107,14 +138,22 @@ db.createUser({
     { role: "readWriteAnyDatabase", db: "admin" }
   ]
 })</code></pre></div>
+
+  <h3>3. Ayar dosyasında şifreyi zorunlu yap</h3>
   <p class="r"><code>sudo nano /etc/mongod.conf</code><span>Ayar dosyasını açar. <code>#security:</code> satırını silip yerine aşağıdaki iki satırı yaz.</span></p>
   <div class="blk"><div class="bh"><span>/etc/mongod.conf</span></div><pre><code>security:
   authorization: enabled</code></pre></div>
   <p>İkinci satırın başındaki iki boşluk önemlidir. Dosya YAML biçimindedir (bölümleri girintiyle ayıran ayar biçimi), girinti yanlışsa sunucu açılmaz.</p>
+
+  <h3>4. Sunucuyu yeniden başlat</h3>
   <p class="r"><code>sudo systemctl restart mongod</code><span>Ayarın geçmesi için sunucuyu yeniden başlatır.</span></p>
-  <p class="r"><code>mongosh -u yonetici -p --authenticationDatabase admin</code><span>Yönetici olarak girer, şifreyi sorar. <code>admin</code>, kullanıcının açıldığı veritabanıdır, girişte o yazılır.</span></p>
-  <h3>Uygulama için kullanıcı</h3>
-  <p>Uygulama yönetici hesabıyla değil, sadece kendi veritabanına yetkisi olan bir kullanıcıyla bağlanır. Yönetici olarak girip yapıştır:</p>
+
+  <h3>5. Yönetici olarak girmeyi dene</h3>
+  <p><code>--authenticationDatabase admin</code>, kullanıcının <code>admin</code> veritabanında açıldığını söyler. Girişte bu yazılmazsa MongoDB kullanıcıyı bulamaz.</p>
+  <p class="r"><code>mongosh -u yonetici -p --authenticationDatabase admin</code><span>Yönetici olarak girer, şifreyi sorar.</span></p>
+
+  <h3>6. Uygulama için kullanıcı aç</h3>
+  <p>Uygulama yönetici hesabıyla değil, sadece kendi veritabanına yetkisi olan bir kullanıcıyla bağlanır. Böylece uygulamada bir açık çıksa bile diğer veritabanların güvende kalır. Yönetici olarak girmişken yapıştır:</p>
   <div class="blk"><div class="bh"><span>Uygulama kullanıcısı (mongosh)</span></div><pre><code>use uygulama
 db.createUser({
   user: "kullanici",
@@ -122,12 +161,14 @@ db.createUser({
   roles: [ { role: "readWrite", db: "uygulama" } ]
 })</code></pre></div>
   <p>Uygulamanın bağlantı adresi (connection string): <code>mongodb://kullanici:gizli@127.0.0.1:27017/uygulama</code>. <code>gizli</code> yerine verdiğin şifreyi yaz. Şifrede <code>@ : / ? #</code> gibi karakterler varsa adreste yüzde kodlamasıyla yazılır (<code>@</code> yerine <code>%40</code>). En kolayı şifrede sadece harf ve rakam kullanmaktır.</p>
-  <p class="r"><code>mongosh "mongodb://127.0.0.1:27017/uygulama" -u kullanici -p</code><span>Uygulama kullanıcısıyla girer, şifreyi sorar.</span></p>
+
+  <h3>7. Uygulama kullanıcısıyla dene</h3>
+  <p class="r"><code>mongosh "mongodb://127.0.0.1:27017/uygulama" -u kullanici -p</code><span>Uygulama kullanıcısıyla girer, şifreyi sorar. Hatasız açılırsa her şey hazır.</span></p>
 </section>
 
 <section id="mongosh">
   <h2>mongosh içinde sık kullanılanlar</h2>
-  <p class="lead">Veritabanı ve koleksiyon, içine ilk belge yazılınca kendiliğinden açılır. Ayrıca oluşturmak gerekmez.</p>
+  <p class="lead">Bu komutlar sırayla değil, ihtiyaç olduğunda mongosh'un içinde kullanılır. MongoDB'de veritabanı ve koleksiyon ayrıca oluşturulmaz, içine ilk belge yazılınca kendiliğinden açılır.</p>
   <p class="r"><code>show dbs</code><span>Veritabanlarını listeler (içi boş olanlar görünmez).</span></p>
   <p class="r"><code>use uygulama</code><span><code>uygulama</code> veritabanına geçer.</span></p>
   <p class="r"><code>show collections</code><span>Bulunduğun veritabanındaki koleksiyonları listeler.</span></p>
@@ -138,13 +179,13 @@ db.createUser({
   <p class="r"><code>db.kitaplar.deleteOne({ ad: "Tutunamayanlar" })</code><span>Bulduğu ilk belgeyi siler.</span></p>
   <p class="r"><code>db.getUsers()</code><span>Bulunduğun veritabanının kullanıcılarını listeler.</span></p>
   <p class="r"><code>db.dropDatabase()</code><span>Bulunduğun veritabanını içindeki her şeyle siler.</span></p>
-  <div class="note warn"><p><code>db.dropDatabase()</code> ve <code>deleteOne</code> geri alınamaz, onay da sormaz. Önce <code>db.getName()</code> ile hangi veritabanında olduğuna bak ve yedek al.</p></div>
+  <div class="note warn"><p><code>db.dropDatabase()</code> ve <code>deleteOne</code> geri alınamaz, onay da sormaz. Önce <code>db.getName()</code> ile hangi veritabanında olduğuna bak ve <a href="#yedek">yedek al</a>.</p></div>
   <p class="r"><code>exit</code><span>mongosh'tan çıkar.</span></p>
 </section>
 
 <section id="yedek">
   <h2>Yedek alma ve geri yükleme</h2>
-  <p class="lead">Komutlar terminalde çalışır, mongosh içinde değil. Şifreli girişi açmadıysan <code>-u yonetici --authenticationDatabase admin</code> kısmını sil.</p>
+  <p class="lead">Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır. mongosh'un içinde değil, terminalde çalışır. Sunucuyu değiştirmeden, sürüm yükseltmeden ya da veri silen bir işten önce mutlaka yedek al. Şifreli girişi açmadıysan komutlardaki <code>-u yonetici --authenticationDatabase admin</code> kısmını sil.</p>
   <p class="r"><code>mongodump -u yonetici --authenticationDatabase admin --db=uygulama --archive=uygulama.gz --gzip</code><span>Tek veritabanını sıkıştırılmış tek dosyaya yedekler, şifreyi sorar.</span></p>
   <p class="r"><code>mongorestore -u yonetici --authenticationDatabase admin --archive=uygulama.gz --gzip --drop</code><span>Yedeği geri yükler, aynı adlı koleksiyonları önce siler.</span></p>
   <div class="note warn"><p><code>--drop</code> yedekte bulunan koleksiyonları önce siler, sonra yedekteki haliyle kurar. Yedek alındıktan sonra bu koleksiyonlara yazılan her şey kaybolur. Yedekte olmayan koleksiyonlara dokunmaz.</p></div>
@@ -152,34 +193,50 @@ db.createUser({
 
 <section id="uzak">
   <h2>Uzaktan bağlanmak</h2>
-  <p class="lead">MongoDB varsayılan olarak sadece sunucunun kendisinden bağlantı kabul eder (<code>bindIp: 127.0.0.1</code>). En güvenli yol portu açmak yerine SSH tüneli (şifreli SSH bağlantısı üzerinden port yönlendirme) kurmaktır.</p>
-  <p class="r"><code>ssh -L 27017:127.0.0.1:27017 kullanici@sunucu</code><span>Kendi bilgisayarında çalıştır: sunucudaki MongoDB, bu pencere açık kaldıkça bilgisayarında <code>127.0.0.1:27017</code> adresinden açılır.</span></p>
-  <p>MongoDB Compass (MongoDB'nin ücretsiz görsel programı) ile <code>mongodb://kullanici:gizli@127.0.0.1:27017/uygulama</code> adresine bağlan.</p>
+  <p class="lead">MongoDB varsayılan olarak sadece sunucunun kendisinden gelen bağlantıları kabul eder (<code>bindIp: 127.0.0.1</code>), bu iyi bir varsayılandır. Veritabanını kendi bilgisayarından görmek istersen portu açmak yerine SSH tüneli kur: zaten kullandığın şifreli SSH bağlantısının içinden MongoDB'ye ulaşırsın, port kapalı kalır.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. SSH tünelini aç</h3>
+  <p>Bu komutu sunucuda değil, <strong>kendi bilgisayarında</strong> çalıştır. <code>kullanici@sunucu</code> yerine sunucuya bağlanırken kullandığın adı ve adresi yaz. Pencere açık kaldıkça sunucudaki MongoDB senin bilgisayarında <code>127.0.0.1:27017</code> adresinden açılır.</p>
+  <p class="r"><code>ssh -L 27017:127.0.0.1:27017 kullanici@sunucu</code><span>Tüneli açar. Kapatmak için bu pencerede <code>exit</code> yaz.</span></p>
+
+  <h3>2. MongoDB Compass ile bağlan</h3>
+  <p>MongoDB Compass, MongoDB'nin belgeleri görsel olarak gösteren ücretsiz masaüstü programıdır. Bağlantı adresi olarak <code>mongodb://kullanici:gizli@127.0.0.1:27017/uygulama</code> yaz.</p>
+
   <h3>Portu gerçekten açmak gerekiyorsa</h3>
-  <div class="note warn"><p>Önce şifreli girişi aç. Şifresiz MongoDB'yi internete açmak, veritabanının dakikalar içinde silinmesine ya da fidye notu bırakılmasına yol açar.</p></div>
+  <div class="note warn"><p>Önce <a href="#guvenlik">şifreli girişi aç</a>. Şifresiz MongoDB'yi internete açmak, veritabanının dakikalar içinde silinmesine ya da fidye notu bırakılmasına yol açar.</p></div>
+  <p>Başka bir sunucudaki uygulamanın bağlanması şartsa MongoDB'ye sunucunun dış adresini de dinlemesini söylersin ve güvenlik duvarında sadece o sunucuya izin verirsin.</p>
   <p class="r"><code>sudo nano /etc/mongod.conf</code><span><code>net:</code> altındaki <code>bindIp: 127.0.0.1</code> satırını <code>bindIp: 127.0.0.1,198.51.100.7</code> yap. <code>198.51.100.7</code> yerine sunucunun kendi IP adresini yaz, <code>hostname -I</code> gösterir.</span></p>
   <p class="r"><code>sudo systemctl restart mongod</code><span>Ayarın geçmesi için sunucuyu yeniden başlatır.</span></p>
-  <p class="r"><code>sudo ufw allow from 203.0.113.10 to any port 27017 proto tcp</code><span>27017 portunu güvenlik duvarında sadece bu IP'ye açar (<code>203.0.113.10</code> örnek, kendi IP'ni yaz).</span></p>
+  <p class="r"><code>sudo ufw allow from 203.0.113.10 to any port 27017 proto tcp</code><span>27017 portunu güvenlik duvarında sadece bu IP'ye açar (<code>203.0.113.10</code> örnek, bağlanacak bilgisayarın IP'sini yaz).</span></p>
   <p><code>ufw</code>, sunucuya hangi porttan kimin bağlanabileceğini belirleyen basit güvenlik duvarıdır. Debian'da kurulu gelmez. Kurulu ve açık (<code>sudo ufw status</code> → <code>active</code>) değilse bu kural hiçbir şeyi engellemez.</p>
 </section>
 
 <section id="gunluk">
   <h2>Servis ve loglar</h2>
-  <p class="lead">Ayarlar <code>/etc/mongod.conf</code>, veriler <code>/var/lib/mongodb</code>, loglar (sunucunun yaptıklarını ve hatalarını yazdığı kayıtlar) <code>/var/log/mongodb</code> içinde durur.</p>
+  <p class="lead">Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır. Ayarlar <code>/etc/mongod.conf</code>, veriler <code>/var/lib/mongodb</code>, kayıtlar (log, sunucunun yaptıklarını ve hatalarını yazdığı dosya) <code>/var/log/mongodb</code> içinde durur.</p>
   <p class="r"><code>sudo systemctl restart mongod</code><span>Sunucuyu yeniden başlatır, ayar değişikliğinden sonra gerekir.</span></p>
   <p class="r"><code>sudo systemctl stop mongod</code><span>Sunucuyu durdurur.</span></p>
-  <p class="r"><code>sudo tail -f /var/log/mongodb/mongod.log</code><span>Logları canlı izler (her satır bir JSON kaydı), çıkmak için Ctrl+C.</span></p>
-  <p class="r"><code>sudo journalctl -u mongod -e</code><span>Sunucu hiç açılmıyorsa sebebini burada gösterir (çoğu zaman <code>mongod.conf</code> içinde girinti hatası).</span></p>
+  <p class="r"><code>sudo tail -f /var/log/mongodb/mongod.log</code><span>Kayıtları canlı izler (her satır bir JSON kaydı), çıkmak için Ctrl+C.</span></p>
+  <p class="r"><code>sudo journalctl -u mongod -e</code><span>Sunucu hiç açılmıyorsa sebebini burada gösterir. Çoğu zaman <code>mongod.conf</code> içinde girinti hatasıdır.</span></p>
 </section>
 
 <section id="kaldirma">
   <h2>Kaldırma</h2>
-  <p class="lead">Paketler kaldırılınca veriler kalır. Verileri de silmek için klasörler ayrıca silinir.</p>
-  <div class="note warn"><p><code>apt purge</code> ayar dosyasını (<code>/etc/mongod.conf</code>), aşağıdaki <code>rm -r</code> komutu bütün veritabanlarını geri getirilemez şekilde siler. Önce yedek al.</p></div>
-  <p class="r"><code>sudo systemctl stop mongod</code><span>Sunucuyu durdurur.</span></p>
+  <p class="lead">MongoDB'ye artık ihtiyacın yoksa paketleri, verileri ve depoyu kaldırırsın. Paketleri kaldırmak verileri silmez, veriler ayrı bir adımda silinir.</p>
+  <div class="note warn"><p><code>apt purge</code> ayar dosyasını (<code>/etc/mongod.conf</code>), 4. adımdaki <code>rm -r</code> komutu bütün veritabanlarını geri getirilemez şekilde siler. Önce <a href="#yedek">yedek al</a>.</p></div>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Sunucuyu durdur</h3>
+  <p class="r"><code>sudo systemctl stop mongod</code><span>MongoDB'yi durdurur.</span></p>
+  <h3>2. Paketleri kaldır</h3>
   <p class="r"><code>sudo apt purge "mongodb-org*"</code><span>MongoDB paketlerini ve ayarlarını kaldırır.</span></p>
+  <h3>3. Artık gerekmeyen paketleri temizle</h3>
   <p class="r"><code>sudo apt autoremove</code><span>Artık kullanılmayan bağımlılıkları (<code>mongosh</code>, yedek araçları) kaldırır.</span></p>
-  <p class="r"><code>sudo rm -r /var/log/mongodb /var/lib/mongodb</code><span>Logları ve bütün veritabanlarını siler.</span></p>
+  <h3>4. Verileri ve kayıtları sil</h3>
+  <p>Bu adımı sadece verilere gerçekten ihtiyacın yoksa uygula.</p>
+  <p class="r"><code>sudo rm -r /var/log/mongodb /var/lib/mongodb</code><span>Kayıtları ve bütün veritabanlarını siler.</span></p>
+  <h3>5. Depoyu kaldır</h3>
+  <p>Depo kalırsa <code>apt update</code> her seferinde ona da bakar. Bu komut depo kaydını ve anahtarı siler.</p>
   <p class="r"><code>sudo rm /etc/apt/sources.list.d/mongodb-org-9.0.list /usr/share/keyrings/mongodb-server-9.gpg</code><span>MongoDB deposunu ve anahtarını kaldırır.</span></p>
 </section>
 

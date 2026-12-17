@@ -66,7 +66,7 @@
 
 <section id="kavramlar">
   <h2>Temel kavramlar</h2>
-  <p class="lead">Sayfadaki komutlar bu altı kelimeyi kullanır.</p>
+  <p class="lead">Sayfadaki komutlar şu kelimeleri kullanır.</p>
   <dl class="terms">
     <div><dt>npm</dt><dd>Node.js'in paket yöneticisi. Başkalarının yazdığı hazır kütüphaneleri (paketleri) npm deposundan indirip projeye kurar.</dd></div>
     <div><dt>package.json</dt><dd>Projenin kimlik dosyası: adı, kullandığı paketler ve <code>npm run</code> ile çalışan komutlar (betikler) burada yazar.</dd></div>
@@ -79,7 +79,8 @@
 
 <section id="yol">
   <h2>Hangi kurulum?</h2>
-  <p class="lead">Debian'ın deposundaki Node.js sürümleri eskidir. Node.js ekibi 20'yi Nisan 2026'da, 18'i Nisan 2025'te bırakmıştır, güncellemeleri sadece Debian'ın kendi yamalarıdır. Yeni npm paketlerinin çoğu bu sürümlerde çalışmaz.</p>
+  <p class="lead">Node.js'i Debian'a kurmanın üç yolu var ve hangisini seçeceğin işine göre değişir. Debian'ın deposundaki sürümler eskidir: Node.js ekibi 20'yi Nisan 2026'da, 18'i Nisan 2025'te bırakmıştır ve bu sürümler artık sadece Debian'ın kendi yamalarını alır. Yeni npm paketlerinin çoğu bu sürümlerde çalışmaz.</p>
+  <p>Kısaca: sunucuya kuruyorsan <strong>NodeSource</strong>, kendi geliştirme bilgisayarına kuruyorsan <strong>nvm</strong> seç. Debian deposunu sadece özel bir sebebin varsa kullan.</p>
   <table class="stack">
     <thead><tr><th>Yol</th><th>Sürüm</th><th>Ne zaman</th></tr></thead>
     <tbody>
@@ -88,53 +89,98 @@
       <tr><td><a href="#nvm">nvm</a></td><td>İstediğin her sürüm</td><td>Geliştirme bilgisayarı için. Sürümler arasında tek komutla geçilir, sadece senin kullanıcın kullanır.</td></tr>
     </tbody>
   </table>
+  <p>Terminal, <code>sudo</code>, paket ve depo ne demek bilmiyorsan önce <a href="./#debian-nedir">Debian giriş sayfasına</a> bak.</p>
 </section>
 
 <section id="debian">
   <h2>Debian deposundan</h2>
-  <p class="lead">Debian'da npm ayrı paket olarak gelir. İkisi birlikte kurulur.</p>
-  <p class="r"><code>sudo apt update</code><span>Paket listesini yeniler.</span></p>
-  <p class="r"><code>sudo apt install nodejs npm</code><span>Node.js'i (Debian 13: 20, Debian 12: 18) ve npm'i kurar.</span></p>
+  <p class="lead">En kısa yol budur ama eski sürüm kurar (Debian 13: 20, Debian 12: 18). Debian'da npm, Node.js'ten ayrı bir paket olarak gelir, ikisi birlikte kurulur.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Paket listesini yenile</h3>
+  <p>Sunucu, hangi programın hangi sürümle kurulabileceğini bir listeden okur. Liste eskiyse paket bulunamayabilir (<a href="./#paket-listesi">paket listesi nedir?</a>).</p>
+  <p class="r"><code>sudo apt update</code><span>Paket listesini Debian'ın sunucularından yeniden indirir.</span></p>
+  <h3>2. Node.js ve npm'i kur</h3>
+  <p class="r"><code>sudo apt install nodejs npm</code><span>Node.js'i ve npm'i kurar.</span></p>
+  <h3>3. Kurulduğunu kontrol et</h3>
   <p class="r"><code>node -v</code><span>Kurulu Node.js sürümünü yazar.</span></p>
   <p class="r"><code>npm -v</code><span>Kurulu npm sürümünü yazar.</span></p>
 </section>
 
 <section id="nodesource">
   <h2>NodeSource deposundan (önerilen)</h2>
-  <p class="lead">Depo, apt'nin paket indirdiği adrestir. NodeSource, Node.js'in güncel sürümlerini Debian paketi olarak yayınlayan bir şirkettir. Node.js projesinin kendisi değildir ama paketleri yaygın olarak kullanılır. Bu pakette npm Node.js'in içinde gelir. Betik sadece 64 bit Intel/AMD (amd64) ve ARM (arm64) sunucularda çalışır.</p>
-  <p class="r"><code>sudo apt remove nodejs npm</code><span>Debian'ın paketleri kuruluysa iki kurulum karışmasın diye önce kaldırır. Kurulu değilse atla.</span></p>
-  <p class="r"><code>sudo apt install curl</code><span>Betiği indirmek için gereken aracı kurar.</span></p>
-  <p class="r"><code>curl -fsSL https://deb.nodesource.com/setup_26.x -o nodesource_setup.sh</code><span>Node.js 26 LTS deposunu ekleyen betiği indirir. 24 LTS için adresteki <code>26</code> yerine <code>24</code> yaz.</span></p>
-  <p class="r"><code>sudo bash nodesource_setup.sh</code><span>Deponun anahtarını ve adresini ekler, paket listesini yeniler.</span></p>
+  <p class="lead">NodeSource, Node.js'in güncel LTS sürümlerini Debian paketi olarak yayınlayan bir şirkettir. Node.js projesinin kendisi değildir ama paketleri yaygın olarak kullanılır. Bu yolda önce NodeSource'un deposu sisteme eklenir, sonra Node.js oradan kurulur ve <code>sudo apt upgrade</code> ile güncel kalır. Bu pakette npm Node.js'in içinde gelir. Betik sadece 64 bit Intel/AMD (amd64) ve ARM (arm64) sunucularda çalışır.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula. Her adımın altında o komutun ne yaptığı ve neden gerektiği yazıyor.</p>
+
+  <h3>1. Debian'ın Node.js'ini kaldır</h3>
+  <p>Daha önce Debian deposundan Node.js kurduysan iki kurulum karışmasın diye önce onu kaldır. Kurulu değilse bu adımı atla.</p>
+  <p class="r"><code>sudo apt remove nodejs npm</code><span>Debian'ın Node.js ve npm paketlerini kaldırır.</span></p>
+
+  <h3>2. curl'ü kur</h3>
+  <p class="r"><code>sudo apt install curl</code><span>Betiği indirmek için gereken aracı kurar, kuruluysa bir şey yapmaz.</span></p>
+
+  <h3>3. Depo betiğini indir</h3>
+  <p>Betik, depoyu ekleyen komutları içeren bir dosyadır. Adresteki sayı Node.js sürümüdür. 24 LTS istiyorsan <code>26</code> yerine <code>24</code> yaz.</p>
+  <p class="r"><code>curl -fsSL https://deb.nodesource.com/setup_26.x -o nodesource_setup.sh</code><span>Node.js 26 LTS deposunu ekleyen betiği indirir.</span></p>
+
+  <h3>4. Depoyu ekle</h3>
+  <p>Betik deponun anahtarını (paketlerin gerçekten NodeSource'tan geldiğini doğrulayan imza) ve adresini ekler, paket listesini de yeniler.</p>
+  <p class="r"><code>sudo bash nodesource_setup.sh</code><span>NodeSource deposunu ekler.</span></p>
+
+  <h3>5. Node.js'i kur</h3>
   <p class="r"><code>sudo apt install nodejs</code><span>Node.js'i ve npm'i kurar.</span></p>
+
+  <h3>6. Kurulduğunu kontrol et</h3>
   <p class="r"><code>node -v</code><span><code>v26</code> ile başlayan sürümü yazmalı.</span></p>
-  <p><code>sudo apt upgrade</code>, Node.js'i 26 serisinin içinde günceller. Bir sonraki LTS sürümüne geçmek için o sürümün betiği aynı şekilde çalıştırılır ve <code>sudo apt install nodejs</code> yeniden yazılır.</p>
+  <p><code>sudo apt upgrade</code>, Node.js'i 26 serisinin içinde günceller. Bir sonraki LTS sürümüne geçmek için o sürümün betiğiyle 3. ve 4. adımlar tekrarlanır, sonra <code>sudo apt install nodejs</code> yazılır.</p>
 </section>
 
 <section id="nvm">
   <h2>nvm ile</h2>
-  <p class="lead">nvm (Node Version Manager), Node.js sürümlerini kendi kullanıcının klasörüne kurar ve aralarında geçiş yapar. <code>sudo</code> gerekmez, bir projede 24, ötekinde 26 kullanılabilir.</p>
-  <p class="r"><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash</code><span>nvm'yi kurar ve <code>~/.bashrc</code> dosyasına yükleme satırlarını ekler.</span></p>
-  <p class="r"><code>source ~/.bashrc</code><span>nvm komutunu bu terminalde hemen kullanılır yapar. Yeni açılan terminallerde gerekmez.</span></p>
+  <p class="lead">nvm (Node Version Manager), Node.js sürümlerini kendi kullanıcının klasörüne kurar ve aralarında geçiş yapar. <code>sudo</code> gerekmez ve bir projede 24, ötekinde 26 kullanılabilir. Geliştirme bilgisayarı için en rahat yoldur.</p>
+  <div class="note"><p>nvm sadece onu kuran kullanıcının terminalinde çalışır. <code>sudo</code> ile çalıştırılan komutlar ve systemd servisleri nvm'in kurduğu Node.js'i görmez. Sunucuda servis olarak çalışacak uygulama için <a href="#nodesource">NodeSource</a> kullan.</p></div>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. nvm'yi kur</h3>
+  <p>Komut nvm'yi kullanıcı klasörüne indirir ve terminal her açıldığında nvm'yi yükleyen satırları <code>~/.bashrc</code> dosyasına ekler.</p>
+  <p class="r"><code>curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash</code><span>nvm'yi kurar.</span></p>
+
+  <h3>2. nvm'yi bu terminalde yükle</h3>
+  <p>Yeni satırlar ancak terminal yeniden açılınca okunur. Bu komut onları açık olan terminalde hemen okutur. Yeni açılan terminallerde gerekmez.</p>
+  <p class="r"><code>source ~/.bashrc</code><span><code>nvm</code> komutunu kullanılır yapar.</span></p>
+
+  <h3>3. Node.js'i kur</h3>
   <p class="r"><code>nvm install --lts</code><span>En yeni LTS sürümünü kurar ve kullanmaya başlar.</span></p>
+
+  <h3>Sürümler arasında geçmek</h3>
+  <p>Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır.</p>
   <p class="r"><code>nvm install 24</code><span>Node.js 24'ün en yeni sürümünü kurar.</span></p>
   <p class="r"><code>nvm use 24</code><span>Bu terminalde Node.js 24'e geçer.</span></p>
   <p class="r"><code>nvm alias default 26</code><span>Yeni açılan terminallerde Node.js 26 kullanılsın.</span></p>
   <p class="r"><code>nvm ls</code><span>Kurulu sürümleri listeler, kullanılanı okla gösterir.</span></p>
-  <div class="note"><p>nvm sadece onu kuran kullanıcının terminalinde çalışır. <code>sudo</code> ile çalıştırılan komutlar ve systemd servisleri nvm'in kurduğu Node.js'i görmez. Sunucuda servis olarak çalışacak uygulama için NodeSource kullan.</p></div>
 </section>
 
 <section id="npm">
   <h2>npm komutları</h2>
-  <p class="lead">Komutlar proje klasöründe, <code>sudo</code> olmadan çalıştırılır. Paketler projedeki <code>node_modules</code> klasörüne kurulur.</p>
-  <p class="r"><code>npm init -y</code><span>Boş bir klasörde varsayılan değerlerle <code>package.json</code> oluşturur.</span></p>
+  <p class="lead">npm, Node.js'in paket yöneticisidir: projenin kullandığı hazır kütüphaneleri indirir ve projedeki <code>node_modules</code> klasörüne kurar. Komutlar proje klasöründe ve <code>sudo</code> olmadan çalıştırılır.</p>
+
+  <h3>Hazır bir projeyi ilk kez çalıştırmak</h3>
+  <p class="note">Git'ten indirdiğin bir projede aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Paketleri kur</h3>
+  <p>Proje kendi paketlerini getirmez, sadece listesini (<code>package.json</code>) getirir. Bu komut listedeki her şeyi indirir.</p>
+  <p class="r"><code>npm install</code><span><code>package.json</code> dosyasındaki bütün paketleri kurar.</span></p>
+  <h3>2. Gerekiyorsa derle</h3>
+  <p>Vue, React ya da TypeScript projeleri çalışmadan önce derlenir. Betik adı projeye göre değişir, <code>package.json</code> içindeki <code>scripts</code> bölümüne bak.</p>
+  <p class="r"><code>npm run build</code><span><code>package.json</code> içindeki <code>build</code> betiğini çalıştırır.</span></p>
+  <h3>3. Uygulamayı başlat</h3>
+  <p class="r"><code>npm start</code><span>Uygulamayı <code>start</code> betiğiyle başlatır.</span></p>
+
+  <h3>Sık kullanılanlar</h3>
+  <p>Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır.</p>
+  <p class="r"><code>npm init -y</code><span>Boş bir klasörde varsayılan değerlerle <code>package.json</code> oluşturur, yeni projenin ilk adımıdır.</span></p>
   <p class="r"><code>npm install express</code><span>Paketi projeye kurar ve <code>package.json</code> dosyasına yazar. Örnekteki paket web sunucusu yazmaya yarar.</span></p>
   <p class="r"><code>npm install --save-dev nodemon</code><span>Sadece geliştirirken gereken bir paket kurar. Örnekteki paket kod değişince uygulamayı yeniden başlatır.</span></p>
-  <p class="r"><code>npm install</code><span><code>package.json</code> dosyasındaki bütün paketleri kurar. Projeyi indirince ilk iş budur.</span></p>
   <p class="r"><code>npm ci</code><span><code>package-lock.json</code> dosyasındaki sürümleri birebir kurar, önce <code>node_modules</code> klasörünü siler. Sunucuda ve otomatik kurulumlarda bu kullanılır.</span></p>
   <p class="r"><code>npm ci --omit=dev</code><span>Canlı sunucu için: geliştirme paketlerini kurmaz.</span></p>
-  <p class="r"><code>npm run build</code><span><code>package.json</code> içindeki <code>build</code> betiğini çalıştırır. Betik adları projeye göre değişir.</span></p>
-  <p class="r"><code>npm start</code><span>Uygulamayı <code>start</code> betiğiyle başlatır.</span></p>
   <p class="r"><code>npm outdated</code><span>Yeni sürümü çıkmış paketleri listeler.</span></p>
   <p class="r"><code>npm update</code><span>Paketleri <code>package.json</code> izin verdiği en yeni sürümlere günceller.</span></p>
   <p class="r"><code>npm uninstall express</code><span>Paketi projeden kaldırır.</span></p>
@@ -145,7 +191,12 @@
 
 <section id="servis">
   <h2>Uygulamayı servis olarak çalıştırmak</h2>
-  <p class="lead">systemd (Debian'da servisleri başlatan ve izleyen sistem) uygulamayı açılışta başlatır, çökerse yeniden açar. Örnekte uygulama <code>/srv/uygulama</code> klasöründe, giriş dosyası <code>server.js</code> ve 3000 portunu dinliyor.</p>
+  <p class="lead">Uygulamayı terminalde <code>node server.js</code> ile çalıştırırsan terminali kapatınca uygulama da kapanır. Sunucuda uygulama systemd'ye (Debian'da servisleri başlatan ve izleyen sistem) teslim edilir. systemd uygulamayı sunucu açılınca başlatır, çökerse yeniden açar.</p>
+  <p>Bu örnekte uygulama <code>/srv/uygulama</code> klasöründe, giriş dosyası <code>server.js</code> ve 3000 portunu dinliyor. Node.js <a href="#nodesource">NodeSource</a> ya da Debian deposundan kurulmuş olmalı.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Servis dosyasını yaz</h3>
+  <p>Servis dosyası systemd'ye uygulamanın nerede durduğunu, hangi komutla başlatılacağını ve hangi kullanıcıyla çalışacağını söyler.</p>
   <p class="r"><code>sudo nano /etc/systemd/system/uygulama.service</code><span>Servis dosyasını açar. Aşağıdaki kutuyu yapıştır.</span></p>
   <div class="blk"><div class="bh"><span>/etc/systemd/system/uygulama.service</span></div><pre><code>[Unit]
 Description=Node.js uygulamasi
@@ -161,22 +212,41 @@ Restart=always
 [Install]
 WantedBy=multi-user.target</code></pre></div>
   <p><code>/usr/bin/node</code>, NodeSource ve Debian kurulumunun yoludur. <code>www-data</code>, web sunucusunun kullandığı yetkisi kısıtlı Linux kullanıcısıdır. <code>NODE_ENV=production</code> birçok paketi canlı sunucu ayarlarıyla çalıştırır. Uygulama klasöre dosya yazıyorsa (yüklenen resimler, SQLite veritabanı) klasörün sahibini değiştir: <code>sudo chown -R www-data: /srv/uygulama</code>.</p>
-  <p class="r"><code>sudo systemctl daemon-reload</code><span>systemd'ye yeni servis dosyasını okutur.</span></p>
+
+  <h3>2. systemd'ye yeni dosyayı okut</h3>
+  <p class="r"><code>sudo systemctl daemon-reload</code><span>systemd'nin servis dosyalarını yeniden okumasını sağlar. Dosyayı her değiştirdiğinde gerekir.</span></p>
+
+  <h3>3. Servisi başlat</h3>
   <p class="r"><code>sudo systemctl enable --now uygulama</code><span>Servisi başlatır ve açılışta kendiliğinden başlamasını sağlar.</span></p>
-  <p class="r"><code>sudo systemctl restart uygulama</code><span>Kod değişince uygulamayı yeniden başlatır.</span></p>
+
+  <h3>4. Kayıtlara bak</h3>
   <p class="r"><code>sudo journalctl -u uygulama -f</code><span>Uygulamanın çıktısını ve hatalarını canlı izler, çıkmak için Ctrl+C.</span></p>
-  <p>Uygulamayı dışarıya 3000 portundan değil, bir web sunucusu (gelen istekleri karşılayıp uygulamaya ileten Nginx ya da Apache) üzerinden aç: <a href="nginx.html#proxy">Nginx ters vekil</a>, <a href="apache.html#proxy">Apache ters vekil</a>. İki örnek de 3000 portunu kullanır.</p>
+
+  <h3>5. Dışarıya web sunucusuyla aç</h3>
+  <p>Ziyaretçilerin adres çubuğuna <code>:3000</code> yazmasını istemezsin. Uygulamayı bir web sunucusu (gelen istekleri karşılayıp uygulamaya ileten Nginx ya da Apache) üzerinden aç: <a href="nginx.html#proxy">Nginx ters vekil</a>, <a href="apache.html#proxy">Apache ters vekil</a>. İki örnek de 3000 portunu kullanır.</p>
+  <p>Kodu değiştirdiğinde uygulamayı yeniden başlatman gerekir:</p>
+  <p class="r"><code>sudo systemctl restart uygulama</code><span>Uygulamayı yeni kodla yeniden başlatır.</span></p>
 </section>
 
 <section id="kaldirma">
   <h2>Kaldırma</h2>
-  <p class="lead">Projelerin <code>node_modules</code> klasörleri kendi klasörlerinde kalır, kaldırma onlara dokunmaz.</p>
+  <p class="lead">Nasıl kurduğuna göre aşağıdaki başlıklardan birini uygula. Projelerin <code>node_modules</code> klasörleri kendi klasörlerinde kalır, kaldırma onlara dokunmaz.</p>
+
+  <h3>Debian deposundan ya da NodeSource'tan kurduysan</h3>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Node.js'i kaldır</h3>
   <p class="r"><code>sudo apt purge nodejs</code><span>Node.js'i kaldırır. Debian kurulumunda npm de onunla birlikte kalkar.</span></p>
+  <h3>2. Artık gerekmeyen paketleri temizle</h3>
   <p class="r"><code>sudo apt autoremove</code><span>Artık kullanılmayan bağımlılıkları kaldırır.</span></p>
+  <h3>3. NodeSource deposunu kaldır</h3>
+  <p>Sadece NodeSource kullandıysan gerekir. Depo kalırsa <code>apt update</code> her seferinde ona da bakar.</p>
   <p class="r"><code>sudo rm -f /etc/apt/sources.list.d/nodesource.sources /usr/share/keyrings/nodesource.gpg /etc/apt/preferences.d/nodejs /etc/apt/preferences.d/nsolid</code><span>NodeSource deposunu, anahtarını ve öncelik ayarlarını siler.</span></p>
+  <h3>4. Paket listesini yenile</h3>
   <p class="r"><code>sudo apt update</code><span>Paket listesini depo olmadan yeniler.</span></p>
-  <p class="r"><code>rm -rf ~/.nvm</code><span>nvm'yi ve onunla kurulan bütün Node.js sürümlerini siler. Sonra <code>~/.bashrc</code> dosyasının sonundaki <code>NVM_DIR</code> satırlarını da sil.</span></p>
+
+  <h3>nvm ile kurduysan</h3>
   <div class="note warn"><p><code>rm -rf</code> onay sormaz ve geri alınamaz. Yolu yazarken <code>~/.nvm</code> dışında bir şey yazmadığından emin ol.</p></div>
+  <p class="r"><code>rm -rf ~/.nvm</code><span>nvm'yi ve onunla kurulan bütün Node.js sürümlerini siler. Sonra <code>~/.bashrc</code> dosyasının sonundaki <code>NVM_DIR</code> satırlarını da sil.</span></p>
 </section>
 
 <section id="kaynaklar">
