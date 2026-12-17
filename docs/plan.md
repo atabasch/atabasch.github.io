@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**15. Son kontrol**: bütün sayfalar 375, 768 ve 1280 pikselde, açık ve koyu temada incelenir; `sitemap.xml` tam mı bakılır; kullanıcıya Google Search Console adımları yazılır.
+**16. Kalan Debian sayfaları yeni düzende**: kullanıcı Nginx örneğini ve telefonda "Bu sayfada" kutusunun boyunu onaylayınca başlar. İlk commit Apache, MySQL, MariaDB, PostgreSQL, MongoDB.
 
 ## Adımlar
 
@@ -147,7 +147,24 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
     - `sitemap.xml`: `https://note.atabasch.com/cloudflare.html`.
   - Takım: 1. dalgada tester ve frontend aynı anda, lider resmi belgeden bilgileri toplar, sayfayı, sitemap'i ve Dokploy sayfasından gelen linki yazar. 2. dalgada icerik-dogrulayici sayfayı, `ecc:code-reviewer` değişikliği okur.
   - Açık kalan: menü yolları belgelerden alındı, canlı Cloudflare panelinde tek tek tıklanarak denenmedi. Cloudflare arayüzü sık değişiyor; kullanıcı farklı bir ad görürse sayfa güncellenir.
-- [ ] 15. Son kontrol
+- [x] 15. Yeni anlatım düzeni, sağda "Bu sayfada" listesi, Debian giriş sayfası ve örnek sayfa olarak Nginx (kullanıcı geri bildirimi, 2026-12-17)
+  - İstek: (1) Debian giriş sayfasında Debian nedir, ne için kullanılır; paket listesi nedir, ne işe yarar; sudo nedir. (2) Komut satırları sırayla mı uygulanacak belli değil: önce "Aşağıdaki adımları sırayla uygula." notu, sonra numaralı alt başlıklar ("1. Paket listesini yenile", "2. Nginx'i kur") ve her birinin altında ne işe yaradığı ve neden yapıldığı. (3) Başka bölümde ya da sayfada anlatılan konu geçince oraya link ("80 portu açık olmalı" → güvenlik duvarı bölümü). (4) Debian sayfalarında sağda içindekiler listesi. (5) Doğal, insan gibi, yönlendirici dil (kullanıcının örneği Claude rehberinin Hazırlık bölümü).
+  - Yeni kural `docs/kurallar.md` İçerik bölümüne yazılır: sıralı işlem numaralı `h3` ile; sırası olmayan komut listesinin önünde "Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır."; her bölüm ne yapılacağını ve nedenini tam cümleyle söyler, başlık gibi kesik cümle kurulmaz; başka yerde anlatılan konuya link verilir.
+  - Önce yazılacak test (`tests/icindekiler.spec.js`): Debian kurulum sayfasında `aside.toc` var, içindeki her link sayfadaki bir `main section > h2`'nin bölümüne gider ve sayısı bölüm sayısına eşit; 1280 pikselde liste içeriğin sağında görünür; 375 pikselde taşma yok; Docker gibi kendi bölüm menüsü olan sayfada `aside.toc` yok. Nginx için: `#kurulum` içinde "1." ile başlayan `h3` var ve önünde "sırayla" geçen `.note` var.
+  - Sözleşme:
+    - `sayfa.js`: sayfada `nav.kat` varsa `main`'in yanına `<aside class="toc" aria-label="Bu sayfada">` ekler: başlık "Bu sayfada", her `main section[id]` için `<a href="#id">` ve `h2` metni. Okunan bölümün linki `aria-current="true"` taşır (var olan bölüm takibi kullanılır). Debian giriş sayfası da dahil.
+    - `site.css`: 1200 piksel ve üstünde `.wrap` üç sütun (sol menü, içerik, 220 piksellik sağ liste), liste yapışkan (sticky). 1200 altında liste içeriğin üstünde kum renkli küçük bir kutu olur. Yeni sınıflar: `.toc`, `.toc-ad`.
+    - Sayfalar: sıralı adım `<h3>1. …</h3>`, altında açıklama `<p>`, sonra `.r` satırı. Not: `<p class="note">Aşağıdaki adımları sırayla uygula.</p>`.
+  - İçerik (lider): `debian/index.html`'e "Debian nedir?", "Paket, depo ve paket listesi", "sudo nedir?" bölümleri; "Başlamadan önce" yeni düzende. `debian/nginx.html` baştan yeni düzende, güvenlik duvarı ve HTTPS arasında karşılıklı link.
+  - Takım: 1. dalgada tester. 2. dalgada frontend (`sayfa.js`, `site.css`) ve lider (iki sayfa, kurallar) aynı anda. 3. dalgada `ecc:code-reviewer` JS'e bakar. Komutlar değişmediği için doğrulayıcı yok.
+  - Kullanıcı örnek sayfayı görüp onaylayınca 16–18 aynı düzenle yazılır.
+  - Kullanıcı kararı (2026-12-17): liste sağda ayrı sütun; önce Nginx örneği, onaydan sonra diğer sayfalar.
+  - Ek düzeltme: telefonda (900 piksel altı) bölüm menüsü olan sayfalar (Docker, Git, Claude, Dokploy, Cloudflare) aşağı kaydırılamıyordu, sayfa sürekli menüye geri çekiliyordu. Test `tests/ortak.spec.js` içinde.
+  - Açık kalan: 1200 piksel altında liste içeriğin üstünde yan yana dizili kutu; 375 pikselde yaklaşık 430 piksel yer kaplıyor. Kullanıcı isterse telefonda kapalı açılan kutuya çevrilir.
+- [ ] 16. Kalan Debian sayfaları yeni düzende: Apache, MySQL, MariaDB, PostgreSQL, MongoDB, PHP, Python, Node.js, Docker, Git, RAR (üç commit: web+veritabanı, diller, yardımcılar)
+- [ ] 17. Claude Code rehberi ve eklentiler sayfası doğal, yönlendirici dille baştan yazılır
+- [ ] 18. Docker, Git, Dokploy ve Cloudflare sayfaları yeni düzende
+- [ ] 19. Son kontrol
   - Bütün sayfalar 3 genişlikte, açık ve koyu temada incelenir. `sitemap.xml` tam mı diye bakılır.
   - Kullanıcıya Google Search Console'a sitemap ekleme adımları yazılır (bunu kullanıcı yapar).
 
@@ -173,3 +190,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-17 | 11. PHP, Python ve Node.js sayfaları | Debian 13'teki Node.js 20 ve Debian 12'deki 18'i Node.js ekibi artık güncellemiyor: sayfa NodeSource ile 26 LTS'i öneriyor. PHP için Sury deposu (8.6), Python için uv (3.15) anlatıldı. İçerik doğrulayıcılar komut hatası bulmadı; yanlış bir cümle (Node.js indirme sayfası NodeSource'u göstermiyor), PHP 8.4 destek türü, eksik uyarı kutuları ve açıklamalar düzeltildi. |
 | 2026-12-17 | 11b. Tema yenileme | Krem ve bal sarısı palet, ferah yazı, yuvarlak köşeler, üst menüde açık/koyu düğmesi (seçim saklanıyor). Telefonda düğme kayan menünün sağında sabit duruyor. İnceleme arama kutusu odağını, koyu temada bir bölümün soluk yazısını ve kartlardaki fazla çizgiyi buldu, düzeltildi. |
 | 2026-12-17 | 12. Docker, Git ve RAR sayfaları (Debian) | Docker resmi deposundan (Debian'ın docker.io paketi eski), Git Debian deposundan, RAR için non-free deposu. İçerik doğrulayıcılar komut hatası bulmadı; rar'ın 40 günlük deneme olduğu, 7zip-rar (sadece Debian 13), eksik uyarılar ve açıklamalar düzeltildi, açılmayan iki kılavuz linki değiştirildi. GitHub belgesi artık ecdsa anahtarı gösterdiği için kökteki Git sayfası da ecdsa'ya geçti. |
+| 2026-12-17 | 15. Yeni anlatım düzeni ve sağda içindekiler | Debian giriş sayfasına Debian, paket listesi ve sudo anlatımı; Nginx sayfası numaralı adımlarla. İnceleme, telefonda bölüm menüsü olan sayfaların aşağı kaydırılamadığını buldu (yayında da vardı), düzeltildi ve teste bağlandı. |

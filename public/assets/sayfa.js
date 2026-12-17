@@ -36,12 +36,37 @@
     document.addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
   }
 
-  const links = new Map([...document.querySelectorAll('.wrap > nav a[href^="#"]')].map(a => [a.hash.slice(1), a]));
-  const spy = new IntersectionObserver(es => {
-    for (const e of es) if (e.isIntersecting) {
-      for (const a of links.values()) a.removeAttribute('aria-current');
-      const a = links.get(e.target.id); if (a) { a.setAttribute('aria-current', 'true'); if (innerWidth <= 900) a.scrollIntoView({block: 'nearest', inline: 'nearest'}); }
+  // "Bu sayfada" listesi: yalnızca kategori menüsü (nav.kat) olan sayfalarda
+  const secs = [...document.querySelectorAll('main section[id]')];
+  const wrap = document.querySelector('.wrap');
+  if (wrap && wrap.querySelector(':scope > nav.kat') && secs.length) {
+    const t = document.createElement('aside');
+    t.className = 'toc'; t.setAttribute('aria-label', 'Bu sayfada');
+    t.innerHTML = '<p class="toc-ad">Bu sayfada</p>';
+    for (const s of secs) {
+      const a = document.createElement('a'); a.href = '#' + s.id;
+      a.textContent = (s.querySelector('h2')?.textContent || s.id).replace(/\s+/g, ' ').trim();
+      t.append(a);
     }
+    wrap.append(t);
+  }
+
+  const links = [...document.querySelectorAll('.wrap > nav a[href^="#"], .toc a')];
+  const mark = id => {
+    for (const a of links) a.hash.slice(1) === id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+    const a = links.find(x => x.hash.slice(1) === id && x.closest('nav'));
+    // scrollIntoView sayfayı da menüye çekiyordu, sadece menü yatayda kaydırılır
+    if (a && innerWidth <= 900) { const n = a.closest('nav'); n.scrollLeft = a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; }
+  };
+  const edge = () => {
+    if (!secs.length) return;
+    if (scrollY <= 0) { mark(secs[0].id); return true; }
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) { mark(secs[secs.length - 1].id); return true; }
+  };
+  const spy = new IntersectionObserver(es => {
+    if (edge()) return;
+    for (const e of es) if (e.isIntersecting) mark(e.target.id);
   }, {rootMargin: '-30% 0px -60% 0px'});
   for (const s of document.querySelectorAll('main section')) spy.observe(s);
+  addEventListener('scroll', edge, {passive: true});
 }

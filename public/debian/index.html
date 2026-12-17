@@ -34,8 +34,8 @@
   <div>
     <div>
       <h1>debian kurulumları · cep rehberi</h1>
-      <p>Sunucuya nginx, veritabanı, PHP ya da Docker mı kuracaksın? Her kurulum ayrı sayfada, adım adım.</p>
-      <p class="surum">Debian 13 (trixie) ve Debian 12 (bookworm) için yazıldı. Son kontrol: 2026-12-16.</p>
+      <p>Sunucuya nginx, veritabanı, PHP ya da Docker mı kuracaksın? Debian'ı ilk kez kullanıyorsan önce bu sayfayı oku: Debian'ın ne olduğu, paketlerin nasıl kurulduğu ve <code>sudo</code> burada anlatılıyor. Her kurulum ayrı sayfada, adım adım.</p>
+      <p class="surum">Debian 13 (trixie) ve Debian 12 (bookworm) için yazıldı. Son kontrol: 2026-12-17.</p>
     </div>
     <svg viewBox="0 0 800 340" role="img" aria-label="Terminal penceresinde sudo apt install komutu, yanında Debian 13 ve Debian 12 etiketleri">
       <rect width="800" height="340" fill="#efeee9"/>
@@ -64,25 +64,72 @@
 
 <main>
 
+<section id="debian-nedir">
+  <h2>Debian nedir?</h2>
+  <p class="lead">Debian, ücretsiz ve açık kaynaklı bir Linux işletim sistemidir. Windows ya da macOS gibi bir bilgisayarı çalıştırır, ama en çok sunucularda kullanılır. 1993'ten beri gönüllü bir topluluk tarafından geliştirilir. Ubuntu da Debian'ın üzerine kurulmuştur.</p>
+  <p>Sunucularda tercih edilmesinin sebebi sağlamlığıdır. Debian'a bir program ancak uzun süre denendikten sonra girer. Bu yüzden sürümleri yavaş değişir ama kolay kolay bozulmaz. Yaklaşık iki yılda bir yeni sürüm çıkar ve her sürüm yıllarca güvenlik güncellemesi alır.</p>
+  <p>Bir web sitesi, bir veritabanı ya da bir uygulama yayınlamak için kiraladığın sanal sunucuda (VPS) çoğunlukla Debian ya da Ubuntu seçilir. Bu bölümdeki sayfalar böyle bir sunucuya nginx, veritabanı, PHP, Node.js ya da Docker kurmayı adım adım anlatır.</p>
+  <h3>Komutlar nereye yazılır?</h3>
+  <p>Sunucularda ekran ve fare yoktur, her şey terminale (komut yazılan siyah pencere) yazılan komutlarla yapılır. Uzaktaki sunucuya kendi bilgisayarından SSH (güvenli uzak bağlantı) ile bağlanırsın. Windows'ta PowerShell, macOS ve Linux'ta Terminal uygulamasını açıp şunu yaz. <code>kullanici</code> yerine sunucudaki kullanıcı adını, <code>sunucu-ip</code> yerine sunucunun IP adresini yaz:</p>
+  <p class="r"><code>ssh kullanici@sunucu-ip</code><span>Sunucuya bağlanır, şifreni sorar. Bağlandıktan sonra yazdığın her komut sunucuda çalışır.</span></p>
+</section>
+
 <section id="surum">
   <h2>Hangi sürümdeyim?</h2>
-  <p class="lead">Sayfalardaki komutların çoğu iki sürümde aynıdır. Farklı olan yerde iki satır vardır ve başında sürüm yazar.</p>
+  <p class="lead">Sayfalardaki komutların çoğu Debian 13 ve 12'de aynıdır. Farklı olan yerde iki satır vardır ve başında sürüm yazar. Hangisini kullandığını bilmiyorsan şu komutlardan birine bak.</p>
   <p class="r"><code>cat /etc/os-release</code><span>Sürümü ve kod adını gösterir: <code>VERSION_CODENAME=trixie</code> ise Debian 13, <code>bookworm</code> ise Debian 12.</span></p>
   <p class="r"><code>cat /etc/debian_version</code><span>Ara sürüm numarasını gösterir (örnek: 13.2 ya da 12.12).</span></p>
 </section>
 
+<section id="paket-listesi">
+  <h2>Paket, depo ve paket listesi</h2>
+  <p class="lead">Debian'da program kurmak için internetten dosya indirip kurulum sihirbazı çalıştırmazsın. Programlar paket olarak gelir ve tek komutla kurulur.</p>
+  <dl class="terms">
+    <div><dt>Paket</dt><dd>Kuruluma hazır hale getirilmiş bir program. İçinde programın dosyaları ve çalışmak için hangi başka paketlere ihtiyaç duyduğu yazar.</dd></div>
+    <div><dt>Depo</dt><dd>Paketlerin durduğu sunucu. Debian'ın kendi deposunda on binlerce paket vardır. Bazı programlar (Docker, MongoDB gibi) kendi depolarını sunar.</dd></div>
+    <div><dt>apt</dt><dd>Paketleri kuran, güncelleyen ve kaldıran araç. Komutlar <code>apt install</code>, <code>apt update</code> gibi başlar.</dd></div>
+    <div><dt>Paket listesi</dt><dd>Depolarda hangi paketin hangi sürümle bulunduğunu gösteren liste. Sunucu bu listenin bir kopyasını kendinde tutar ve kurulumda ona bakar.</dd></div>
+  </dl>
+  <p>Paket listesi kendiliğinden güncellenmez. Depoya yeni bir sürüm ya da güvenlik yaması geldiğinde sunucundaki liste bunu bilmez. Liste eskiyse <code>apt</code> eski bir sürümü kurmaya çalışır ya da artık depoda olmayan bir dosyayı arar ve "bulunamadı" hatası verir. Bu yüzden her kurulumdan önce listeyi yenilersin:</p>
+  <p class="r"><code>sudo apt update</code><span>Paket listesini depolardan yeniden indirir. Hiçbir programı kurmaz ya da değiştirmez, sadece listeyi tazeler.</span></p>
+  <p><code>apt update</code> ile <code>apt upgrade</code> sık karıştırılır. <code>update</code> sadece listeyi yeniler. <code>upgrade</code> ise bu listeye bakıp kurulu programları yeni sürümlerine yükseltir.</p>
+</section>
+
+<section id="sudo">
+  <h2>sudo nedir?</h2>
+  <p class="lead">Linux'ta sistemin her yerine dokunabilen tek kullanıcı root'tur (yönetici). Program kurmak, ayar dosyası değiştirmek ya da servis başlatmak root yetkisi ister. <code>sudo</code>, yazdığın tek bir komutu root yetkisiyle çalıştırır.</p>
+  <p>Neden her zaman root olarak çalışmıyoruz? Çünkü root'un yaptığı bir hata bütün sistemi etkiler ve geri alınamayabilir. Normal kullanıcıyla çalışıp sadece gereken komutun başına <code>sudo</code> yazmak, yetkiyi bilinçli kullanmanı sağlar. Bu sitedeki komutlarda <code>sudo</code> gereken yerde zaten yazılı.</p>
+  <p>İlk <code>sudo</code> komutunda kendi şifren sorulur (root'un şifresi değil). Yazarken ekranda bir şey görünmez, bu normaldir. Şifreyi yazıp Enter'a bas.</p>
+  <h3>"sudo: command not found" ya da "is not in the sudoers file"</h3>
+  <p>Debian kurulurken root şifresi belirlendiyse <code>sudo</code> kurulmamış ya da kullanıcın yetkili listesinde değil demektir. Bunu bir kez düzeltmen yeter.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Root'a geç</h3>
+  <p class="r"><code>su -</code><span>Root kullanıcısına geçer, root şifresini sorar.</span></p>
+  <h3>2. sudo'yu kur</h3>
+  <p>Root iken komutun başına <code>sudo</code> yazılmaz, çünkü zaten bütün yetki sendedir.</p>
+  <p class="r"><code>apt install sudo</code><span>sudo paketini kurar.</span></p>
+  <h3>3. Kullanıcını sudo grubuna ekle</h3>
+  <p><code>sudo</code> grubundaki kullanıcılar <code>sudo</code> kullanabilir. <code>kullanici</code> yerine kendi kullanıcı adını yaz.</p>
+  <p class="r"><code>adduser kullanici sudo</code><span>Kullanıcını sudo grubuna ekler.</span></p>
+  <h3>4. Çık ve yeniden bağlan</h3>
+  <p>Grup değişikliği yeni oturumda geçerli olur. Root'tan çık, sunucudan da çıkıp yeniden bağlan.</p>
+  <p class="r"><code>exit</code><span>Root'tan çıkar.</span></p>
+  <p class="r"><code>groups</code><span>Yeniden bağlandıktan sonra gruplarını listeler, içinde <code>sudo</code> görünmeli.</span></p>
+</section>
+
 <section id="hazirlik">
   <h2>Başlamadan önce</h2>
-  <p class="lead">Her kurulumdan önce paket listesini yenile. Komutlar <code>sudo</code> ile yazıldı.</p>
+  <p class="lead">Yeni bir sunucuda herhangi bir kurulumdan önce bu üç adımı bir kez yap. Sistem güncel olur ve diğer sayfalardaki kurulumların ihtiyaç duyduğu araçlar hazır bulunur.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Paket listesini yenile</h3>
+  <p>Sunucunun hangi paketlerin yeni sürümünün olduğunu öğrenmesi için önce liste yenilenir (<a href="#paket-listesi">neden?</a>).</p>
   <p class="r"><code>sudo apt update</code><span>Paket listesini depolardan yeniler. Kurulumdan önce her zaman ilk bu.</span></p>
+  <h3>2. Kurulu paketleri güncelle</h3>
+  <p>Yeni kiralanan bir sunucu çoğunlukla güncel değildir. Güvenlik yamalarını almak ve sonraki kurulumlarda sürüm çakışması yaşamamak için kurulu paketleri yükselt. Komut ne kadar indireceğini gösterip onay ister, <code>Y</code> ile onayla.</p>
   <p class="r"><code>sudo apt upgrade</code><span>Kurulu paketleri güncel sürüme yükseltir.</span></p>
-  <p class="r"><code>sudo apt install curl ca-certificates</code><span>Resmi depo eklenen kurulumlarda (Docker, MySQL, MongoDB, Node.js) gereken iki araç.</span></p>
-  <h3>"sudo: command not found" ya da "is not in the sudoers file"</h3>
-  <p>Kurulumda root şifresi verildiyse <code>sudo</code> kurulmamış ya da kullanıcın yetkili değil demektir. Root olup bir kez şunları yap:</p>
-  <p class="r"><code>su -</code><span>Root kullanıcısına geçer, root şifresini sorar.</span></p>
-  <p class="r"><code>apt install sudo</code><span>sudo paketini kurar (root iken <code>sudo</code> yazılmaz).</span></p>
-  <p class="r"><code>adduser kullanici sudo</code><span>Kullanıcını sudo grubuna ekler. <code>kullanici</code> yerine kendi adını yaz.</span></p>
-  <p class="r"><code>exit</code><span>Root'tan çıkar. Grup değişikliği için oturumu kapatıp yeniden aç, <code>groups</code> ile <code>sudo</code> görünüyor mu bak.</span></p>
+  <h3>3. İki yardımcı aracı kur</h3>
+  <p>Docker, MySQL, MongoDB ve Node.js sayfalarında programın kendi deposu eklenir. Bunun için <code>curl</code> (terminalden internetten dosya indiren araç) ve <code>ca-certificates</code> (sunucunun HTTPS sitelerine güvenip güvenmeyeceğini bilmesini sağlayan sertifika listesi) gerekir.</p>
+  <p class="r"><code>sudo apt install curl ca-certificates</code><span>İki aracı kurar, zaten kuruluysa bir şey değiştirmez.</span></p>
 </section>
 
 <section id="farklar">
@@ -124,7 +171,7 @@
 
 <section id="apt">
   <h2>Sık kullanılan komutlar</h2>
-  <p class="lead">Bütün kurulum sayfalarında geçen paket ve servis komutları. Örneklerde paket adı <code>nginx</code>.</p>
+  <p class="lead">Bütün kurulum sayfalarında geçen paket ve servis komutları burada toplu duruyor. Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır. Örneklerde paket adı <code>nginx</code>, kendi kurduğun paketin adını yazarsın.</p>
   <p class="r"><code>apt search nginx</code><span>Adında ya da açıklamasında nginx geçen paketleri listeler.</span></p>
   <p class="r"><code>apt show nginx</code><span>Paketin sürümünü ve açıklamasını gösterir.</span></p>
   <p class="r"><code>apt policy nginx</code><span>Kurulu ve kurulabilecek sürümü, hangi depodan geleceğini gösterir.</span></p>

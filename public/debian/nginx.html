@@ -35,7 +35,7 @@
     <div>
       <h1>nginx kurulumu · cep rehberi</h1>
       <p>Nginx (engin-eks okunur) hızlı bir web sunucusudur. Site dosyalarını sunar ya da gelen isteği arkadaki uygulamaya iletir.</p>
-      <p class="surum">Debian 13 (trixie) ve Debian 12 (bookworm) için yazıldı. Son kontrol: 2026-12-16.</p>
+      <p class="surum">Debian 13 (trixie) ve Debian 12 (bookworm) için yazıldı. Son kontrol: 2026-12-17.</p>
     </div>
     <svg viewBox="0 0 800 340" role="img" aria-label="Terminalde sudo apt install nginx ve sudo nginx -t komutları, yanında Debian 13 için nginx 1.26, Debian 12 için nginx 1.22 etiketleri">
       <rect width="800" height="340" fill="#efeee9"/>
@@ -66,30 +66,46 @@
 
 <section id="kurulum">
   <h2>Kurulum</h2>
-  <p class="lead">Debian'ın kendi deposundan kurulur. Debian 13'te nginx 1.26, Debian 12'de 1.22 gelir.</p>
-  <p class="r"><code>sudo apt update</code><span>Paket listesini yeniler.</span></p>
-  <p class="r"><code>sudo apt install nginx</code><span>Nginx'i kurar, hemen ve her açılışta kendiliğinden başlatır.</span></p>
-  <p class="r"><code>systemctl status nginx</code><span><code>active (running)</code> yazıyorsa çalışıyor, çıkmak için <code>q</code>.</span></p>
-  <p class="r"><code>sudo nginx -v</code><span>Kurulu sürümü yazar (komut <code>/usr/sbin</code> içinde olduğu için Debian'da <code>sudo</code> ile çalışır).</span></p>
-  <p class="r"><code>curl -I http://localhost</code><span>Sunucunun kendisinden dener, <code>HTTP/1.1 200 OK</code> dönmeli.</span></p>
-  <p>Tarayıcıda sunucunun IP adresini açınca "Welcome to nginx!" sayfası görünür. Bu sayfa <code>/var/www/html</code> içindedir.</p>
+  <p class="lead">Nginx, Debian'ın kendi deposunda hazır bekler, ayrıca bir şey eklemeye gerek yoktur. Debian 13'te nginx 1.26, Debian 12'de 1.22 kurulur. Kurulumdan sonra sunucunun IP adresini tarayıcıda açtığında nginx'in hoş geldin sayfasını görürsün.</p>
+  <p>Terminal, <code>sudo</code>, paket ve paket listesi ne demek bilmiyorsan önce <a href="./#debian-nedir">Debian giriş sayfasına</a> bak. Orada bu kavramlar birkaç cümleyle anlatılıyor.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula. Her adımın altında o komutun ne yaptığı ve neden gerektiği yazıyor.</p>
 
-  <h3>Güvenlik duvarı açıksa</h3>
-  <p>Debian'da güvenlik duvarı varsayılan olarak kurulu gelmez. <code>ufw</code> kurduysan web portlarını aç:</p>
-  <p class="r"><code>sudo ufw allow 80/tcp</code><span>HTTP portunu açar.</span></p>
-  <p class="r"><code>sudo ufw allow 443/tcp</code><span>HTTPS portunu açar.</span></p>
+  <h3>1. Paket listesini yenile</h3>
+  <p>Sunucu, hangi programın hangi sürümle kurulabileceğini bir listeden okur. Bu liste kendiliğinden güncellenmez. Yenilemezsen eski bir sürüm kurulabilir ya da paket bulunamadı hatası alırsın. Bu yüzden her kurulumdan önce ilk iş listeyi yenilemektir (<a href="./#paket-listesi">paket listesi nedir?</a>).</p>
+  <p class="r"><code>sudo apt update</code><span>Paket listesini Debian'ın sunucularından yeniden indirir.</span></p>
+
+  <h3>2. Nginx'i kur</h3>
+  <p>Bu komut nginx'i indirir ve kurar. Kurulum bitince nginx hemen çalışmaya başlar. Sunucu yeniden başladığında da kendiliğinden açılır, ayrıca bir ayar yapmana gerek yoktur.</p>
+  <p class="r"><code>sudo apt install nginx</code><span>Nginx'i kurar, hemen ve her açılışta kendiliğinden başlatır.</span></p>
+
+  <h3>3. Çalışıyor mu bak</h3>
+  <p>Kurulum hatasız bitse bile nginx'in gerçekten çalıştığını görmek gerekir. Bu komut servisin (arka planda sürekli çalışan program) durumunu gösterir.</p>
+  <p class="r"><code>systemctl status nginx</code><span>Yeşil renkte <code>active (running)</code> yazıyorsa çalışıyor. Ekrandan çıkmak için <code>q</code> tuşuna bas.</span></p>
+  <p>Hangi sürümün kurulduğunu da görmek istersen:</p>
+  <p class="r"><code>sudo nginx -v</code><span>Kurulu sürümü yazar. Debian'da bu komut <code>sudo</code> ile çalışır, çünkü dosyası yöneticiye ayrılmış <code>/usr/sbin</code> klasöründedir.</span></p>
+
+  <h3>4. Sayfa açılıyor mu dene</h3>
+  <p>Son olarak nginx'in gerçekten sayfa sunduğunu dene. Bu komut sunucunun kendisinden kendine istek gönderir, böylece güvenlik duvarı ya da DNS (alan adını IP adresine çeviren sistem) işin içine girmeden sonucu görürsün.</p>
+  <p class="r"><code>curl -I http://localhost</code><span>Cevabın ilk satırında <code>HTTP/1.1 200 OK</code> yazmalı.</span></p>
+  <p>Şimdi kendi bilgisayarının tarayıcısında sunucunun IP adresini aç. "Welcome to nginx!" yazan bir sayfa görmelisin. Bu sayfanın dosyası sunucuda <code>/var/www/html</code> klasöründedir. Sayfa açılmıyorsa sebep çoğunlukla güvenlik duvarıdır, bir sonraki başlığa geç.</p>
+
+  <h3 id="guvenlik-duvari">Güvenlik duvarı açıksa portları aç</h3>
+  <p>Port, sunucuya gelen trafiğin girdiği kapı numarasıdır. Web sayfaları 80 (HTTP) ve 443 (HTTPS) numaralı kapılardan gelir. Debian'da güvenlik duvarı varsayılan olarak kurulu gelmez, bu yüzden çoğu sunucuda bu adım gerekmez. Ama <code>ufw</code> adlı güvenlik duvarını sen kurduysan bu iki kapıyı açman gerekir, yoksa ziyaretçi sayfaya ulaşamaz.</p>
+  <p class="r"><code>sudo ufw allow 80/tcp</code><span>HTTP kapısını açar. HTTPS sertifikası almak için de bu kapı açık olmalı.</span></p>
+  <p class="r"><code>sudo ufw allow 443/tcp</code><span>HTTPS kapısını açar.</span></p>
 </section>
 
 <section id="dosyalar">
   <h2>Dosyalar nerede?</h2>
-  <p class="lead">Debian paketinde her site ayrı bir dosyada durur. Açık olan siteler <code>sites-enabled</code> içine bağlanır.</p>
+  <p class="lead">Nginx'in bütün ayarları <code>/etc/nginx</code> klasöründedir. Debian'da her site kendi ayar dosyasına yazılır. Böylece bir siteyi açıp kapatmak, ötekilere dokunmadan yapılabilir.</p>
+  <p>Bir siteyi açmak için ayar dosyası <code>sites-available</code> klasörüne yazılır, sonra <code>sites-enabled</code> klasörüne o dosyanın kısayolu konur. Nginx sadece <code>sites-enabled</code> içindekileri okur.</p>
   <dl class="terms">
     <div><dt>/etc/nginx/nginx.conf</dt><dd>Ana ayar dosyası. Genelde dokunulmaz.</dd></div>
     <div><dt>/etc/nginx/sites-available/</dt><dd>Site ayarları burada yazılır.</dd></div>
-    <div><dt>/etc/nginx/sites-enabled/</dt><dd>Açık sitelerin bağlantıları (kısayol, symlink).</dd></div>
-    <div><dt>/etc/nginx/snippets/</dt><dd>Tekrar kullanılan ayar parçaları (PHP için hazır parça burada).</dd></div>
-    <div><dt>/var/www/html</dt><dd>Varsayılan sitenin dosyaları.</dd></div>
-    <div><dt>/var/log/nginx/</dt><dd><code>access.log</code> gelen istekler, <code>error.log</code> hatalar.</dd></div>
+    <div><dt>/etc/nginx/sites-enabled/</dt><dd>Açık sitelerin kısayolları (symlink). Nginx sadece buradakileri okur.</dd></div>
+    <div><dt>/etc/nginx/snippets/</dt><dd>Tekrar kullanılan ayar parçaları. PHP için hazır parça da burada.</dd></div>
+    <div><dt>/var/www/html</dt><dd>Varsayılan sitenin, yani "Welcome to nginx" sayfasının dosyaları.</dd></div>
+    <div><dt>/var/log/nginx/</dt><dd>Kayıt dosyaları (log): <code>access.log</code> gelen istekleri, <code>error.log</code> hataları tutar.</dd></div>
   </dl>
   <figure class="fig">
     <svg viewBox="0 0 700 220" role="img" aria-label="Tarayıcı 80 ya da 443 portundan nginx'e gelir. Nginx ya /var/www içindeki dosyaları sunar ya da isteği 3000 portundaki uygulamaya iletir.">
@@ -108,11 +124,25 @@
 
 <section id="site">
   <h2>Yeni site ekleme</h2>
-  <p class="lead">Örnek alan adı <code>ornek.com</code>. Alan adının DNS kaydı (A kaydı) sunucunun IP adresini göstermeli.</p>
+  <p class="lead">Bu bölümde <code>ornek.com</code> adında yeni bir site açılır. Kendi alan adını yazacağın her yerde <code>ornek.com</code> yerine onu kullan.</p>
+  <p>Başlamadan önce alan adının DNS ayarında sunucunun IP adresini gösteren bir A kaydı olmalı. Bu kayıt yoksa ziyaretçi alan adını yazdığında sunucuna ulaşamaz. Alan adını Cloudflare'de yönetiyorsan <a href="../cloudflare.html#dns">DNS kayıtları bölümüne</a> bak.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Sitenin klasörünü aç</h3>
+  <p>Her sitenin dosyaları <code>/var/www</code> altında kendi klasöründe durur. Böylece siteler birbirine karışmaz.</p>
   <p class="r"><code>sudo mkdir -p /var/www/ornek.com</code><span>Sitenin klasörünü açar.</span></p>
-  <p class="r"><code>sudo chown -R $USER:$USER /var/www/ornek.com</code><span>Klasörün sahibini sen yaparsın, dosyaları <code>sudo</code>'suz düzenlersin.</span></p>
-  <p class="r"><code>echo '&lt;h1&gt;Merhaba&lt;/h1&gt;' &gt; /var/www/ornek.com/index.html</code><span>Deneme sayfası yazar.</span></p>
-  <p class="r"><code>sudo nano /etc/nginx/sites-available/ornek.com</code><span>Site ayar dosyasını açar, aşağıdaki kutuyu yapıştırıp Ctrl+O ile kaydet, Ctrl+X ile çık.</span></p>
+
+  <h3>2. Klasörün sahibi sen ol</h3>
+  <p><code>/var/www</code> yöneticiye ait bir klasördür. Klasörün sahibini kendi kullanıcın yaparsan site dosyalarını her seferinde <code>sudo</code> yazmadan düzenleyebilirsin.</p>
+  <p class="r"><code>sudo chown -R $USER:$USER /var/www/ornek.com</code><span>Klasörün ve içindekilerin sahibini o anki kullanıcı yapar.</span></p>
+
+  <h3>3. Deneme sayfası koy</h3>
+  <p>Sitenin çalıştığını görmek için içi boş olmayan bir sayfa gerekir. Gerçek site dosyalarını daha sonra bu klasöre koyarsın.</p>
+  <p class="r"><code>echo '&lt;h1&gt;Merhaba&lt;/h1&gt;' &gt; /var/www/ornek.com/index.html</code><span>"Merhaba" yazan bir deneme sayfası oluşturur.</span></p>
+
+  <h3>4. Site ayar dosyasını yaz</h3>
+  <p>Nginx'e bu alan adına gelen isteklerde hangi klasördeki dosyaları sunacağını bu dosya söyler. Komut dosyayı <code>nano</code> adlı metin düzenleyicide açar. Aşağıdaki kutuyu yapıştır, Ctrl+O ve Enter ile kaydet, Ctrl+X ile çık.</p>
+  <p class="r"><code>sudo nano /etc/nginx/sites-available/ornek.com</code><span>Site ayar dosyasını açar, dosya yoksa oluşturur.</span></p>
   <div class="blk"><div class="bh"><span>/etc/nginx/sites-available/ornek.com</span></div><pre><code>server {
     listen 80;
     listen [::]:80;
@@ -125,15 +155,32 @@
         try_files $uri $uri/ =404;
     }
 }</code></pre></div>
-  <p class="r"><code>sudo ln -s /etc/nginx/sites-available/ornek.com /etc/nginx/sites-enabled/</code><span>Siteyi açar (sites-enabled içine bağlantı koyar).</span></p>
-  <p class="r"><code>sudo rm /etc/nginx/sites-enabled/default</code><span>İsteğe bağlı: "Welcome to nginx" sitesini kapatır, asıl dosya <code>sites-available</code> içinde kalır.</span></p>
-  <p class="r"><code>sudo nginx -t</code><span>Ayarları dener, <code>syntax is ok</code> ve <code>test is successful</code> görmeden devam etme.</span></p>
+  <p><code>listen 80</code> nginx'in 80 numaralı kapıyı dinleyeceğini, <code>server_name</code> hangi alan adına cevap vereceğini, <code>root</code> dosyaların hangi klasörde durduğunu söyler.</p>
+
+  <h3>5. Siteyi aç</h3>
+  <p>Ayar dosyası yazıldı ama nginx onu henüz okumuyor. Nginx sadece <code>sites-enabled</code> klasörüne bakar. Bu komut oraya ayar dosyasının kısayolunu koyar.</p>
+  <p class="r"><code>sudo ln -s /etc/nginx/sites-available/ornek.com /etc/nginx/sites-enabled/</code><span>Siteyi açar.</span></p>
+  <p>İstersen "Welcome to nginx" sayfasını da kapatabilirsin. Bu sadece kısayolu siler, asıl dosya <code>sites-available</code> içinde kalır ve istediğinde geri açılır.</p>
+  <p class="r"><code>sudo rm /etc/nginx/sites-enabled/default</code><span>İsteğe bağlı: varsayılan siteyi kapatır.</span></p>
+
+  <h3>6. Ayarı dene</h3>
+  <p>Ayar dosyasındaki tek bir eksik noktalı virgül nginx'in yeniden yüklenmesini engeller. Bu komut değişikliği uygulamadan önce hata var mı diye bakar. Böylece çalışan siteler bozulmaz.</p>
+  <p class="r"><code>sudo nginx -t</code><span><code>syntax is ok</code> ve <code>test is successful</code> yazıyorsa devam et. Hata varsa satır numarasını gösterir.</span></p>
+
+  <h3>7. Ayarı yükle</h3>
+  <p>Nginx yeni ayarı ancak yeniden yüklenince kullanır. <code>reload</code> bunu ziyaretçileri kesmeden yapar.</p>
   <p class="r"><code>sudo systemctl reload nginx</code><span>Ayarları kesinti olmadan yeniden yükler.</span></p>
+  <p>Artık tarayıcıda <code>http://ornek.com</code> açıldığında "Merhaba" yazısını görmelisin. Siteye HTTPS eklemek için <a href="#https">HTTPS bölümüne</a> geç.</p>
 </section>
 
 <section id="proxy">
   <h2>Ters vekil (reverse proxy)</h2>
-  <p class="lead">Node.js, Python ya da Docker ile çalışan bir uygulamayı alan adına bağlar. Örnekte uygulama 3000 portunda çalışıyor.</p>
+  <p class="lead">Node.js, Python ya da Docker ile çalışan bir uygulama genelde 3000 gibi bir port numarasında çalışır. Ziyaretçinin adres çubuğuna port yazmasını istemezsin. Ters vekil (reverse proxy) ayarında nginx alan adına gelen isteği alır ve arkadaki uygulamaya iletir.</p>
+  <p>Bu örnekte uygulama aynı sunucuda 3000 portunda çalışıyor ve <code>app.ornek.com</code> adresinden açılacak.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Site ayar dosyasını yaz</h3>
+  <p><code>sudo nano /etc/nginx/sites-available/app.ornek.com</code> ile dosyayı aç ve şunu yapıştır. <code>proxy_pass</code> satırı isteğin nereye iletileceğini söyler. <code>proxy_set_header</code> satırları ise uygulamanın ziyaretçinin gerçek adresini ve alan adını görmesini sağlar. Bu satırlar olmazsa uygulama her isteği nginx'ten gelmiş sanar.</p>
   <div class="blk"><div class="bh"><span>/etc/nginx/sites-available/app.ornek.com</span></div><pre><code>server {
     listen 80;
     listen [::]:80;
@@ -147,20 +194,33 @@
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 }</code></pre></div>
-  <p class="r"><code>sudo ln -s /etc/nginx/sites-available/app.ornek.com /etc/nginx/sites-enabled/</code><span>Siteyi açar.</span></p>
-  <p class="r"><code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code><span>Ayar doğruysa yeniden yükler, hatalıysa yüklemez.</span></p>
-  <p>Uygulama WebSocket kullanıyorsa <code>location</code> içine şu üç satırı da ekle:</p>
+  <p>Uygulama WebSocket (sayfa ile sunucu arasında açık kalan canlı bağlantı, sohbet ve bildirimlerde kullanılır) kullanıyorsa <code>location</code> bloğunun içine şu üç satırı da ekle:</p>
   <div class="blk"><div class="bh"><span>WebSocket için ek satırlar</span></div><pre><code>proxy_http_version 1.1;
 proxy_set_header Upgrade $http_upgrade;
 proxy_set_header Connection "upgrade";</code></pre></div>
+
+  <h3>2. Siteyi aç</h3>
+  <p class="r"><code>sudo ln -s /etc/nginx/sites-available/app.ornek.com /etc/nginx/sites-enabled/</code><span>Ayar dosyasının kısayolunu <code>sites-enabled</code> içine koyar.</span></p>
+
+  <h3>3. Dene ve yükle</h3>
+  <p>Bu komut iki adımı birleştirir: <code>&amp;&amp;</code> işareti ikinci komutun sadece ilki başarılı olursa çalışmasını sağlar. Ayar hatalıysa nginx yeniden yüklenmez ve çalışan siteler etkilenmez.</p>
+  <p class="r"><code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code><span>Ayar doğruysa yeniden yükler, hatalıysa yüklemez.</span></p>
 </section>
 
 <section id="php">
   <h2>PHP ile çalıştırma</h2>
-  <p class="lead">Nginx PHP'yi kendisi çalıştırmaz, PHP-FPM'e (PHP'yi ayrı bir servis olarak çalıştıran paket) iletir. Soket dosyasının adı sürüme göre değişir.</p>
+  <p class="lead">Nginx PHP dosyalarını kendisi çalıştıramaz. Bu işi PHP-FPM yapar: PHP'yi ayrı bir servis olarak çalıştıran pakettir. Nginx PHP dosyası istendiğinde isteği PHP-FPM'e iletir, cevabı ziyaretçiye geri verir. PHP'nin kendisi hakkında daha fazlası <a href="php.html">PHP kurulum sayfasında</a>.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula. Önce <a href="#site">yeni site ekleme</a> bölümündeki gibi bir sitenin hazır olması gerekir.</p>
+
+  <h3>1. PHP-FPM'i kur</h3>
   <p class="r"><code>sudo apt install php-fpm</code><span>Debian'ın PHP sürümüyle PHP-FPM'i kurar (Debian 13: 8.4, Debian 12: 8.2).</span></p>
-  <p class="r"><code>ls /run/php/</code><span>Soket dosyasının tam adını gösterir.</span></p>
-  <p>Site dosyasında <code>index</code> satırına <code>index.php</code> ekle ve <code>server</code> içine şu bloğu koy:</p>
+
+  <h3>2. Soket dosyasının adını öğren</h3>
+  <p>Nginx ile PHP-FPM bir soket dosyası (iki programın konuştuğu kapı gibi bir dosya) üzerinden haberleşir. Dosyanın adında PHP sürümü geçer, bu yüzden önce tam adı görmek gerekir.</p>
+  <p class="r"><code>ls /run/php/</code><span>Soket dosyasının tam adını gösterir, örnek: <code>php8.4-fpm.sock</code>.</span></p>
+
+  <h3>3. Site ayarına PHP bloğunu ekle</h3>
+  <p>Site ayar dosyasında <code>index</code> satırına <code>index.php</code> ekle, sonra <code>server</code> bloğunun içine kendi Debian sürümüne uyan kutuyu yapıştır:</p>
   <div class="blk"><div class="bh"><span>Debian 13</span></div><pre><code>location ~ \.php$ {
     include snippets/fastcgi-php.conf;
     fastcgi_pass unix:/run/php/php8.4-fpm.sock;
@@ -169,39 +229,57 @@ proxy_set_header Connection "upgrade";</code></pre></div>
     include snippets/fastcgi-php.conf;
     fastcgi_pass unix:/run/php/php8.2-fpm.sock;
 }</code></pre></div>
-  <p class="r"><code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code><span>Ayarı dener ve yükler.</span></p>
+
+  <h3>4. Dene ve yükle</h3>
+  <p class="r"><code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code><span>Ayar doğruysa yeniden yükler.</span></p>
 </section>
 
 <section id="https">
   <h2>HTTPS (Let's Encrypt)</h2>
-  <p class="lead">Certbot ücretsiz sertifika alır ve nginx ayarına kendisi ekler. Alan adı sunucuya yönlenmiş ve 80 portu açık olmalı.</p>
+  <p class="lead">HTTPS, ziyaretçi ile site arasındaki trafiği şifreler ve tarayıcıdaki "güvenli değil" uyarısını kaldırır. Bunun için bir sertifika gerekir. Let's Encrypt bu sertifikayı ücretsiz verir. Certbot adlı program sertifikayı alır, nginx ayarına ekler ve süresi dolmadan kendiliğinden yeniler.</p>
+  <p>Başlamadan önce iki şey hazır olmalı. Birincisi alan adı bu sunucuya yönlenmiş olmalı, yani <a href="#site">yeni site ekleme</a> bölümü bitmiş ve site <code>http://</code> ile açılıyor olmalı. İkincisi 80 portu açık olmalı, çünkü Let's Encrypt alan adının senin olduğunu bu kapıdan kontrol eder. Güvenlik duvarı kullanıyorsan <a href="#guvenlik-duvari">port açma adımına</a> bak.</p>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+
+  <h3>1. Certbot'u kur</h3>
+  <p>İkinci paket, Certbot'un nginx ayar dosyalarını kendisi düzenleyebilmesini sağlayan eklentidir.</p>
   <p class="r"><code>sudo apt install certbot python3-certbot-nginx</code><span>Certbot'u ve nginx eklentisini kurar.</span></p>
+
+  <h3>2. Sertifikayı al</h3>
+  <p>Komuttaki her <code>-d</code> bir alan adıdır. <code>www</code>'li ve <code>www</code>'siz adresi birlikte yazarsan ikisi de tek sertifikayla korunur. İlk çalıştırmada e-posta adresini ve kullanım şartlarını onaylamanı ister.</p>
   <p class="r"><code>sudo certbot --nginx -d ornek.com -d www.ornek.com</code><span>Sertifikayı alır, site dosyasına 443 ayarını ve HTTP'den HTTPS'e yönlendirmeyi ekler.</span></p>
+
+  <h3>3. Otomatik yenilemeyi dene</h3>
+  <p>Let's Encrypt sertifikaları 90 gün geçerlidir. Certbot bunları kendiliğinden yeniler. Bu komut yenilemenin çalışacağını hiçbir şeyi değiştirmeden dener.</p>
+  <p class="r"><code>sudo certbot renew --dry-run</code><span>Yenilemeyi deneme olarak çalıştırır. Hata yoksa yenileme de sorunsuz çalışır.</span></p>
+
+  <h3>Sertifikaları kontrol etmek için</h3>
+  <p>Bu komutlar sırayla değil, merak ettiğinde kullanılır.</p>
   <p class="r"><code>sudo certbot certificates</code><span>Alınan sertifikaları ve bitiş tarihlerini listeler.</span></p>
-  <p class="r"><code>sudo certbot renew --dry-run</code><span>Yenilemeyi bir şey değiştirmeden dener (asıl yenilemeyi <code>certbot.timer</code> kendiliğinden yapar).</span></p>
-  <p class="r"><code>systemctl status certbot.timer</code><span>Otomatik yenileme zamanlayıcısı çalışıyor mu?</span></p>
+  <p class="r"><code>systemctl status certbot.timer</code><span>Yenilemeyi yapan zamanlayıcının çalışıp çalışmadığını gösterir.</span></p>
 </section>
 
 <section id="gunluk">
   <h2>Günlük komutlar</h2>
-  <p class="lead">Ayar değiştirince önce dene, sonra yükle.</p>
-  <p class="r"><code>sudo nginx -t</code><span>Ayar dosyalarında hata var mı?</span></p>
-  <p class="r"><code>sudo systemctl reload nginx</code><span>Ayarları kesinti olmadan yeniden yükler.</span></p>
-  <p class="r"><code>sudo systemctl restart nginx</code><span>Servisi durdurup başlatır, açık bağlantılar kopar.</span></p>
-  <p class="r"><code>sudo nginx -T</code><span>Yüklenen bütün ayarları tek seferde ekrana basar.</span></p>
-  <p class="r"><code>sudo tail -f /var/log/nginx/error.log</code><span>Hata logunu canlı izler, çıkmak için Ctrl+C.</span></p>
+  <p class="lead">Bu komutlar sırayla değil, ihtiyaç olduğunda kullanılır. En sık iş şudur: bir ayarı değiştirirsin, önce <code>nginx -t</code> ile dener, sonra <code>reload</code> ile yüklersin.</p>
+  <p class="r"><code>sudo nginx -t</code><span>Ayar dosyalarında hata var mı diye bakar.</span></p>
+  <p class="r"><code>sudo systemctl reload nginx</code><span>Ayarları kesinti olmadan yeniden yükler. Ayar değişikliğinden sonra bunu kullan.</span></p>
+  <p class="r"><code>sudo systemctl restart nginx</code><span>Servisi durdurup yeniden başlatır, o anda açık bağlantılar kopar. <code>reload</code> yetmediğinde kullan.</span></p>
+  <p class="r"><code>sudo nginx -T</code><span>Yüklenen bütün ayarları tek seferde ekrana basar. Bir ayarın nereden geldiğini ararken işe yarar.</span></p>
+  <p class="r"><code>sudo tail -f /var/log/nginx/error.log</code><span>Hata kayıtlarını canlı izler. Site hata veriyorsa ilk bakılacak yer. Çıkmak için Ctrl+C.</span></p>
   <p class="r"><code>sudo tail -f /var/log/nginx/access.log</code><span>Gelen istekleri canlı izler.</span></p>
 
   <h3>"Address already in use" hatası</h3>
-  <p>80 portunu başka bir program (çoğunlukla Apache) kullanıyorsa nginx başlamaz.</p>
+  <p>Bu hata 80 portunu başka bir programın kullandığını söyler. Çoğunlukla aynı sunucuya daha önce Apache kurulmuştur. İki web sunucusu aynı kapıyı paylaşamaz, bu yüzden nginx başlamaz. Önce kapıyı kimin tuttuğuna bak:</p>
   <p class="r"><code>sudo ss -tlnp | grep ':80 '</code><span>80 portunu hangi programın dinlediğini gösterir.</span></p>
-  <p class="r"><code>sudo systemctl disable --now apache2</code><span>Apache'yi durdurur ve açılışta başlamasını kapatır.</span></p>
+  <p>Çıktıda <code>apache2</code> görüyorsan ve Apache'ye ihtiyacın yoksa onu kapat:</p>
+  <p class="r"><code>sudo systemctl disable --now apache2</code><span>Apache'yi durdurur ve sunucu açılırken başlamasını kapatır.</span></p>
 </section>
 
 <section id="resmi-depo">
   <h2>Daha yeni sürüm: resmi nginx deposu</h2>
-  <p class="lead">Debian'daki sürüm güvenlik yamalarını alır, çoğu iş için yeterlidir. En yeni sürüm gerekiyorsa nginx.org deposu eklenir.</p>
-  <div class="note warn"><p>nginx.org paketinde <code>sites-available</code> ve <code>sites-enabled</code> yoktur, site ayarları <code>/etc/nginx/conf.d/*.conf</code> içine yazılır. Debian paketinden geçiyorsan önce ayarlarını yedekle: <code>sudo cp -r /etc/nginx ~/nginx-yedek</code></p></div>
+  <p class="lead">Debian'daki nginx sürümü güvenlik yamalarını düzenli alır ve çoğu iş için yeterlidir. Yeni çıkmış bir özelliğe ihtiyacın varsa nginx'in kendi deposunu ekleyip en yeni sürümü kurabilirsin. Emin değilsen bu bölümü atla.</p>
+  <div class="note warn"><p>nginx.org paketinde <code>sites-available</code> ve <code>sites-enabled</code> klasörleri yoktur, site ayarları <code>/etc/nginx/conf.d/*.conf</code> içine yazılır. Debian paketinden geçiyorsan önce ayarlarını yedekle: <code>sudo cp -r /etc/nginx ~/nginx-yedek</code></p></div>
+  <p>Aşağıdaki kutu sırayla şunları yapar: gereken araçları kurar, nginx'in imza anahtarını indirir (paketlerin gerçekten nginx'ten geldiğini doğrulamak için), depoyu listeye ekler, bu depoya Debian'ınkinden öncelik verir ve nginx'i kurar. Kutuyu olduğu gibi kopyalayıp yapıştırabilirsin.</p>
   <div class="blk"><div class="bh"><span>nginx.org deposunu ekleme (Debian 13 ve 12)</span></div><pre><code>sudo apt install curl gnupg2 ca-certificates lsb-release debian-archive-keyring
 curl https://nginx.org/keys/nginx_signing.key | gpg --dearmor \
     | sudo tee /usr/share/keyrings/nginx-archive-keyring.gpg &gt;/dev/null
@@ -212,15 +290,20 @@ echo -e "Package: *\nPin: origin nginx.org\nPin: release o=nginx\nPin-Priority: 
     | sudo tee /etc/apt/preferences.d/99nginx
 sudo apt update
 sudo apt install nginx</code></pre></div>
-  <p class="r"><code>gpg --dry-run --quiet --no-keyring --import --import-options import-show /usr/share/keyrings/nginx-archive-keyring.gpg</code><span>İndirilen anahtarın parmak izini gösterir. nginx.org sayfasındaki parmak iziyle aynı olmalı.</span></p>
-  <p class="r"><code>apt policy nginx</code><span>Hangi depodan hangi sürümün kurulacağını gösterir.</span></p>
+  <p>Kurulumdan sonra iki kontrol yap. Birincisi indirilen anahtarın doğru olduğunu, ikincisi nginx'in yeni depodan geldiğini gösterir.</p>
+  <p class="r"><code>gpg --dry-run --quiet --no-keyring --import --import-options import-show /usr/share/keyrings/nginx-archive-keyring.gpg</code><span>Anahtarın parmak izini gösterir. nginx.org sayfasındaki parmak iziyle aynı olmalı.</span></p>
+  <p class="r"><code>apt policy nginx</code><span>Hangi depodan hangi sürümün kurulacağını gösterir. Üstte <code>nginx.org</code> görünmeli.</span></p>
 </section>
 
 <section id="kaldirma">
   <h2>Kaldırma</h2>
-  <p class="lead">Nginx'i ayar dosyalarıyla birlikte kaldırır.</p>
+  <p class="lead">Nginx'e artık ihtiyacın yoksa ayar dosyalarıyla birlikte kaldırabilirsin.</p>
   <div class="note warn"><p><code>apt purge</code> <code>/etc/nginx</code> içindeki bütün site ayarlarını siler, geri getirilemez. Önce yedek al: <code>sudo cp -r /etc/nginx ~/nginx-yedek</code>. <code>/var/www</code> içindeki site dosyaları silinmez.</p></div>
+  <p class="note">Aşağıdaki adımları sırayla uygula.</p>
+  <h3>1. Nginx'i kaldır</h3>
   <p class="r"><code>sudo apt purge nginx nginx-common</code><span>Nginx'i ve ayarlarını kaldırır.</span></p>
+  <h3>2. Artık gerekmeyen paketleri temizle</h3>
+  <p>Nginx kurulurken yanında gelen yardımcı paketler kendiliğinden silinmez. Bu komut hiçbir programın kullanmadığı paketleri kaldırır.</p>
   <p class="r"><code>sudo apt autoremove</code><span>Artık kullanılmayan bağımlılıkları kaldırır.</span></p>
 </section>
 
