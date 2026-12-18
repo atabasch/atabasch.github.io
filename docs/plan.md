@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**Yerel önizlemeyi kullanıcıyla değerlendir.** Docker ve Git rehberleri hazır. Kullanıcı istemeden GitHub’a gönderim ve canlı yayın yapılmayacak.
+**Yayın sonrası geri bildirimleri değerlendir.** Kullanıcı Git ve Docker rehberlerinin son sürümlerini master dalına göndermeyi onayladı.
 
 ## Açık kalanlar
 - `claude/eklentiler.html`: "WSL oturumlarında plugin kullanılamaz" cümlesi son turda resmi belgede bulunamadı.
@@ -205,6 +205,8 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
   - Lider önce testleri ana adrese bağlar. Yeni menü, çizimler ve örneklerin yanında eski bölüm bağlantılarını, aramayı, kopyalamayı ve arama motoru etiketlerini doğrular. Eski önizleme adresi yeni konuma gider. Eski rehbere bağlı Docker Hub anlatımı ve temizlik bilgisi ana sayfada kalır.
   - 375 ve 768 pikselde menü kaymalı, 1280 pikselde solda görünmeli. İki temada arama, kopyalama ve örnek sekmeleri denenir. Tüm testler, bağımsız kod ve içerik incelemesi, yerel commit.
 - [x] 23. Git ve GitHub rehberini aynı not defteri düzenine getir
+- [x] 24. Yerel önizlemeyi kullanıcıyla değerlendir ve yayın onayını kaydet.
+  - Git ve Docker rehberlerini birlikte gönder. GitHub Pages yayını sonrası iki adresi de yerel sürümle karşılaştır.
   - Docker ve Git aynı sekme davranışını ve ortak not defteri stillerini kullanır. İki rehberin menüsü, araması ve kopyalama düğmeleri birlikte sınanır.
   - Lider `git.html` üzerinde çalışır. Sık komutlar başta, günlük işler menüde gruplu olur. Git ve GitHub farkı, dosyayı seçme, kaydetme ve gönderme çizimle anlatılır. Tek bir proje üzerinden ilk kayıt, dallar, birleştirme ve GitHub’a gönderme gösterilir. Geri alma örnekleri duruma göre sekmelerde verilir. Kurulum, SSH, pull request, hatalar ve eski bölüm bağlantıları korunur.
   - Önce Playwright testi. Sekmeler klavye ve tıklamayla değişmeli, aramada tüm seçenekler ve ilgili veri kaybı uyarıları görünmeli. Örnekler geçici yerel Git depolarında denenir. 375, 768 ve 1280 pikselde iki tema, menü, çizim ve kopyalama kontrol edilir. Tüm testler ve bağımsız kod ve içerik incelemesinin ardından yerel commit.
