@@ -1,12 +1,14 @@
 const { test, expect } = require('@playwright/test');
 
-const yol = '/docker-notlari.html';
+const yol = '/docker.html';
 test.use({ reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
 
-test('Docker notları ayrı açılır ve bölüm bağlantıları doğru yere gider', async ({ page }) => {
+test('ana Docker sayfası yeni notları ve bölüm bağlantılarını gösterir', async ({ page }) => {
   expect((await page.goto(yol)).status()).toBe(200);
+  await expect(page.locator('h1')).toHaveText('Docker notları');
   await expect(page.locator('.site-nav [aria-current]')).toHaveAttribute('href', /\/docker\.html$/);
-  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
+  await expect(page.locator('meta[name=robots]')).toHaveCount(0);
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://note.atabasch.com/docker.html');
   const hedefler = await page.locator('main section').evaluateAll(s => s.map(x => '#' + x.id));
   expect(hedefler).toContain('#compose');
   expect(await page.locator('.wrap > nav a').evaluateAll(a => a.map(x => x.hash))).toEqual(hedefler);
@@ -23,6 +25,20 @@ test('Docker notları ayrı açılır ve bölüm bağlantıları doğru yere gid
   await expect(page.locator('#ilk')).toContainText('127.0.0.1:8081:80');
   await page.locator('.wrap > nav a[href="#compose"]').click();
   await expect(page.locator('#compose h2')).toBeInViewport();
+});
+
+test('Docker önizleme bağlantısı bölümünü korur, eski adresler çalışır', async ({ page, request }) => {
+  const eski = await request.get('/docker-notlari.html');
+  expect(await eski.text()).toContain('name="robots" content="noindex"');
+  await page.goto('/docker-notlari.html#ornekler');
+  await expect(page).toHaveURL(/\/docker\.html#ornekler$/);
+  await expect(page.locator('#ornekler h2')).toBeInViewport();
+  for (const id of ['kurulum', 'imagelar', 'calistir', 'yonet', 'temizlik', 'arama', 'volume-ag', 'ozet']) {
+    await expect(page.locator('#' + id)).toBeVisible();
+  }
+  await expect(page.locator('#imajlar')).toContainText('docker push');
+  await page.fill('#q', 'prune');
+  await expect(page.locator('#temizlik .warn')).toBeVisible();
 });
 
 test('silme komutu ve uyarı hem kısayoldan hem aramayla bulunur', async ({ page }) => {
