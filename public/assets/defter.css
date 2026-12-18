@@ -1,0 +1,30 @@
+.brand,.wrap>nav a,.links a{display:flex;align-items:center;min-height:44px}
+.brand{gap:10px}
+#msg:empty{display:none}
+h1 span{position:relative;display:inline-block;isolation:isolate}
+h1 span::after{content:"";position:absolute;inset:auto 0 -.06em;height:.14em;background:var(--y);border-radius:80% 30%;transform:rotate(-1deg);z-index:-1}
+.hero p{max-width:49ch;line-height:1.55}
+.kisayol{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px}
+.kisayol a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:16px}
+.kisayol a:first-child{background:var(--y);color:#2b2a27;text-decoration:none;padding:0 16px;border-radius:var(--r)}
+.kisayol a:hover{text-decoration:underline;text-decoration-thickness:2px}
+.wrap>nav{padding-top:32px}
+.wrap>nav a{font-size:16px}
+.wrap>nav .kat-ad{margin:10px 0 2px}
+@media(min-width:901px){.wrap>nav{padding:10px 0}.wrap>nav .kat-ad{line-height:1.35}}
+.wrap>nav .kat-ad:first-child{margin-top:0}
+@media(max-width:900px){.wrap>nav .kat-ad{display:none}}
+section:first-child{padding-top:24px}
+h2{letter-spacing:-.025em;font-size:clamp(28px,3vw,34px)}
+h3{margin-top:24px}
+.r>span code{padding:0;background:none;color:var(--ink)}
+.r:hover{background:color-mix(in srgb,var(--pl) 45%,transparent)}
+body.searching .hero{display:none}
+body.searching .wrap>nav a[aria-current]{background:var(--pl);color:var(--ink);font-weight:400}
+.sekmeler{display:flex;flex-wrap:wrap;gap:4px;padding:5px;border-radius:14px;background:var(--pl)}
+.sekmeler button{flex:1 0 auto;min-height:44px;padding:6px 14px;border:0;border-radius:var(--r);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.sekmeler button:hover{background:var(--bg)}
+.sekmeler [aria-selected=true],.sekmeler [aria-selected=true]:hover{background:var(--y);color:#2b2a27}
+body:not(.searching) [data-kapali],body.searching .sekmeler,
+body.searching [role="tabpanel"]:not(:has(:is(.r,.blk):not([hidden]))){display:none}
+body.searching main section h3[data-sekme]{display:block}

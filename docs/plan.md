@@ -3,7 +3,7 @@
 Ne yapıyoruz ve ne yapmıyoruz: `docs/tasarim.md`. Bu dosya sadece adımları ve nerede kaldığımızı tutar.
 
 ## Sıradaki adım
-**23. Git ve GitHub rehberini düzenle.** Docker notları ana adrese taşındı. Push ve canlı yayın yapılmayacak.
+**Yerel önizlemeyi kullanıcıyla değerlendir.** Docker ve Git rehberleri hazır. Kullanıcı istemeden GitHub’a gönderim ve canlı yayın yapılmayacak.
 
 ## Açık kalanlar
 - `claude/eklentiler.html`: "WSL oturumlarında plugin kullanılamaz" cümlesi son turda resmi belgede bulunamadı.
@@ -204,7 +204,8 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 - [x] 22. Kullanıcının seçtiği Docker notlarını `docker.html` adresine taşı (2026-12-18)
   - Lider önce testleri ana adrese bağlar. Yeni menü, çizimler ve örneklerin yanında eski bölüm bağlantılarını, aramayı, kopyalamayı ve arama motoru etiketlerini doğrular. Eski önizleme adresi yeni konuma gider. Eski rehbere bağlı Docker Hub anlatımı ve temizlik bilgisi ana sayfada kalır.
   - 375 ve 768 pikselde menü kaymalı, 1280 pikselde solda görünmeli. İki temada arama, kopyalama ve örnek sekmeleri denenir. Tüm testler, bağımsız kod ve içerik incelemesi, yerel commit.
-- [ ] 23. Git ve GitHub rehberini aynı not defteri düzenine getir (plan onayı bekliyor)
+- [x] 23. Git ve GitHub rehberini aynı not defteri düzenine getir
+  - Docker ve Git aynı sekme davranışını ve ortak not defteri stillerini kullanır. İki rehberin menüsü, araması ve kopyalama düğmeleri birlikte sınanır.
   - Lider `git.html` üzerinde çalışır. Sık komutlar başta, günlük işler menüde gruplu olur. Git ve GitHub farkı, dosyayı seçme, kaydetme ve gönderme çizimle anlatılır. Tek bir proje üzerinden ilk kayıt, dallar, birleştirme ve GitHub’a gönderme gösterilir. Geri alma örnekleri duruma göre sekmelerde verilir. Kurulum, SSH, pull request, hatalar ve eski bölüm bağlantıları korunur.
   - Önce Playwright testi. Sekmeler klavye ve tıklamayla değişmeli, aramada tüm seçenekler ve ilgili veri kaybı uyarıları görünmeli. Örnekler geçici yerel Git depolarında denenir. 375, 768 ve 1280 pikselde iki tema, menü, çizim ve kopyalama kontrol edilir. Tüm testler ve bağımsız kod ve içerik incelemesinin ardından yerel commit.
 
@@ -237,3 +238,4 @@ Her adım tek başına çalışan bir şey bırakır. Biten adım işaretlenir, 
 | 2026-12-17 | 20. Docker notları | Ayrı sayfada ilk site, günlük komutlar, silme kısayolu ve iki şema. Nginx, Compose ve Dockerfile örnekleri 8081–8083 üzerinde Docker Desktop ile denendi. İncelemede arama sırasında kaybolan uyarı ve silinmiş container’a gönderme düzeltildi. 375, 768 ve 1280 pikselde iki tema kontrol edildi. Yayınlanmadı. |
 | 2026-12-18 | 21. Kavramlar ve proje sekmeleri | Çizim, 15 bölüm, Dockerfile ve Compose açıklamaları eklendi. HTML, JavaScript, PHP, Java ve C# örnekleri sayfadaki dosyalardan çalıştırıldı. 8091–8095 üzerinde beklenen yanıtlar görüldü, deneme ortamları kaldırıldı. Aramada dil adı ve PHP ayar değişikliği düzeltildi. İki temada üç genişlik ve klavyeyle kullanım kontrol edildi. |
 | 2026-12-18 | 22. Ana Docker rehberi | Onaylanan sürüm docker.html adresine geçti. Önizleme adresi yönleniyor. Eski bölüm bağlantıları korundu. Docker Hub ve temizlik adımları doğrulandı. Yerel testler ve üç genişlikte iki tema kontrol edildi. |
+| 2026-12-18 | 23. Git ve GitHub notları | Sık komutlar başa alındı. İki çizim, tek not defteri örneği ve beş geri alma sekmesi eklendi. Docker ve Git aynı sekme kodunu kullanıyor. İnceleme sonrası aramadaki yanlış geri alma başlığı, SSH anahtarı ve çakışma adımları düzeltildi. 199 test geçti. İki tema ve üç genişlik kontrol edildi. Gönderme ve geri alma geçici yerel depolarda denendi. Canlı GitHub ve SSH bağlantısı denenmedi. |

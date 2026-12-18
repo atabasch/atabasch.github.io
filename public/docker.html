@@ -14,30 +14,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
 <script>try{const t=localStorage.getItem('tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/defter.css">
 <style>
-.brand,.wrap>nav a,.links a{display:flex;align-items:center;min-height:44px}
-.brand{gap:10px}
 .brand svg{width:26px;height:26px}
 .srch{position:relative}
 #q{padding-left:42px}
 .srch svg{position:absolute;left:14px;width:20px;pointer-events:none;color:var(--mut)}
-#msg:empty{display:none}
 .hero>div{grid-template-columns:1fr 1fr;padding-block:32px}
 h1{font-size:clamp(39px,5vw,62px);letter-spacing:-.045em}
-h1 span{position:relative;display:inline-block;isolation:isolate}
-h1 span::after{content:"";position:absolute;inset:auto 0 -.06em;height:.14em;background:var(--y);border-radius:80% 30%;transform:rotate(-1deg);z-index:-1}
-.hero p{max-width:49ch;line-height:1.55}
-.kisayol{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px}
-.kisayol a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:16px}
-.kisayol a:first-child{background:var(--y);color:#2b2a27;text-decoration:none;padding:0 16px;border-radius:var(--r)}
-.kisayol a:hover{text-decoration:underline;text-decoration-thickness:2px}
 .cizim{font:600 19px var(--mono);max-width:600px;justify-self:center}
-.wrap>nav{padding-top:32px}
-.wrap>nav a{font-size:16px}
-.wrap>nav .kat-ad{margin:10px 0 2px}
-@media(min-width:901px){.wrap>nav{padding:10px 0}.wrap>nav .kat-ad{line-height:1.35}}
-.wrap>nav .kat-ad:first-child{margin-top:0}
-@media(max-width:900px){.wrap>nav .kat-ad{display:none}}
 .akis{background:var(--pl);padding:20px 10px 12px}
 .akis svg{max-width:510px}
 .akis figcaption{max-width:54ch;margin:16px auto 0}
@@ -46,13 +31,8 @@ h1 span::after{content:"";position:absolute;inset:auto 0 -.06em;height:.14em;bac
 #kavramlar .it h3,.sozluk .it h3{margin:0;font:700 18px "Hanken Grotesk",sans-serif}
 .sozluk h3 code{font-weight:600;background:var(--code);padding:3px 6px;border-radius:4px;box-decoration-break:clone;line-height:1.9}
 @media(max-width:700px){#kavramlar .it,.sozluk .it{grid-template-columns:1fr}}
-section:first-child{padding-top:24px}
-h2{letter-spacing:-.025em;font-size:clamp(28px,3vw,34px)}
-h3{margin-top:24px}
-.r>span code{padding:0;background:none;color:var(--ink)}
 #komutlar .r{grid-template-columns:1fr 1.15fr auto}
 #komutlar .r span{grid-row:1;color:var(--ink);font-size:16px}
-.r:hover{background:color-mix(in srgb,var(--pl) 45%,transparent)}
 .uzun{grid-template-columns:1fr auto}
 .uzun span{grid-column:1/-1;grid-row:2}
 .blk pre{white-space:pre-wrap}
@@ -61,8 +41,6 @@ figcaption{text-align:center;font-size:16px}
 #sil h3{margin:14px 0 4px;font-size:18px}
 #sil .note{margin:8px 0;padding:8px 12px}
 body.searching main section:has(.risk:not([hidden])) .warn,body.searching main .it.warn:not([hidden]){display:block}
-body.searching .hero{display:none}
-body.searching .wrap>nav a[aria-current]{background:var(--pl);color:var(--ink);font-weight:400}
 @media(max-width:900px){
   .hero>div{gap:16px}
   .wrap>nav{padding-top:12px}
@@ -89,12 +67,7 @@ body.searching .wrap>nav a[aria-current]{background:var(--pl);color:var(--ink);f
   #komutlar .cp{grid-column:2;grid-row:1/3}
   .cp{padding-inline:9px}
 }
-/* Projeler betik yüklenene kadar alt alta okunur. */
-.sekmeler{display:flex;flex-wrap:wrap;gap:4px;padding:5px;border-radius:14px;background:var(--pl)}
-.sekmeler button{flex:1 0 auto;min-height:44px;padding:6px 14px;border:0;border-radius:var(--r);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
-.sekmeler button:hover{background:var(--bg)}
-.sekmeler [aria-selected=true],.sekmeler [aria-selected=true]:hover{background:var(--y);color:#2b2a27}
-.proje [data-dil]{font-size:23px;margin:20px 0 4px}
+.proje [data-sekme]{font-size:23px;margin:20px 0 4px}
 .proje p{margin-block:8px}
 .dosyalar{display:grid;gap:12px}
 .dosyalar .blk{margin:0;background:var(--code)}
@@ -104,9 +77,6 @@ body.searching .wrap>nav a[aria-current]{background:var(--pl);color:var(--ink);f
   .dosyalar{grid-template-columns:1.18fr 1fr}
   .dosyalar .blk:nth-child(n+3){grid-column:1/-1}
 }
-body:not(.searching) .proje[data-kapali],body.searching .sekmeler,
-body.searching .proje:not(:has(:is(.r,.blk):not([hidden]))){display:none}
-body.searching #ornekler h3[data-dil]{display:block}
 </style>
 </head>
 <body data-konu="docker">
@@ -466,9 +436,9 @@ COPY index.html /usr/share/nginx/html/index.html</code></pre></div>
   <p class="note">Aşağıdaki adımları sırayla uygula.</p>
   <h3>1. Bir proje seç ve klasörünü oluştur</h3>
   <p>Her örnek için ayrı bir klasör kullan. Böylece aynı adı taşıyan dosyalar birbirinin üzerine yazılmaz.</p>
-  <div class="sekmeler" hidden></div>
+  <div class="sekmeler" data-ad="Proje örnekleri" hidden></div>
   <div class="proje" id="ornek-html">
-    <h3 data-dil="HTML / Nginx">HTML / Nginx · Bir portföy sayfası</h3>
+    <h3 data-sekme="HTML / Nginx">HTML / Nginx · Bir portföy sayfası</h3>
     <p>Nginx hazır geliyor. Yalnızca açılış sayfasını değiştiriyoruz.</p>
     <h3>2. Dosyaları <code>not-html</code> klasörüne kaydet</h3>
     <div class="dosyalar">
@@ -493,7 +463,7 @@ COPY index.html /usr/share/nginx/html/index.html</code></pre></div>
     <p class="sonuc">Tarayıcıda <code>http://127.0.0.1:8091</code> adresini aç. <b>Portföyüm</b> yazısını görmelisin.</p>
   </div>
   <div class="proje" id="ornek-js">
-    <h3 data-dil="JavaScript">JavaScript · Bir durum sayfası</h3>
+    <h3 data-sekme="JavaScript">JavaScript · Bir durum sayfası</h3>
     <p>Node.js ile çalışan bu küçük servis, tarayıcıya JSON biçiminde (alan ve değer çiftleriyle) cevap verir. Portu Compose dosyasından okur.</p>
     <h3>2. Dosyaları <code>not-js</code> klasörüne kaydet</h3>
     <div class="dosyalar">
@@ -523,7 +493,7 @@ http.createServer((istek, cevap) =&gt; {
     <p class="sonuc">Tarayıcıda <code>http://127.0.0.1:8092</code> adresini aç. <b>{"durum":"hazır"}</b> yazısını görmelisin.</p>
   </div>
   <div class="proje" id="ornek-php">
-    <h3 data-dil="PHP">PHP · Günün notu</h3>
+    <h3 data-sekme="PHP">PHP · Günün notu</h3>
     <p>Apache web sunucusu ve PHP aynı imajda. Siteyi açtıktan sonra Compose dosyasındaki <code>NOTUM</code> değerini değiştir. <code>docker compose up -d</code> komutunu çalıştırıp sayfayı yenile.</p>
     <h3>2. Dosyaları <code>not-php</code> klasörüne kaydet</h3>
     <div class="dosyalar">
@@ -547,7 +517,7 @@ echo '&lt;h1&gt;' . htmlspecialchars($not) . '&lt;/h1&gt;';</code></pre></div>
     <p class="sonuc">Tarayıcıda <code>http://127.0.0.1:8093</code> adresini aç. <b>Bugün Docker öğrendim.</b> yazısını görmelisin.</p>
   </div>
   <div class="proje" id="ornek-java">
-    <h3 data-dil="Java">Java · Bir ziyaret sayacı</h3>
+    <h3 data-sekme="Java">Java · Bir ziyaret sayacı</h3>
     <p>Java’nın kendi web sunucusunu kullanıyoruz. Sayfayı yeniledikçe sayı artar. Sayaç bellekte durduğu için program yeniden başlayınca sıfırlanır.</p>
     <h3>2. Dosyaları <code>not-java</code> klasörüne kaydet</h3>
     <div class="dosyalar">
@@ -592,7 +562,7 @@ public class Site {
     <p class="sonuc">Tarayıcıda <code>http://127.0.0.1:8094</code> adresini aç. İlk istekte <b>Ziyaret: 1</b> yazısını görmelisin.</p>
   </div>
   <div class="proje" id="ornek-csharp">
-    <h3 data-dil="C#">C# · Bir ürün listesi</h3>
+    <h3 data-sekme="C#">C# · Bir ürün listesi</h3>
     <p>İlk aşamada .NET uygulamasını derliyoruz. İkinci aşamaya sadece çalışması için gereken dosyaları alıyoruz. Böylece derleme araçlarını son imaja taşımıyoruz.</p>
     <h3>2. Dosyaları <code>not-csharp</code> klasörüne kaydet</h3>
     <div class="dosyalar">
@@ -699,68 +669,6 @@ uygulama.Run();</code></pre></div>
 
 <script src="assets/nav.js" defer></script>
 <script src="assets/sayfa.js" defer></script>
-<script>
-  const liste = document.querySelector('.sekmeler');
-  const projeler = [...document.querySelectorAll('#ornekler .proje')];
-  liste.setAttribute('role', 'tablist');
-  liste.setAttribute('aria-label', 'Proje örnekleri');
-  const sekmeler = projeler.map((proje, i) => {
-    const dugme = document.createElement('button');
-    dugme.type = 'button';
-    dugme.id = 'sekme-' + proje.id;
-    dugme.textContent = proje.querySelector('[data-dil]').dataset.dil;
-    dugme.setAttribute('role', 'tab');
-    dugme.setAttribute('aria-controls', proje.id);
-    proje.setAttribute('role', 'tabpanel');
-    proje.setAttribute('aria-labelledby', dugme.id);
-    proje.tabIndex = 0;
-    dugme.addEventListener('click', () => sec(i));
-    dugme.addEventListener('keydown', event => {
-      const n = projeler.length;
-      const hedef = { ArrowRight: (i+1)%n, ArrowLeft: (i+n-1)%n, Home: 0, End: n-1 }[event.key];
-      if (hedef === undefined) return;
-      event.preventDefault();
-      sec(hedef);
-      sekmeler[hedef].focus();
-    });
-    liste.append(dugme);
-    return dugme;
-  });
-  function sec(sira) {
-    sekmeler.forEach((dugme, i) => {
-      dugme.setAttribute('aria-selected', String(i === sira));
-      dugme.tabIndex = i === sira ? 0 : -1;
-      // Arama sırasında diğer projelerdeki eşleşen dosyalar da görünür.
-      projeler[i].toggleAttribute('data-kapali', i !== sira);
-    });
-  }
-  sec(0);
-  liste.hidden = false;
-
-  // Ortak betik kopyalama düğmelerini ekledikten sonra her dosyayı projesiyle eşleştir.
-  document.addEventListener('DOMContentLoaded', () => {
-    projeler.forEach((proje, i) => {
-      for (const baslik of proje.querySelectorAll('.bh')) {
-        const dil = sekmeler[i].textContent;
-        const dosya = baslik.querySelector('span').textContent;
-        baslik.querySelector('.cp').setAttribute('aria-label', 'Kopyala: ' + dil + ' · ' + dosya);
-        // Arama tüm kutuyu okur. Panoya sadece pre içindeki kod gider.
-        const etiket = document.createElement('span');
-        etiket.hidden = true;
-        etiket.textContent = ' ' + dil + ' ';
-        baslik.append(etiket);
-      }
-    });
-  });
-
-  // Bir bölüme geçerken arama yüzünden gizlenmiş içeriği geri getir.
-  document.addEventListener('click', event => {
-    const arama = document.getElementById('q');
-    if (arama.value && event.target.closest('a[href^="#"]')) {
-      arama.value = '';
-      arama.dispatchEvent(new Event('input'));
-    }
-  });
-</script>
+<script src="assets/defter.js" defer></script>
 </body>
 </html>
